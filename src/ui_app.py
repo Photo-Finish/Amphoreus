@@ -650,6 +650,11 @@ with chronicle_tab:
     # one readable page. (The Admin Console's monitor page keeps its raw,
     # operational look — it is not changed here.)
     try:
+        from src.ui_anecdotes import render_stamp_board as _render_stamps
+        _render_stamps(manager)
+    except Exception as _st_exc:
+        _an_log("board", _st_exc)
+    try:
         from src.ui_gazette import render_gazette
         render_gazette(manager, characters)
     except Exception as e:
@@ -960,6 +965,13 @@ with map_tab:
 
 if admin_tab:
     with admin_tab:
+        try:
+            from src.ui_anecdotes import render_archive as _render_archive
+            with st.expander("Anecdote archive (operator)", expanded=False):
+                _render_archive()
+        except Exception as _ar_exc:
+            _an_log("archive", _ar_exc)
+
         # 🛠️ Admin Console — the machine under the world
         st.title("Admin Console — the machine under the world")
         st.caption("Backend, world-state, cause-and-effect, and the quality loop.")
@@ -1345,6 +1357,21 @@ with main_tab:
         for msg in st.session_state.messages[selected]:
             with st.chat_message(msg["role"], avatar=_assistant_avatar if msg["role"] == "assistant" else _user_avatar):
                 st.markdown(msg["content"])
+
+    # A small moment with them, if the deck still has one (operator, 2026-12-01).
+    # Offered, never automatic: the visitor asks what is going on.
+    try:
+        from src.ui_anecdotes import render_moment as _render_moment
+        from src.world.world_state import WorldState as _WS_an
+        _an_place = (_frame or {}).get("place") or ""
+        _render_moment(manager, selected, _an_place, _WS_an().clock)
+    except Exception as _an_exc:
+        # keep the page alive if the anecdote layer misbehaves, but say so to the operator
+        try:
+            import logging
+            logging.getLogger(__name__).warning("anecdote layer: %s", _an_exc)
+        except Exception:
+            pass
 
     # The chatbox comes first, directly under the conversation; attachments follow
     # (operator, 2026-11-01). No st.container(): an st.chat_input in this tab already

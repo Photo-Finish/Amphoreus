@@ -801,3 +801,21 @@
   in the process: the phone rows had been saved as the literal word "Text" (the regex
   matched a label rather than `<p>` content), and the first filter kept thirty unrelated
   threads by scoring the generic word "Trailblaze".
+- **The anecdote layer is built.** `src/world/anecdotes.py` holds **13 authored decks of 5
+  scenes each** (65 in total): task, one concrete obstacle, a title, a trace and a weight.
+  `src/ui_anecdotes.py` renders the three surfaces the operator asked for — the **moment**
+  on the Visit page (offered, never automatic), the **stamp board** in the Chronicle
+  (`Anecdote stamps · N/65`), and the **archive** in the Admin console.
+- **Decisions implemented as answered:** decks authored, text generated (phone register,
+  deterministic fallback when no model answers); **traces fade by weight** — weight 9+
+  never fades, below that a trace lasts `18 + weight × 12` in-world days (a weight-4 trace
+  measured 66 days live); **bond integration** through `memory.add_memory(mtype="anecdote",
+  importance=weight)`, so the existing friendship formula (`visits + turns/6 + mem×2`) sees
+  it; **stamps primary, archive background**.
+- **Two defects found by testing rather than reading.** (1) `src/ui_anecdotes.py` had never
+  been `py_compile`d and contained an invalid nested f-string plus a non-key inside a dict
+  literal — the Visit page silently rendered nothing, caught only by surfacing the
+  swallowed exception. (2) `pick()` chose a random entry per run, so the Streamlit button's
+  session key changed between the render and the click and **the click was orphaned** — no
+  row was ever saved. Pick is now deterministic (first unplayed), the scene persists in
+  session state after being met, and the UI module has an import smoke-test in the suite.
