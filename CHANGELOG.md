@@ -780,3 +780,24 @@
   Measured on the running page (1600×1000, page 2021 px tall): chatbox at **1365**,
   attach strip at **1437**, and every moved block below it — 1492, 1547, 1602, 1657,
   1712, 1767, 1822.
+- **A and B are saved and studied.** `corpus/external/` now holds two research corpora with
+  provenance and limits: **A**, 30 Amphoreus-era phone conversations (413 character lines)
+  from starrailbuilds, and **B**, 143 anecdote entries across 68 characters plus the
+  system rules from kamigame. Neither is loaded into the model automatically.
+- **A, measured (`docs/STYLE-IN-GAME-MESSAGES.md`).** Against the phone register our
+  chronicle lines are 49.2 % "I …" openers (theirs 8.2 %), **42.5 %** built on the
+  "head/walk to X and Y" frame (theirs 0 %), 0.9 % short lines (theirs 26.2 %), 0.5 %
+  questions (theirs 9.4 %) and 0 % exclamations (theirs 10.2 %). The monotony is one
+  sentence shape carrying the whole day, not a weak model — with rewrite recipes and a
+  gate profile to keep it fixed.
+- **B, studied (`docs/ANECDOTE-DESIGN.md`).** The mechanics (random daily appearance,
+  chaining, vanish-on-warp, 1–3 per character, collectible stamps, **persistent world
+  traces**), the taxonomy read from 143 titles (duty, small commerce, food, animals,
+  mishaps, relations, craft, memory, rest, small cases, performance), the five-beat
+  cause/effect machine, and a concrete mapping to Amphoreus with per-Heir obstacle decks
+  and a trace registry.
+- **Tools:** `fetch_hsr_messages.py`, `fetch_genshin_anecdotes.py`,
+  `analyse_message_style.py`, `analyse_anecdotes.py`. Two parser bugs were found and fixed
+  in the process: the phone rows had been saved as the literal word "Text" (the regex
+  matched a label rather than `<p>` content), and the first filter kept thirty unrelated
+  threads by scoring the generic word "Trailblaze".

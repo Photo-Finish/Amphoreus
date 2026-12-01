@@ -1,0 +1,717 @@
+[
+ {
+  "character": "イアンサ",
+  "title": "トレーニング中の問題",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "イファ",
+  "title": "薬",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "シロネン",
+  "title": "打ち合わせ",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "キィニチ",
+  "title": "依頼",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "アイノ",
+  "title": "回れ、イネファ",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ネフェル",
+  "title": "信頼できるか？",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヤフォダ",
+  "title": "相応の報酬",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヤフォダ",
+  "title": "おーい、猫――",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "フリンズ",
+  "title": "見回り",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ドゥリン",
+  "title": "学習の時間",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ファルカ",
+  "title": "底なしの酒豪",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ファルカ",
+  "title": "疲れの理由",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "フリンズ",
+  "title": "コレクション",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ファルカ",
+  "title": "多忙",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "アリョーシャ",
+  "title": "狩り",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヴェスナ",
+  "title": "追跡",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "オデット",
+  "title": "稽古日",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "タルタリヤ",
+  "title": "チケット購入",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "タルタリヤ",
+  "title": "収穫あり",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "タルタリヤ",
+  "title": "帰郷",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヴェスナ",
+  "title": "休日…？",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "サンドローネ",
+  "title": "捜索",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "アンバー",
+  "title": "こんにちは、旅人",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "アンバー",
+  "title": "モンド城の猫",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "アンバー",
+  "title": "たかがスライム",
+  "region": "モンド"
+ },
+ {
+  "character": "アンバー",
+  "title": "飛んでみよう",
+  "region": "モンド"
+ },
+ {
+  "character": "アンバー",
+  "title": "休みの日",
+  "region": "モンド"
+ },
+ {
+  "character": "スクロース",
+  "title": "観測",
+  "region": "モンド"
+ },
+ {
+  "character": "ディオナ",
+  "title": "狩猟",
+  "region": "モンド"
+ },
+ {
+  "character": "ディオナ",
+  "title": "依頼",
+  "region": "モンド"
+ },
+ {
+  "character": "ディオナ",
+  "title": "収穫ゼロ",
+  "region": "モンド"
+ },
+ {
+  "character": "ディオナ",
+  "title": "獲物の正体",
+  "region": "モンド"
+ },
+ {
+  "character": "ディルック",
+  "title": "定価",
+  "region": "モンド"
+ },
+ {
+  "character": "ノエル",
+  "title": "剣術",
+  "region": "モンド"
+ },
+ {
+  "character": "ノエル",
+  "title": "進歩の方法",
+  "region": "モンド"
+ },
+ {
+  "character": "フィッシュル",
+  "title": "改訂",
+  "region": "モンド"
+ },
+ {
+  "character": "フィッシュル",
+  "title": "魔女",
+  "region": "モンド"
+ },
+ {
+  "character": "フィッシュル",
+  "title": "運命の時",
+  "region": "モンド"
+ },
+ {
+  "character": "ロサリア",
+  "title": "仕事",
+  "region": "モンド"
+ },
+ {
+  "character": "ロサリア",
+  "title": "本職",
+  "region": "モンド"
+ },
+ {
+  "character": "ロサリア",
+  "title": "休日",
+  "region": "モンド"
+ },
+ {
+  "character": "楓原万葉",
+  "title": "天地を望む",
+  "region": "モンド"
+ },
+ {
+  "character": "楓原万葉",
+  "title": "旅路の寸感",
+  "region": "モンド"
+ },
+ {
+  "character": "楓原万葉",
+  "title": "剣と酒",
+  "region": "モンド"
+ },
+ {
+  "character": "閑雲",
+  "title": "弟子からの贈り物",
+  "region": "モンド"
+ },
+ {
+  "character": "閑雲",
+  "title": "星拾いの崖に駆ける影",
+  "region": "モンド"
+ },
+ {
+  "character": "閑雲",
+  "title": "モンドの思い出",
+  "region": "モンド"
+ },
+ {
+  "character": "閑雲",
+  "title": "奔狼領での邂逅",
+  "region": "モンド"
+ },
+ {
+  "character": "閑雲",
+  "title": "感謝の言葉",
+  "region": "モンド"
+ },
+ {
+  "character": "ヨォーヨ",
+  "title": "槍の練習",
+  "region": "モンド"
+ },
+ {
+  "character": "ヨォーヨ",
+  "title": "遠足",
+  "region": "モンド"
+ },
+ {
+  "character": "申鶴",
+  "title": "余韻",
+  "region": "モンド"
+ },
+ {
+  "character": "雲菫",
+  "title": "他山の石",
+  "region": "モンド"
+ },
+ {
+  "character": "雲菫",
+  "title": "合縁奇縁",
+  "region": "モンド"
+ },
+ {
+  "character": "鍾離",
+  "title": "書",
+  "region": "モンド"
+ },
+ {
+  "character": "鍾離",
+  "title": "茶",
+  "region": "モンド"
+ },
+ {
+  "character": "鍾離",
+  "title": "劇",
+  "region": "モンド"
+ },
+ {
+  "character": "刻晴",
+  "title": "奔走",
+  "region": "モンド"
+ },
+ {
+  "character": "七七",
+  "title": "お料理",
+  "region": "モンド"
+ },
+ {
+  "character": "凝光",
+  "title": "重責",
+  "region": "モンド"
+ },
+ {
+  "character": "行秋",
+  "title": "書剣・1",
+  "region": "モンド"
+ },
+ {
+  "character": "行秋",
+  "title": "書剣・2",
+  "region": "モンド"
+ },
+ {
+  "character": "行秋",
+  "title": "緊急事態！",
+  "region": "モンド"
+ },
+ {
+  "character": "行秋",
+  "title": "一字千金",
+  "region": "モンド"
+ },
+ {
+  "character": "香菱",
+  "title": "あまあま香膏",
+  "region": "モンド"
+ },
+ {
+  "character": "珊瑚宮心海",
+  "title": "孤夢",
+  "region": "モンド"
+ },
+ {
+  "character": "珊瑚宮心海",
+  "title": "団らん",
+  "region": "モンド"
+ },
+ {
+  "character": "トーマ",
+  "title": "研修と試験",
+  "region": "モンド"
+ },
+ {
+  "character": "トーマ",
+  "title": "ゆったりとした休暇",
+  "region": "モンド"
+ },
+ {
+  "character": "鹿野院平蔵",
+  "title": "怪事件",
+  "region": "モンド"
+ },
+ {
+  "character": "ヌヴィレット",
+  "title": "雨の中",
+  "region": "モンド"
+ },
+ {
+  "character": "セノ",
+  "title": "「くびったけ」",
+  "region": "モンド"
+ },
+ {
+  "character": "夢見月瑞希",
+  "title": "新しい患者",
+  "region": "モンド"
+ },
+ {
+  "character": "夢見月瑞希",
+  "title": "治療",
+  "region": "モンド"
+ },
+ {
+  "character": "ディシア",
+  "title": "マシナリーのステップ",
+  "region": "モンド"
+ },
+ {
+  "character": "ディシア",
+  "title": "衣装",
+  "region": "モンド"
+ },
+ {
+  "character": "シャルロット",
+  "title": "粘り強さ",
+  "region": "モンド"
+ },
+ {
+  "character": "神里綾人",
+  "title": "業務",
+  "region": "モンド"
+ },
+ {
+  "character": "フレミネ",
+  "title": "物語",
+  "region": "モンド"
+ },
+ {
+  "character": "リネット",
+  "title": "修理…？",
+  "region": "モンド"
+ },
+ {
+  "character": "セノ",
+  "title": "食べ物",
+  "region": "モンド"
+ },
+ {
+  "character": "ヌヴィレット",
+  "title": "プレゼント",
+  "region": "モンド"
+ },
+ {
+  "character": "リネ",
+  "title": "マジック",
+  "region": "モンド"
+ },
+ {
+  "character": "コレイ",
+  "title": "勉強会",
+  "region": "モンド"
+ },
+ {
+  "character": "八重神子",
+  "title": "幸運",
+  "region": "モンド"
+ },
+ {
+  "character": "シュヴルーズ",
+  "title": "気合を入れろ！",
+  "region": "モンド"
+ },
+ {
+  "character": "鹿野院平蔵",
+  "title": "真相",
+  "region": "モンド"
+ },
+ {
+  "character": "ヌヴィレット",
+  "title": "訪問",
+  "region": "モンド"
+ },
+ {
+  "character": "シャルロット",
+  "title": "まずいまずい",
+  "region": "モンド"
+ },
+ {
+  "character": "鹿野院平蔵",
+  "title": "追跡",
+  "region": "モンド"
+ },
+ {
+  "character": "鹿野院平蔵",
+  "title": "忍耐の時⋯",
+  "region": "モンド"
+ },
+ {
+  "character": "早柚",
+  "title": "背を伸ばす方法⋯？",
+  "region": "モンド"
+ },
+ {
+  "character": "シャルロット",
+  "title": "新たな目的地",
+  "region": "モンド"
+ },
+ {
+  "character": "鹿野院平蔵",
+  "title": "事件解決の日",
+  "region": "モンド"
+ },
+ {
+  "character": "セノ",
+  "title": "責務",
+  "region": "モンド"
+ },
+ {
+  "character": "ネフェル",
+  "title": "貴賓",
+  "region": "モンド"
+ },
+ {
+  "character": "イネファ",
+  "title": "言語問題",
+  "region": "モンド"
+ },
+ {
+  "character": "鹿野院平蔵",
+  "title": "他人の罪",
+  "region": "モンド"
+ },
+ {
+  "character": "フリンズ",
+  "title": "力及ばず",
+  "region": "モンド"
+ },
+ {
+  "character": "スカーク",
+  "title": "日常",
+  "region": "モンド"
+ },
+ {
+  "character": "アイノ",
+  "title": "治療",
+  "region": "モンド"
+ },
+ {
+  "character": "イネファ",
+  "title": "瞑想の時間",
+  "region": "モンド"
+ },
+ {
+  "character": "ネフェル",
+  "title": "常連客",
+  "region": "モンド"
+ },
+ {
+  "character": "イネファ",
+  "title": "クルムカケ",
+  "region": "モンド"
+ },
+ {
+  "character": "辛炎",
+  "title": "新たなライブ",
+  "region": "モンド"
+ },
+ {
+  "character": "煙緋",
+  "title": "学術のために",
+  "region": "モンド"
+ },
+ {
+  "character": "ラウマ",
+  "title": "集会",
+  "region": "モンド"
+ },
+ {
+  "character": "ミカ",
+  "title": "手紙のために",
+  "region": "モンド"
+ },
+ {
+  "character": "アイノ",
+  "title": "選択⋯",
+  "region": "モンド"
+ },
+ {
+  "character": "アイノ",
+  "title": "お別れの時間",
+  "region": "モンド"
+ },
+ {
+  "character": "煙緋",
+  "title": "角⋯",
+  "region": "モンド"
+ },
+ {
+  "character": "ラウマ",
+  "title": "背負える重さ",
+  "region": "モンド"
+ },
+ {
+  "character": "フリンズ",
+  "title": "古銭",
+  "region": "モンド"
+ },
+ {
+  "character": "アイノ",
+  "title": "猫、可愛い",
+  "region": "モンド"
+ },
+ {
+  "character": "ヤフォダ",
+  "title": "悪かった！イネファ",
+  "region": "モンド"
+ },
+ {
+  "character": "フリンズ",
+  "title": "日常",
+  "region": "モンド"
+ },
+ {
+  "character": "フリンズ",
+  "title": "予想外の助手",
+  "region": "モンド"
+ },
+ {
+  "character": "イェラン",
+  "title": "必要なるもの",
+  "region": "モンド"
+ },
+ {
+  "character": "ファルカ",
+  "title": "酒を味わう",
+  "region": "モンド"
+ },
+ {
+  "character": "宵宮",
+  "title": "長旅",
+  "region": "モンド"
+ },
+ {
+  "character": "ニコ",
+  "title": "ひらめき到来！",
+  "region": "モンド"
+ },
+ {
+  "character": "嘉明",
+  "title": "激ウマ！",
+  "region": "モンド"
+ },
+ {
+  "character": "クロリンデ",
+  "title": "テーブルトークシアター",
+  "region": "モンド"
+ },
+ {
+  "character": "宵宮",
+  "title": "子供に戻って",
+  "region": "モンド"
+ },
+ {
+  "character": "イルーガ",
+  "title": "策はまた尽きて",
+  "region": "モンド"
+ },
+ {
+  "character": "兹白",
+  "title": "仙法との再会",
+  "region": "モンド"
+ },
+ {
+  "character": "エミリエ",
+  "title": "別の使い道",
+  "region": "モンド"
+ },
+ {
+  "character": "久岐忍",
+  "title": "法に則った対応",
+  "region": "モンド"
+ },
+ {
+  "character": "リオセスリ",
+  "title": "パシーフの収穫",
+  "region": "モンド"
+ },
+ {
+  "character": "カチーナ",
+  "title": "始めの第一歩",
+  "region": "モンド"
+ },
+ {
+  "character": "ファルカ",
+  "title": "騎士の恋路",
+  "region": "モンド"
+ },
+ {
+  "character": "イルーガ",
+  "title": "授業また授業",
+  "region": "モンド"
+ },
+ {
+  "character": "ファルカ",
+  "title": "騎士の選択",
+  "region": "モンド"
+ },
+ {
+  "character": "ダリア",
+  "title": "懺悔の日",
+  "region": "モンド"
+ },
+ {
+  "character": "シャルロット",
+  "title": "取材班",
+  "region": "モンド"
+ },
+ {
+  "character": "クロリンデ",
+  "title": "チケット問題",
+  "region": "モンド"
+ },
+ {
+  "character": "ヴォジャニーツァ",
+  "title": "テーブルトークシアター（スネージナヤ）",
+  "region": "モンド"
+ },
+ {
+  "character": "ヴォジャニーツァ",
+  "title": "あたしの歌を聞いて",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヤフォダ",
+  "title": "盗賊の末路",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "オデット",
+  "title": "食の重要性",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヴォジャニーツァ",
+  "title": "全部いただくわ！",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヴェスナ",
+  "title": "もう一つのチケット問題",
+  "region": "スネージナヤ"
+ },
+ {
+  "character": "ヴェスナ",
+  "title": "めでたしめでたし",
+  "region": "スネージナヤ"
+ }
+]
