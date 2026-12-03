@@ -286,7 +286,7 @@ _MAP_CLICK_SCRIPT = """\
 def get_manager():
     return AgentManager(
         characters_dir=str(Path(__file__).parent / "characters"),
-        llm_model="gemma3:27b",
+        llm_model="gemma4:e4b",
         use_rag=True,
         rag_persist_dir=str(Path(__file__).parent.parent / ".chroma_db"),
         memory_root=str(Path(__file__).parent.parent),  # per-Heir folders at project root

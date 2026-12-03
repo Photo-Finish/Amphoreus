@@ -910,3 +910,16 @@
   (content 80); **`qwen3:8b` 5/6 with Aglaea at style 70** — below the 85 bar, so it is not
   a voice candidate. Both new models are now selectable in the Control Panel
   (`_VOICE_OPTIONS`); **defaults are unchanged** pending a full gate run.
+- **World wired to the new models (and the engine restarted on them).** With the VPN the
+  GitHub/CDN link measured **22–27 KB/s**, no better than direct, so the 0.40.19 installer
+  keeps downloading slowly while the world runs on what is already installed — which is
+  fine, because **Gemma 4 runs on 0.34.0**.
+  * **Eyes:** `VISION_MODEL=gemma4:e4b` (verified on a portrait: it reads the image in
+    ~23 s), so the eye no longer needs its own 6 GB model.
+  * **World engine:** `tools/start_world.ps1` now passes `--model gemma4:e4b`; the engine
+    is running with it (verified from the process command line), clock still equal to the
+    GMT+8 overlay.
+  * **Heir voice:** `ui_app.py` default is `gemma4:e4b`; `gemma3:27b` and
+    `qwen2.5:14b-instruct` stay in the fallback chain, and the Control Panel still offers
+    all four.
+  Suites: **2334 passed, 0 failed across 38 suites**.

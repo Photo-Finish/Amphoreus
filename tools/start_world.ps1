@@ -14,4 +14,6 @@ if ($Status) { & $py -m src.world.world_engine --status; exit $LASTEXITCODE }
 New-Item -ItemType Directory -Force -Path world_runtime | Out-Null
 $log = 'world_runtime\engine_run.log'
 "=== engine start $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') (GMT+8) ===" | Out-File $log -Append -Encoding UTF8
-& $py -m src.world.world_engine --interval $Interval --catch-up 2>&1 | Tee-Object -FilePath $log -Append
+# 2026-12-03: the world engine speaks with gemma4:e4b (gate subset: style 88, ~55 tok/s,
+# 6.6 GB) instead of qwen2.5:14b-instruct (14.5 tok/s with 3.8 GB spilled to CPU).
+& $py -m src.world.world_engine --interval $Interval --model gemma4:e4b --catch-up 2>&1 | Tee-Object -FilePath $log -Append
