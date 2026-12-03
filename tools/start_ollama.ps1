@@ -36,6 +36,9 @@ $env:OLLAMA_CONTEXT_LENGTH = '8192'
 # drastically, letting the 27B model load at 8192 on this machine again.
 $env:OLLAMA_FLASH_ATTENTION = '1'
 $env:OLLAMA_KV_CACHE_TYPE = 'q8_0'
+# 2026-12-03: this link stalls when many blob transfers run at once (partial files sit at
+# 0 bytes and the pull never finishes). One stream is slower per file but completes.
+$env:OLLAMA_MAX_TRANSFER_STREAMS = '1'
 
 # 2026-08-15: respect the end user's compute-mode choice (Control Panel ->
 # "Compute (GPU)"). nvidia = CUDA autodetect (default); intel = Vulkan

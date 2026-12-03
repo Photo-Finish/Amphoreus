@@ -886,3 +886,27 @@
   on an elevation prompt that cannot be answered here. A resumable single-stream download
   is running in the background; `tools/download_chunked.ps1` is kept for when the link
   improves. Pulling `gemma4:e4b` (6.6 GB) also waits on the new engine and this link.
+- **Chinese mirrors did not help; one Ollama setting did.** University mirrors do not carry
+  Ollama releases (`mirrors.ustc.edu.cn`, `mirror.nju.edu.cn`, TUNA: 404; SJTU redirects to
+  GitHub), and the established GitHub proxies were worse than direct (ghproxy.net 27 KB/s,
+  the rest failed). What actually fixed model downloads was
+  **`OLLAMA_MAX_TRANSFER_STREAMS=1`**: with it, `qwen3:8b` (5.2 GB) pulled in **2.6 min**
+  and `gemma4:e4b` (6.6 GB) in **8.9 min** — the parallel blob transfers had been stalling
+  at 0 bytes. The launcher now sets it.
+- **Two models pulled and measured** on this machine (RTX 5070 Laptop 8 GB, ctx 8192, q8_0
+  KV, flash attention):
+
+  | model | total | in VRAM | speed | note |
+  |---|---:|---:|---:|---|
+  | `qwen2.5:14b-instruct` (current) | 10.03 GB | 6.25 GB | **14.5 tok/s** | 3.8 GB spills to CPU |
+  | `qwen3:8b` | 5.62 GB | **5.62 GB** | **60.9 tok/s** | no spill |
+  | `gemma4:e4b` | 6.6 GB | most | **55.2 tok/s** | text + image + audio |
+
+- **Gemma 4 runs on the installed 0.34.0** — it answers correctly, so the 0.40.19 binary
+  update is a convenience (iGPU fixes), not a prerequisite. That installer is still
+  downloading at ~60 KB/s (~288 MB of 1.86 GB).
+- **Voice gate, same subset (Aglaea + Castorice, `--judge-model gemma3:27b`):**
+  `gemma4:e4b` **5/5 pass, style 88** (content 70–85); `qwen2.5:14b` 4/4, style 88–89
+  (content 80); **`qwen3:8b` 5/6 with Aglaea at style 70** — below the 85 bar, so it is not
+  a voice candidate. Both new models are now selectable in the Control Panel
+  (`_VOICE_OPTIONS`); **defaults are unchanged** pending a full gate run.

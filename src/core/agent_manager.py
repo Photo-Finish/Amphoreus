@@ -1163,6 +1163,13 @@ class AgentManager:
     # The Heir voice chain: the chosen voice first, then a lighter fallback
     # so chat never hard-breaks when the big model cannot load (tight memory).
     _VOICE_CHAIN = ("gemma3:27b", "qwen2.5:14b-instruct")
+    # Models the operator may pick in the Control Panel. Kept separate from the
+    # fallback chain so offering a choice never changes the default voice.
+    #   gemma4:e4b  — 2026-12-03 gate: 5/5 pass, style 88, 55 tok/s, and it carries
+    #                 image + audio, so it can also serve eyes and ears.
+    #   qwen3:8b    — 61 tok/s fully in VRAM, but the gate caught Aglaea at style 70,
+    #                 so it is offered for the WORLD engine rather than the voice.
+    _VOICE_OPTIONS = _VOICE_CHAIN + ("gemma4:e4b", "qwen3:8b")
 
     def _effective_voice(self) -> str:
         """The Heir voice the visitor chose in the Control Panel (persisted),
@@ -1256,7 +1263,7 @@ class AgentManager:
     def set_heir_voice(self, voice: str):
         """Persist the visitor's Heir voice choice and apply it immediately
         (clearing any process fallback lock)."""
-        voice = voice if voice in self._VOICE_CHAIN else self._VOICE_CHAIN[0]
+        voice = voice if voice in self._VOICE_OPTIONS else self._VOICE_CHAIN[0]
         try:
             from src.world.world_state import WorldState
             WorldState().set_heir_voice(voice)

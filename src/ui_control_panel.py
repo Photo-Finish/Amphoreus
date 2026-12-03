@@ -576,21 +576,26 @@ def render_control_panel(manager, characters):
 
     # ---------------- Heir voice ----------------
     st.markdown("### Heir voice")
-    _voices = list(AgentManager._VOICE_CHAIN)
+    _voices = list(AgentManager._VOICE_OPTIONS)
     _current_voice = manager.voice_model()
+    _labels = {
+        "gemma3:27b": "gemma3:27b — the standard voice (slow, ~1–2 min per long reply)",
+        "qwen2.5:14b-instruct": "qwen2.5:14b-instruct — fast, older",
+        "gemma4:e4b": "gemma4:e4b — newest; gate 5/5 style 88, ~4× faster, also eyes+ears",
+        "qwen3:8b": "qwen3:8b — fastest (61 tok/s, all in VRAM), style weaker on some Heirs",
+    }
     st.caption(
-        "The model that speaks for the Heirs. **gemma3:27b** is the refined "
-        "standard voice (the one the style cycle tunes the cards to), but it is "
-        "slower on this machine (~1–2 min for a long reply). **qwen2.5:14b-instruct** "
-        "is faster and lighter. If the big model cannot load (tight memory), the "
-        "other one takes over automatically."
+        "The model that speaks for the Heirs. **gemma3:27b** is the voice the style "
+        "cycle was tuned against, but it is slow here. **gemma4:e4b** passed the gate "
+        "on a subset (style 88) at roughly four times the speed and fits entirely in "
+        "VRAM; **qwen3:8b** is faster still but the gate caught Aglaea at style 70, so "
+        "it is a better fit for the world engine than for the Heir voice."
     )
     _voice = st.radio(
         "Who speaks for the Heirs?",
         _voices,
         index=_voices.index(_current_voice) if _current_voice in _voices else 0,
-        format_func=lambda v: ("gemma3:27b — the standard voice (slower)"
-                               if v == "gemma3:27b" else "qwen2.5:14b-instruct — fast"),
+        format_func=lambda v: _labels.get(v, v),
         key="ctl_voice",
     )
     if _voice != _current_voice:
