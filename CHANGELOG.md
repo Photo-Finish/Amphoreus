@@ -952,3 +952,32 @@
 - One test caught the sweep: `test_llm_payload` had been rewritten to assert that
   `gemma4:e4b` has *no* sampling profile, which is false. It now uses a different family
   name for that check. Suites: **2334 passed, 0 failed across 38 suites**.
+- **Mem is on the desktop, and the Monitor is behind her.** Two interfaces in one process,
+  after the shape of BOINC Manager's two views:
+  * **Mem (the Simple View)** — a frameless, transparent, always-on-top pink creature with
+    floppy ears and fur, drawn procedurally (`src/desktop/art.py`) so she ships with the
+    project. Drag her anywhere; a status card beside her shows the in-world calendar, the
+    countdown to the next period, three usage bars (CPU / GPU / RAM) and a world-state dot
+    that toggles the engine when clicked. She blinks, breathes, perks up when clicked and
+    curls up asleep when the world is down.
+  * **The Monitor (the Advanced View)** — World / Performance / Supervisor / Controls / Log:
+    clock, period, next period, engine pid and uptime, chronicle rows and last row, per-model
+    resident size and VRAM/CPU split, GPU utilisation and VRAM via `nvidia-smi`, CPU/RAM, and
+    the tail of the engine and pet logs.
+- **A supervisor that keeps the world alive.** Every 30 s it decides: running → nothing (but
+  an engine silent for 26 h is *hung* and gets restarted); a backfill owns the chronicle →
+  nothing, never a second writer; Ollama down → start Ollama, then the world; down → start
+  the world. A 5-minute cooldown between attempts stops a broken start from looping, and
+  every verdict goes to `world_runtime/pet.log`. Auto-heal is on by default and toggles in
+  both menus.
+- **Tray and quit semantics.** Closing hides; the tray icon (pystray) restores Mem or opens
+  the Monitor. *Quit (stops the world)* is the only way out and it asks the engine to stop
+  first, so the rest marker is written. A single-instance file lock (`msvcrt.locking`, never
+  written into) stops a second Mem from fighting the first.
+- **Autostart now launches Mem too**: the Startup VBScript runs `autostart_world.ps1` and then
+  `tools/start_pet.ps1` if it exists.
+- **Ollama was updated to 0.40.19** once the installer finally finished downloading (1,863 MB
+  over twenty resumable attempts on this link); `gemma4:e4b` now reports 84 tok/s and its
+  model card confirms vision + audio + tools + thinking. The launcher's "Heir model visible"
+  check now looks for `gemma4:e4b` instead of the removed 27B.
+- Suites: **2384 passed, 0 failed across 39 suites**.

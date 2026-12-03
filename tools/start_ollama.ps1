@@ -99,10 +99,10 @@ $conn = Get-NetTCPConnection -LocalPort 11434 -State Listen -ErrorAction Silentl
 if ($conn) {
     Write-Host "OK  Ollama server listening on 127.0.0.1:11434 (models: $env:OLLAMA_MODELS)"
     $tags = curl.exe -s --max-time 10 "http://127.0.0.1:11434/api/tags" 2>$null
-    if ($tags -match 'gemma3:27b') {
-        Write-Host "OK  Heir model visible: gemma3:27b"
+    if ($tags -match 'gemma4:e4b') {
+        Write-Host "OK  Heir model visible: gemma4:e4b"
     } else {
-        Write-Host "WARN  Server is up but gemma3:27b not visible yet: $tags"
+        Write-Host "WARN  Server is up but gemma4:e4b not visible yet: $tags"
     }
 } else {
     Write-Host "FAILED  Server did not start. Check: $ollamaExe"

@@ -80,10 +80,14 @@ if ($Task -or $AtStartup) {
 }
 
 # Default: per-user Startup folder, no elevation, no console window.
+$petRunner = Join-Path $root 'tools\start_pet.ps1'
 $vbs = @"
-' Start the little Amphoreus at logon without a console window.
+' Start the little Amphoreus and Mem at logon without a console window.
 Set sh = CreateObject("WScript.Shell")
 sh.Run "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$runner""", 0, False
+If CreateObject("Scripting.FileSystemObject").FileExists("$petRunner") Then
+    sh.Run "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File ""$petRunner""", 0, False
+End If
 "@
 New-Item -ItemType Directory -Force -Path $startupDir | Out-Null
 Set-Content -Path $vbsPath -Value $vbs -Encoding ASCII
