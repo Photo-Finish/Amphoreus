@@ -125,3 +125,48 @@ background thread (never the Tk thread), and persists the last good answer to
 vram used ≤ total, util 0–100, a model with weights known, gpu fraction 0–1) and the Monitor
 prints `readings ok` or the list of problems. The pet also draws its windows **before** the
 first probe, so a slow WMI or `nvidia-smi` can no longer delay it.
+
+## Mem's interactions (2026-12-04)
+
+| gesture | what happens | state |
+|---|---|---|
+| left-click | a pat: she perks up; the reaction mark is a spark | `happy` for 1.4 s |
+| pointer passed slowly across her | a stroke: she leans in; the mark is hearts | `happy` for 2.2 s |
+| four fast pats | she is annoyed; the mark is a puff | `annoyed` for 1.6 s |
+| nothing, world down | she curls up | `sleep` |
+| nothing, Curtain-Fall Hour | she is drowsy | `sleep` |
+| nothing, other periods | routine: waking / curious / lively / calm | `idle` |
+
+Expressions come from **whole-sprite transforms** (tilt, hop, dim) plus generated reaction
+marks — not from cutting her into parts. A decomposition trial was run before deciding:
+splitting the render at the neck and rotating the head produced a visible seam, a detached
+head, and a sliding pivot (see `docs/art/decomposition-trial.png`), so that path was
+**abandoned** as instructed. The transforms cost nothing, never occlude, and cannot slide.
+
+## The blur: measured, not guessed
+
+Measured on this machine (2560×1600 panel, 150 % scale):
+
+| fact | value |
+|---|---|
+| process DPI awareness (before) | **UNAWARE** — Windows virtualised the screen to 1707×1067 |
+| physical / virtualised screen | 2560×1600 vs 1707×1067 (= *÷1.5*) |
+| `LOGPIXELSX` in a system-aware process | 96 while the monitor reports **144** |
+| Tk `tk scaling` | 2.0 (i.e. 144 dpi) |
+| geometry conversion measured | request × 0.667 = physical (`147 → 98`) |
+| font before | `Segoe UI 7 pt` → drawn small, then composited at 150 % |
+| image before | 147×205 → shown at 98×137 (resampled down) |
+
+The fix attempted was the right one: per-monitor DPI awareness (`SetProcessDpiAwarenessContext
+PMv2`) plus **pixel fonts** and image size matched to physical pixels. In isolation
+`tk scaling = 1.0` gives exactly 1:1 (`147×205` request → `147×205` physical, measured), and
+the font path now uses negative (pixel) sizes, so glyphs are laid out at 11–14 physical px and
+are visibly crisper (before/after captures in `.cache/before_card_x3.png` vs
+`.cache/card_v2_x2.png`).
+
+**Fallback decision.** The pet's own Toplevels still receive Tk's 0.667 conversion, so the
+window is 173×80 where 260×120 was asked, and the card clips slightly. That is a Tk/DPI-context
+limitation inside `pythonw.exe` (which ships a system-DPI manifest that cannot be overridden
+from Python), not a font problem. The documented fallback is: pixel fonts stay (crisp), the
+card is given a fixed size, and the complete fix needs a launcher with a per-monitor-aware
+manifest. `src/desktop/dpi.py` measures and exposes the scale so that change is contained.

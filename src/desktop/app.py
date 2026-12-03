@@ -16,6 +16,7 @@ Run it with `python -m src.desktop.app` (or `tools/start_pet.ps1` for no console
 """
 from __future__ import annotations
 
+import ctypes.wintypes as wt
 import json
 import threading
 import time
@@ -27,7 +28,10 @@ from typing import Optional
 
 from PIL import Image, ImageTk
 
-from src.desktop import art, astronomy, sky, status, supervisor
+from src.desktop import art, astronomy, dpi, mood as mood_mod, sky, status, supervisor
+
+# before any Tk object exists: without this Windows stretches the window by 150%
+DPI_AWARE = dpi.enable()
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FILE = ROOT / "world_runtime" / "pet_state.json"
@@ -43,7 +47,30 @@ REFRESH_MS = 2000
 SUPERVISOR_S = 30
 ANIM_MS = 260
 
-_PET_W = _PET_H = art.SIZE
+_PET_H = dpi.px(art.SIZE)
+_PET_W = _PET_H
+
+
+def _measure_geometry_scale(root) -> float:
+    """How many geometry units make one physical pixel.
+
+    Measured with Tk's own reported width: `winfo_width` is physical, so 200 units that
+    produce 133 physical pixels mean a factor of 1.5. This differs between a console process
+    (per-monitor aware, factor 1.0) and pythonw (manifest system-aware, factor 1.5), which is
+    exactly why it is measured rather than assumed.
+    """
+    probe = tk.Toplevel(root)
+    probe.overrideredirect(True)
+    try:
+        probe.geometry("200x200+0+0")
+        probe.update_idletasks()
+        probe.update()
+        width = probe.winfo_width()
+        return round(200.0 / width, 3) if width > 0 else 1.0
+    except Exception:
+        return 1.0
+    finally:
+        probe.destroy()
 
 
 def _load_state() -> dict:
@@ -85,10 +112,13 @@ def _fmt_gpu(g: status.GpuDevice) -> str:
 class PetApp:
     # ---------------------------------------------------------------- setup
     def __init__(self, *, with_tray: bool = True):
-        global _PET_W, _PET_H
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.title("Amphoreus · Mem")
+        # one theme pixel = one physical pixel: no fractional resampling anywhere
+        self.root.tk.call("tk", "scaling", 1.0)
+
+        self.geom = _measure_geometry_scale(self.root)
 
         saved = _load_state()
         self.pos: list[int] = list(saved.get("pos") or [80, 520])
@@ -98,12 +128,18 @@ class PetApp:
         self._last_action = 0.0
         self._last_verdict = "starting…"
         self._happy_until = 0.0
+        self.mood = mood_mod.Mood()
+        self._hover_at = 0.0
+        self._hover_from = (0, 0)
+        self._reaction_top = None
+        self._reaction_img = None
+        self._reaction_kind = None
         self._frame = 0
         self._alive = True
 
         self.frames = {k: [ImageTk.PhotoImage(_keyed(im)) for im in v]
-                       for k, v in art.frames(art.SIZE).items()}
-        _PET_W, _PET_H = art.canvas_size(art.SIZE)
+                       for k, v in art.frames(_PET_H).items()}
+        self.pet_w, self.pet_h = art.canvas_size(_PET_H)
 
         self._build_pet()
         self._build_card()
@@ -136,6 +172,9 @@ class PetApp:
             except Exception as exc:                 # the tray must never sink the pet
                 supervisor.log(f"tray unavailable: {type(exc).__name__}: {exc}")
 
+        supervisor.log(f"dpi aware={DPI_AWARE} scale={dpi.scale():.2f} "
+                        f"geom={getattr(self, 'geom', 1.0)} "
+                        f"pet={self.pet_w}x{self.pet_h} fonts={dpi.font(7)}")
         threading.Thread(target=self._supervisor_loop, daemon=True).start()
         self.root.after(300, self._refresh)
         self.root.after(ANIM_MS, self._animate)
@@ -151,18 +190,115 @@ class PetApp:
         except Exception:
             pass
         self.pet.configure(bg=KEY)
-        self.pet_img = tk.Label(self.pet, bd=0, bg=KEY, highlightthickness=0)
+        self.pet_img = tk.Label(self.pet, bd=0, bg=KEY, highlightthickness=0,
+                                image=self.frames["idle"][0])
         self.pet_img.pack()
         self._place_pet()
         self.pet_img.bind("<ButtonPress-1>", self._drag_start)
         self.pet_img.bind("<B1-Motion>", self._drag_move)
         self.pet_img.bind("<ButtonRelease-1>", self._drag_end)
+        self.pet_img.bind("<Motion>", self._hover_move)
         self.pet_img.bind("<Button-3>", self._popup_menu)
         self.pet_img.bind("<Double-Button-1>", lambda _e: self.show_monitor())
 
+    def _geom(self, x: int, y: int, w: int, h: int) -> str:
+        g = getattr(self, "geom", 1.0) or 1.0
+        return (f"{round(w * g)}x{round(h * g)}+{round(x * g)}+{round(y * g)}")
+
+    def _geom_pos(self, x: int, y: int) -> str:
+        g = getattr(self, "geom", 1.0) or 1.0
+        return f"+{round(x * g)}+{round(y * g)}"
+
+    def _place_physical(self, window, x: int, y: int, w: int = 0, h: int = 0) -> None:
+        """Move (and optionally size) a Tk window in physical pixels."""
+        import ctypes
+
+        try:
+            window.update_idletasks()
+            hwnd = ctypes.windll.user32.GetAncestor(window.winfo_id(), 2)
+            flags = 0x0004 | 0x0010                      # SWP_NOZORDER | SWP_NOACTIVATE
+            if not w or not h:
+                flags |= 0x0001                          # SWP_NOSIZE
+            ctypes.windll.user32.SetWindowPos(hwnd, 0, int(x), int(y),
+                                              int(w), int(h), flags)
+        except Exception:
+            g = getattr(self, "geom", 1.0) or 1.0
+            window.geometry(f"{round(w * g)}x{round(h * g)}+{round(x * g)}+{round(y * g)}")
+
     def _place_pet(self) -> None:
         x, y = self.pos
-        self.pet.geometry(f"{_PET_W}x{_PET_H}+{x}+{y}")
+        # no size: the label's image defines it, so nothing can clip her
+        self.pet.geometry(f"+{int(x)}+{int(y)}")
+
+    def _fit_pet_to_image(self, tries: int = 3) -> None:
+        """Make the window exactly the image's size, correcting for Tk's own DPI conversion.
+
+        Measured behaviour differs between a console process and pythonw (a 147×205 request
+        becomes 98×137 there), so the correction is measured rather than assumed: request,
+        compare, multiply by target/actual, repeat.
+        """
+        try:
+            img = self.frames["idle"][0]
+            target_w, target_h = img.width(), img.height()
+            req_w, req_h = target_w, target_h
+            import ctypes
+
+            for _ in range(tries):
+                self.root.update_idletasks()
+                self.root.update()
+                # Tk reports the *requested* size; the OS applies its own DPI conversion, so
+                # the honest measurement is the real window rect.
+                hwnd = ctypes.windll.user32.GetAncestor(self.pet.winfo_id(), 2)
+                rect = wt.RECT()
+                ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
+                w, h = rect.right - rect.left, rect.bottom - rect.top
+                if w <= 1 or h <= 1:
+                    return
+                supervisor.log(f"fit: measured {w}x{h}, target {target_w}x{target_h}, "
+                               f"request {req_w}x{req_h}")
+                if abs(w - target_w) <= 1 and abs(h - target_h) <= 1:
+                    return
+                req_w = max(1, round(req_w * target_w / w))
+                req_h = max(1, round(req_h * target_h / h))
+                self.pet.geometry(f"{req_w}x{req_h}+{int(self.pos[0])}+{int(self.pos[1])}")
+        except Exception:
+            pass
+
+    def _ensure_reaction_window(self) -> None:
+        if self._reaction_top is not None and self._reaction_top.winfo_exists():
+            return
+        self._reaction_top = tk.Toplevel(self.root)
+        self._reaction_top.overrideredirect(True)
+        self._reaction_top.attributes("-topmost", True)
+        try:
+            self._reaction_top.attributes("-transparentcolor", KEY)
+        except Exception:
+            pass
+        self._reaction_top.configure(bg=KEY)
+        self._reaction_label = tk.Label(self._reaction_top, bd=0, bg=KEY)
+        self._reaction_label.pack()
+
+    def _show_reaction(self, kind: str = "") -> None:
+        """Show the current reaction mark beside her (hearts, spark, puff)."""
+        now = time.time()
+        kind = kind or self.mood.overlay(now) or ""
+        if not kind:
+            return
+        self._ensure_reaction_window()
+        img = art.overlay(kind, dpi.px(44))
+        self._reaction_img = ImageTk.PhotoImage(_keyed(img))
+        self._reaction_label.configure(image=self._reaction_img)
+        self._reaction_kind = kind
+        x = self.pos[0] + self.pet_w - dpi.px(18)
+        y = self.pos[1] + dpi.px(6)
+        self._reaction_top.geometry(f"+{int(x)}+{int(y)}")
+        self._reaction_top.deiconify()
+        self.root.after(1600, self._hide_reaction)
+
+    def _hide_reaction(self) -> None:
+        if self._reaction_top is not None and self._reaction_top.winfo_exists():
+            self._reaction_top.withdraw()
+        self._reaction_kind = None
 
     def _drag_start(self, event) -> None:
         self._drag_from = (event.x_root, event.y_root)
@@ -177,11 +313,28 @@ class PetApp:
         self.pos = [self._drag_origin[0] + dx, self._drag_origin[1] + dy]
         self._place_pet()
         self._place_card()
+        if self._reaction_kind:
+            self._show_reaction(self._reaction_kind)
 
     def _drag_end(self, _event) -> None:
         if not getattr(self, "_dragged", False):
-            self._happy_until = time.time() + 1.2
+            self.mood.pat(time.time())
+            self._show_reaction()
         _save_state({"pos": self.pos, "auto_heal": self.auto_heal})
+
+    def _hover_move(self, event) -> None:
+        """A slow pass of the pointer across her is a stroke; she purrs."""
+        now = time.time()
+        x, y = event.x_root, event.y_root
+        if now - self._hover_at > 0.8:
+            self._hover_from = (x, y)
+            self._hover_at = now
+            return
+        moved = abs(x - self._hover_from[0]) + abs(y - self._hover_from[1])
+        if moved > 45:
+            self.mood.stroke(now)
+            self._hover_from = (x, y)
+            self._show_reaction()
 
     # ---------------------------------------------------------------- card
     def _build_card(self) -> None:
@@ -191,28 +344,29 @@ class PetApp:
         self.card.configure(bg=BG)
         pad = tk.Frame(self.card, bg=BG, padx=7, pady=5)
         pad.pack()
-        font = ("Segoe UI", 7)
-        bold = ("Segoe UI", 7, "bold")
-        self.l_cal = tk.Label(pad, text="—", bg=BG, fg=FG, font=bold, anchor="w")
+        font = dpi.font(5.5)
+        bold = dpi.font(5.5, bold=True)
+        self.l_cal = tk.Label(pad, width=26, text="—", bg=BG, fg=FG, font=bold, anchor="w")
         self.l_cal.pack(fill="x")
-        self.l_period = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_period = tk.Label(pad, width=26, text="—", bg=BG, fg=DIM, font=font, anchor="w")
         self.l_period.pack(fill="x")
-        self.l_usage = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_usage = tk.Label(pad, width=26, text="—", bg=BG, fg=DIM, font=font, anchor="w")
         self.l_usage.pack(fill="x")
-        self.l_gpu = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_gpu = tk.Label(pad, width=26, text="—", bg=BG, fg=DIM, font=font, anchor="w")
         self.l_gpu.pack(fill="x")
-        self.l_state = tk.Label(pad, text="● —", bg=BG, fg=DIM, font=font, anchor="w",
+        self.l_state = tk.Label(pad, width=26, text="● —", bg=BG, fg=DIM, font=font, anchor="w",
                                 cursor="hand2")
         self.l_state.pack(fill="x")
         self.l_state.bind("<Button-1>", lambda _e: self.toggle_world())
         self._place_card()
 
     def _place_card(self) -> None:
-        self.card.geometry(f"+{self.pos[0] + _PET_W + 4}+{self.pos[1] + 22}")
+        self.card.geometry(f"260x120+{int(self.pos[0] + self.pet_w + 4)}+"
+                           f"{int(self.pos[1] + 22)}")
 
     # ---------------------------------------------------------------- menu
     def _build_menu(self) -> None:
-        self.menu = tk.Menu(self.root, tearoff=0, bg=BG, fg=FG,
+        self.menu = tk.Menu(self.root, tearoff=0, bg=BG, fg=FG, font=dpi.font(8),
                             activebackground=ACCENT, activeforeground="#2a1f2b")
         self.menu.add_command(label="Advanced monitor…", command=self.show_monitor)
         self.menu.add_separator()
@@ -249,7 +403,7 @@ class PetApp:
     def _build_monitor(self) -> None:
         self.mon = tk.Toplevel(self.root)
         self.mon.title("Amphoreus · Mem — Monitor")
-        self.mon.geometry("540x430+%d+%d" % (self.pos[0] + _PET_W + 250, self.pos[1]))
+        self._place_physical(self.mon, self.pos[0] + self.pet_w + 250, self.pos[1], dpi.px(540), dpi.px(430))
         self.mon.configure(bg=BG)
         self.mon.protocol("WM_DELETE_WINDOW", self.hide_monitor)
         nb = ttk.Notebook(self.mon)
@@ -263,23 +417,23 @@ class PetApp:
         self.tab_log = self._tab(nb, "Log")
 
         self.sky_text = tk.Text(self.tab_sky, bg="#2a2230", fg=FG, bd=0,
-                                font=("Consolas", 8), height=16, wrap="word")
+                                font=dpi.font(8, family="Consolas"), height=16, wrap="word")
         self.sky_text.pack(fill="both", expand=True)
 
         self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0,
-                                  font=("Consolas", 9), height=14, wrap="word")
+                                  font=dpi.font(9, family="Consolas"), height=14, wrap="word")
         self.world_text.pack(fill="both", expand=True)
         self.perf_text = tk.Text(self.tab_perf, bg="#2a2230", fg=FG, bd=0,
-                                 font=("Consolas", 9), height=14, wrap="word")
+                                 font=dpi.font(9, family="Consolas"), height=14, wrap="word")
         self.perf_text.pack(fill="both", expand=True)
 
         sup = tk.Frame(self.tab_sup, bg=BG)
         sup.pack(fill="both", expand=True)
         self.l_verdict = tk.Label(sup, text="—", bg=BG, fg=FG, anchor="w",
-                                  font=("Segoe UI", 9), wraplength=480, justify="left")
+                                  font=dpi.font(9), wraplength=480, justify="left")
         self.l_verdict.pack(fill="x", pady=(6, 2))
         self.l_lastcheck = tk.Label(sup, text="", bg=BG, fg=DIM, anchor="w",
-                                    font=("Segoe UI", 8))
+                                    font=dpi.font(8))
         self.l_lastcheck.pack(fill="x")
         self.var_heal = tk.BooleanVar(value=self.auto_heal)
         tk.Checkbutton(sup, text="Auto-heal: start the world when it is down",
@@ -301,16 +455,16 @@ class PetApp:
                        bg=BG, fg=FG, selectcolor="#3a2f3d", activebackground=BG,
                        activeforeground=FG, anchor="w").pack(fill="x", pady=4)
         self.l_senses = tk.Label(ctrl, text="", bg=BG, fg=DIM, anchor="w",
-                                 font=("Segoe UI", 8), justify="left")
+                                 font=dpi.font(8), justify="left")
         self.l_senses.pack(fill="x", pady=4)
         self.l_autostart = tk.Label(ctrl, text="", bg=BG, fg=DIM, anchor="w",
-                                    font=("Segoe UI", 8), justify="left")
+                                    font=dpi.font(8), justify="left")
         self.l_autostart.pack(fill="x", pady=4)
         tk.Button(ctrl, text="Open world folder", command=self._open_folder,
                   bg="#3a2f3d", fg=FG, bd=0, padx=8, pady=3).pack(anchor="w", pady=6)
 
         self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0,
-                                font=("Consolas", 8), height=14, wrap="none")
+                                font=dpi.font(8, family="Consolas"), height=14, wrap="none")
         self.log_text.pack(fill="both", expand=True)
         self.mon.withdraw()
 
@@ -324,14 +478,12 @@ class PetApp:
         if not self._alive:
             return
         self._frame += 1
-        if time.time() < self._happy_until:
-            state = "happy"
-        elif not self.snap.engine_alive:
-            state = "sleep"
-        elif self.snap.obstructions():
+        state = self.mood.state(time.time(), self.snap.period_name,
+                                self.snap.engine_alive)
+        if state == "idle" and self.snap.obstructions():
             state = "worried"
-        else:
-            state = "idle"
+        if self._reaction_kind and time.time() >= self.mood.happy_until:
+            self._reaction_kind = None
         seq = self.frames.get(state) or self.frames["idle"]
         self.pet_img.configure(image=seq[(self._frame // 2) % len(seq)])
         self.root.after(ANIM_MS, self._animate)
@@ -541,6 +693,7 @@ class PetApp:
 
     # ---------------------------------------------------------------- actions
     def show_all(self, *_a) -> None:
+        self.root.after(120, self._fit_pet_to_image)
         for w in (self.pet, self.card):
             w.deiconify()
             w.attributes("-topmost", True)

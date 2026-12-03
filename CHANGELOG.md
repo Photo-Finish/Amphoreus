@@ -1050,3 +1050,19 @@
   wonder…, Astronomy log…), with the schedule, catalogue, omissions and log in the Monitor's
   new **Sky** tab. The overlay is silent and cleared when nothing is scheduled.
 - Suites: **2438 passed, 0 failed across 40 suites**.
+- **Mem reacts to being touched, and the blur was investigated as fact.** Her moods are a
+  small state machine (`src/desktop/mood.py`): a click is a pat (spark), a slow pass of the
+  pointer is a stroke (hearts), four fast pats are annoying (a puff), she sleeps when the
+  world is down or at Curtain-Fall, and the other periods give her a routine (waking,
+  curious, lively, calm). Expressions are whole-sprite transforms plus generated marks.
+- **Part decomposition was tried and abandoned on evidence.** Cutting the render at the neck
+  and rotating the head left a visible seam, a detached head and a sliding pivot
+  (`docs/art/decomposition-trial.png`), exactly the failure the brief named, so the pet keeps
+  whole-image transforms.
+- **DPI was measured rather than assumed**: the process was DPI-unaware (screen virtualised
+  2560×1600 → 1707×1067), `LOGPIXELSX` read 96 while the monitor is 144, Tk's geometry
+  conversion measured 0.667 (147 → 98), and `tk scaling = 1.0` gives exact 1:1 in isolation.
+  Fonts now use pixel sizes, so glyphs are laid out at 11–14 physical px and are visibly
+  crisper; the remaining window mismatch is a `pythonw` manifest limitation, documented with
+  the fallback (launcher with a per-monitor-aware manifest).
+- Suites: the desktop checks stayed green (76), the new mood/DPI checks are **20 passed**.

@@ -18,14 +18,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL = ROOT / "assets" / "pet" / "mem_official" / "mem.png"
 FRAME_DIR = ROOT / "world_runtime" / "mem_frames"
 
 SIZE = 118                     # the pet's height on the desktop, in pixels
-STATES = ("idle", "happy", "worried", "sleep")
+STATES = ("idle", "happy", "worried", "sleep", "annoyed")
 
 
 # ---------------------------------------------------------------- official art
@@ -96,6 +96,8 @@ def _compose(base: Image.Image, size: int) -> Dict[str, List[Image.Image]]:
         "worried": [(_mark(_tilt(_fit(base, size), -3.0), "!", (238, 186, 202, 245)), 0)],
         "sleep": [(_zzz(ImageEnhance.Brightness(_tilt(_fit(base, size), -7.0)).enhance(0.82)),
                    size // 18)],
+        "annoyed": [(_mark(_tilt(_fit(base, size), 5.0), "!", (240, 150, 170, 245)),
+                      size // 40)],
     }
 
     width = max(im.width for seq in variants.values() for im, _ in seq)
@@ -179,6 +181,34 @@ def canvas_size(size: int = SIZE) -> Tuple[int, int]:
     w = max(im.width for s in seq.values() for im in s)
     h = max(im.height for s in seq.values() for im in s)
     return w, h
+
+
+def overlay(kind: str, size: int = 96) -> Image.Image:
+    """A small reaction mark: hearts for a stroke, a spark for a pat, a puff for annoyance."""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    if kind == "hearts":
+        for i, (cx, cy, r) in enumerate(((0.34, 0.58, 0.15), (0.62, 0.34, 0.11))):
+            rr = r * size
+            d.ellipse((cx * size - rr, cy * size - rr * 0.9,
+                       cx * size, cy * size + rr * 0.1), fill=(244, 122, 160, 240))
+            d.ellipse((cx * size, cy * size - rr * 0.9,
+                       cx * size + rr, cy * size + rr * 0.1), fill=(244, 122, 160, 240))
+            d.polygon([(cx * size - rr, cy * size + rr * 0.15),
+                       (cx * size + rr, cy * size + rr * 0.15),
+                       (cx * size, cy * size + rr * 1.35)], fill=(244, 122, 160, 240))
+    elif kind == "spark":
+        cx, cy, r = size * 0.5, size * 0.42, size * 0.17
+        d.polygon([(cx, cy - r), (cx + r * 0.3, cy - r * 0.3), (cx + r, cy),
+                   (cx + r * 0.3, cy + r * 0.3), (cx, cy + r),
+                   (cx - r * 0.3, cy + r * 0.3), (cx - r, cy),
+                   (cx - r * 0.3, cy - r * 0.3)], fill=(255, 246, 210, 240))
+    else:                                   # puff of annoyance
+        for cx, cy, r in ((0.4, 0.5, 0.13), (0.58, 0.44, 0.10), (0.68, 0.56, 0.08)):
+            d.ellipse((cx * size - r * size, cy * size - r * size,
+                       cx * size + r * size, cy * size + r * size),
+                      fill=(206, 198, 214, 220))
+    return img.filter(ImageFilter.GaussianBlur(1.2))
 
 
 def tray_icon(size: int = 64) -> Image.Image:
