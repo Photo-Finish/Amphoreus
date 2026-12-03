@@ -861,3 +861,11 @@
   city keeps its routines, but the 13 Heir calls, nights and encounters are skipped.
   That took a day from **10 minutes to 1.4 minutes**; the Heir dialogue in those days is
   deliberately absent and the record is thin by design, not by failure.
+- **The gap is filled, the world is back, and it resumed by itself.** Backfill wrote
+  **28 days** (2026-11-03 → 2026-11-30, in-world `Membrance`-preceding month weeks 1–4),
+  taking the chronicle from 4997 to **5569 rows / 123 distinct days**, with **no gaps** in
+  the last 30 days — each backfilled day carries 9–35 rows (Keeper line + weather, hearths,
+  streets, ecology) and deliberately no Heir dialogue. A watcher polled the guard and ran
+  autostart the moment the backfill released the chronicle: engine running (pids 41824 /
+  42844) since 16:42:49, clock `Year 4933 · Month of Membrance · Week 1 · Day 1 · Parting
+  Hour` equal to the GMT+8 overlay. Suites: **2322 passed, 0 failed across 37 suites**.
