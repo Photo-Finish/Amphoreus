@@ -92,7 +92,8 @@ class PetApp:
         saved = _load_state()
         self.pos: list[int] = list(saved.get("pos") or [80, 520])
         self.auto_heal: bool = bool(saved.get("auto_heal", True))
-        self.snap: status.Snapshot = status.collect(with_gpu=True, with_ollama=True)
+        # an empty snapshot first: the windows must appear before any slow probe can run
+        self.snap: status.Snapshot = status.Snapshot()
         self._last_action = 0.0
         self._last_verdict = "starting…"
         self._happy_until = 0.0
@@ -358,7 +359,7 @@ class PetApp:
         up = status.hhmmss(s.engine_uptime_s)
         world = (
             f"in-world     {s.world_line}\n"
-            f"period       {s.period}   next in {status.hhmmss(s.next_period_s)}\n"
+            f"period       {s.period_name or s.period}   next in {status.hhmmss(s.next_period_s)}\n"
             f"engine       pid {s.engine_pid or '—'} · "
             f"{'alive' if s.engine_alive else 'stopped'} · up {up}\n"
             f"owner        {s.owner}\n"
@@ -367,6 +368,8 @@ class PetApp:
             f"{len(s.installed)} models installed\n"
             f"obstructions {', '.join(obst) if obst else 'none'}\n"
         )
+        issues = status.validate(s)
+        world += f"readings     {'ok' if not issues else '; '.join(issues)}\n"
         self._set_text(self.world_text, world)
 
         lines = [f"cpu          {s.cpu_pct:5.1f} %",
@@ -379,16 +382,17 @@ class PetApp:
                 lines.append(f"  vram        {g.used_gb} / {g.vram_gb} GB")
             else:
                 lines.append(f"iGPU         {g.name}")
-                lines.append(f"  vram        {g.vram_gb} GB (shared with system RAM)")
+                lines.append(f"  memory      {g.vram_gb} GB dedicated; shared with "
+                             f"system RAM (up to ~{s.ram_total_gb / 2:.1f} GB)")
         if s.gpu_temp is not None:
             lines.append(f"  temperature {s.gpu_temp} °C")
         if s.models:
             lines.append("")
             lines.append("resident models (Ollama)")
             for m in s.models:
-                lines.append(f"  {m.name:22s} {m.total_gb:5.2f} GB "
-                             f"(vram {m.vram_gb:4.2f} · cpu {m.cpu_gb:4.2f}) "
-                             f"ctx {m.ctx or '—'}")
+                weights = f"{m.weights_gb:.2f} GB weights" if m.weights_gb else "weights n/a"
+                lines.append(f"  {m.name:20s} {weights} + {m.runtime_gb:.2f} GB runtime"
+                             f"  {m.gpu_fraction:.0%} on GPU  ctx {m.ctx or '—'}")
         else:
             lines.append("")
             lines.append("resident models   none (the engine has not called yet)")

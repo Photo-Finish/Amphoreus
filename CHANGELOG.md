@@ -1000,3 +1000,22 @@
   from `Win32_VideoController` (bytes→MB, cached 60 s because WMI is slow). The Monitor's
   Performance tab lists them separately with the dGPU's temperature.
 - Suites: **2397 passed, 0 failed across 39 suites** (the desktop test grew to 63 checks).
+- **The performance readings were audited, and three of them were wrong.** Each number was
+  cross-checked against an independent source:
+  * **correct**: CPU (psutil vs `\Processor(_Total)`), RAM (psutil vs WMI visible memory),
+    nGPU utilisation/VRAM/temperature (vs `nvidia-smi`), engine uptime (vs process
+    `create_time`), chronicle rows (vs line count);
+  * **wrong, now fixed**: *per-model memory* read 0.4 GB for a 6.58 GB model, because
+    Ollama's `/api/ps size` counts only its own allocation and not the memory-mapped weights
+    — the monitor now shows `weights (from /api/tags) + runtime (from /api/ps)` and the GPU
+    share; *the world period* was shown as the raw 0-based index, now the name ("Entry
+    Hour"); *the iGPU* was labelled as if 2.0 GB were its whole memory, and it kept vanishing
+    because COM ran on an uninitialised worker thread and cached an empty list.
+- **Adapter detection is now robust**: in-process COM first, bounded PowerShell fallback
+  second, background thread only (never the Tk thread), and the last good answer persisted to
+  `world_runtime/gpu_cache.json` — so a slow WMI cannot empty the card.
+- **`status.validate()`** checks every snapshot (cpu 0–100, ram used ≤ total, vram used ≤
+  total, util 0–100, weights known, gpu fraction 0–1) and the Monitor prints `readings ok`
+  or the problems. The pet also draws its windows **before** the first probe now, so startup
+  never waits on WMI or `nvidia-smi`.
+- Suites: **2406 passed, 0 failed across 39 suites**.

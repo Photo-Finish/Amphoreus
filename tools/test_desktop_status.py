@@ -167,6 +167,40 @@ def test_gpus() -> None:
               str(g.vram_gb))
 
 
+
+
+def test_readings_validate() -> None:
+    good = snap()
+    check("a plain snapshot validates", status.validate(good) == [], str(status.validate(good)))
+    bad_cpu = snap(cpu_pct=140.0)
+    check("cpu above 100 is flagged", any("cpu" in i for i in status.validate(bad_cpu)))
+    bad_ram = snap(ram_used_gb=40.0, ram_total_gb=32.0)
+    check("ram above total is flagged", any("ram" in i for i in status.validate(bad_ram)))
+    bad_gpu = snap(gpus=[status.GpuDevice("RTX", "dgpu", 0, 9000, 8000)])
+    check("vram above total is flagged", any("vram" in i for i in status.validate(bad_gpu)))
+    bad_util = snap(gpus=[status.GpuDevice("RTX", "dgpu", 150, 1, 8000)])
+    check("gpu util outside 0-100 is flagged", any("util" in i for i in status.validate(bad_util)))
+    no_weights = snap(models=[status.OllamaModel("gemma4:e4b", 0.4, 0.4, 8192, None)])
+    check("a model without weights is flagged",
+          any("weight" in i for i in status.validate(no_weights)))
+    with_weights = snap(models=[status.OllamaModel("gemma4:e4b", 0.4, 0.4, 8192, 6.58)])
+    check("a fully described model validates", status.validate(with_weights) == [],
+          str(status.validate(with_weights)))
+
+
+def test_model_memory_semantics() -> None:
+    m = status.OllamaModel("gemma4:e4b", runtime_gb=0.4, vram_gb=0.4, ctx=8192, weights_gb=6.58)
+    check("total counts weights plus runtime", m.total_gb == 6.98, str(m.total_gb))
+    check("gpu fraction is 100% when fully on GPU", m.gpu_fraction == 1.0, str(m.gpu_fraction))
+    check("cpu share of the runtime is zero", m.cpu_gb == 0.0, str(m.cpu_gb))
+    half = status.OllamaModel("m", runtime_gb=2.0, vram_gb=1.0, weights_gb=4.0)
+    check("half offloaded reports 50%", half.gpu_fraction == 0.5, str(half.gpu_fraction))
+    check("half offloaded leaves 1 GB on cpu", half.cpu_gb == 1.0, str(half.cpu_gb))
+    check("period name is a word, not an index",
+          status.period_name("Year 4933 · Month of Membrance · Week 1 · Day 2 · Entry Hour")
+          in {"", "Entry Hour"}, status.period_name("x · Entry Hour"))
+
+
 def test_tray_menu() -> None:
     try:
         from src.desktop.tray import TrayIcon
@@ -192,6 +226,8 @@ def main() -> int:
     test_decide()
     test_art()
     test_gpus()
+    test_readings_validate()
+    test_model_memory_semantics()
     test_tray_menu()
     print(f"{len(PASSED)} passed, {len(FAILED)} failed")
     for f in FAILED:

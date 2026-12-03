@@ -93,3 +93,35 @@ tools/start_pet.ps1        launch without a console window
 
 State the pet remembers lives in `world_runtime/pet_state.json` (position, auto-heal).
 Frames are cached in `world_runtime/mem_frames/` and rebuilt if missing.
+
+## Are the numbers real? (validated 2026-12-04)
+
+Every reading was cross-checked against an independent source, and three were wrong:
+
+| reading | our value | independent source | verdict |
+|---|---|---|---|
+| CPU | 8.7 % | `psutil.cpu_percent(0.5s)` 8.0 %, `\Processor(_Total)` (two-sample) | **ok** |
+| RAM | 14.1 / 31.4 GB | WMI `TotalVisibleMemorySize` − `FreePhysicalMemory` = 14.2 / 31.4 | **ok** |
+| nGPU util / VRAM | 0 % / 349 MB | `nvidia-smi` = 0 % / 349 MB | **ok** |
+| nGPU temperature | 50 °C | `nvidia-smi` 50.81 °C | **ok (truncated to int)** |
+| iGPU memory | 2.0 GB | `Win32_VideoController.AdapterRAM` = 2047 MB | **ok, but it is *dedicated*, not a total** |
+| per-model memory | 0.4 GB | weights are 6.58 GB on disk; `nvidia-smi` shows ~5 GB in VRAM | **wrong — fixed** |
+| world period | `0` | `WorldClock.period_name` = "Entry Hour" (the index is 0-based) | **misleading — fixed** |
+| engine uptime | 361 s | `psutil.Process(pid).create_time()` 361 s | **ok** |
+| chronicle rows | 5608 | line count of `chronicle.jsonl` | **ok** |
+
+**Why per-model memory was wrong.** Ollama's `/api/ps` `size` counts only its own allocation
+(KV cache + buffers). The weights are memory-mapped, so a 6.58 GB model reports 400 MB. The
+monitor now shows both halves — `6.58 GB weights + 0.40 GB runtime — 100 % on GPU` — with
+the weight size from `/api/tags` and the GPU share from `size_vram / size`.
+
+**Why the iGPU kept disappearing.** Adapter enumeration ran through in-process COM on a
+worker thread without per-thread initialisation; it failed silently and cached an empty list.
+It now tries in-process COM first, falls back to a bounded PowerShell query, runs on a
+background thread (never the Tk thread), and persists the last good answer to
+`world_runtime/gpu_cache.json` — so a slow probe can never empty the card again.
+
+**Self-check.** `status.validate()` checks every snapshot (cpu 0–100, ram used ≤ total,
+vram used ≤ total, util 0–100, a model with weights known, gpu fraction 0–1) and the Monitor
+prints `readings ok` or the list of problems. The pet also draws its windows **before** the
+first probe, so a slow WMI or `nvidia-smi` can no longer delay it.

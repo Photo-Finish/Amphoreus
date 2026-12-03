@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import threading
 import sys
 import time
 import urllib.request
@@ -104,6 +105,18 @@ def world_line(state_path: Path = STATE_PATH) -> tuple[str, int, int]:
         return "—", 0, 0
 
 
+def period_name(world_line: str) -> str:
+    """`Entry Hour` etc. — WorldClock.period is a 0-based index, not a display value."""
+    try:
+        sys.path.insert(0, str(ROOT))
+        from src.world.sanctuary_clock import WorldClock
+
+        return str(WorldClock.from_gmt8().period_name)
+    except Exception:
+        parts = str(world_line).split(" · ")
+        return parts[-1] if parts else ""
+
+
 def chronicle_stats(path: Path = CHRONICLE) -> tuple[int, Optional[float]]:
     """(rows, mtime) — cheap, and enough to say whether the world is still writing."""
     try:
@@ -191,28 +204,109 @@ class GpuDevice:
 
 
 _WMI_CACHE: tuple = (0.0, [])
+_WMI_BUSY = False
 _WMI_TTL = 60.0
 
 
-def _video_controllers() -> list:
-    """(name, adapter MB) for every display adapter, cached (WMI is slow)."""
-    global _WMI_CACHE
-    ts, cached = _WMI_CACHE
-    if time.time() - ts < _WMI_TTL and cached:
-        return cached
-    out = []
-    try:
-        import win32com.client
+GPU_CACHE = RUNTIME / "gpu_cache.json"
 
+
+def _adapters_via_com() -> list:
+    """Fast path: WMI through COM (~0.2 s). Must run on an initialised thread."""
+    out = []
+    import pythoncom
+    import win32com.client
+
+    pythoncom.CoInitialize()
+    try:
         loc = win32com.client.Dispatch("WbemScripting.SWbemLocator")
-        svc = loc.ConnectServer(".", "root\\cimv2")
+        svc = loc.ConnectServer(".", "root" + chr(92) + "cimv2")
         for vc in svc.ExecQuery("SELECT Name, AdapterRAM FROM Win32_VideoController"):
-            mb = int((vc.AdapterRAM or 0) / (1024 * 1024))   # WMI reports bytes
-            out.append((str(vc.Name), min(mb, 32768)))
+            out.append((str(vc.Name), int(vc.AdapterRAM or 0)))
+    finally:
+        # No CoUninitialize: releasing the proxies during teardown raises Win32 exceptions
+        # that would only pollute the log. The thread ends and Windows cleans up.
+        pass
+    return out
+
+
+def _adapters_via_powershell() -> list:
+    """Slow fallback (~5 s): a bounded subprocess, so a wedged WMI cannot trap the pet."""
+    out = []
+    script = ("Get-CimInstance Win32_VideoController | ForEach-Object { "
+              "\"$($_.Name)|$([int64]$_.AdapterRAM)\" }")
+    proc = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", script],
+        capture_output=True, text=True, timeout=25,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    for line in (proc.stdout or "").splitlines():
+        line = line.strip()
+        if "|" in line:
+            name, ram = line.rsplit("|", 1)
+            out.append((name.strip(), int(ram or 0)))
+    return out
+
+
+def _query_video_controllers() -> list:
+    """(name, bytes) per adapter, by the fastest route that answers."""
+    for route in (_adapters_via_com, _adapters_via_powershell):
+        try:
+            rows = route()
+            if rows:
+                return [(name, max(0, min(int(ram / (1024 * 1024)), 32768)))
+                        for name, ram in rows]
+        except Exception:
+            continue
+    return []
+
+
+def _load_gpu_cache() -> tuple:
+    try:
+        data = json.loads(GPU_CACHE.read_text(encoding="utf-8"))
+        rows = [(str(n), int(mb)) for n, mb in data.get("adapters", [])]
+        return (float(data.get("ts", 0.0)), rows)
+    except Exception:
+        return (0.0, [])
+
+
+def _save_gpu_cache(rows: list) -> None:
+    try:
+        GPU_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        GPU_CACHE.write_text(json.dumps({"ts": time.time(), "adapters": rows}), encoding="utf-8")
     except Exception:
         pass
-    _WMI_CACHE = (time.time(), out)
-    return out
+
+
+_WMI_CACHE = _load_gpu_cache()   # start from the last good answer on disk
+
+
+def _refresh_adapters() -> None:
+    global _WMI_CACHE, _WMI_BUSY
+    try:
+        out = _query_video_controllers()
+    finally:
+        _WMI_BUSY = False
+    # an empty answer is a failure, not a fact: retry soon instead of trusting it for a minute
+    _WMI_CACHE = (time.time() if out else 0.0, out)
+    if out:
+        _save_gpu_cache(out)
+
+
+def _video_controllers() -> list:
+    """Cached adapters; a stale cache triggers a background refresh and returns at once.
+
+    WMI takes seconds here, so it must never run on the Tk thread — a frozen pet is worse
+    than a GPU line that fills in a moment later.
+    """
+    global _WMI_BUSY
+    ts, cached = _WMI_CACHE
+    fresh = time.time() - ts < _WMI_TTL and cached
+    if not fresh and not _WMI_BUSY:
+        _WMI_BUSY = True
+        threading.Thread(target=_refresh_adapters, daemon=True,
+                         name="adapter-refresh").start()
+    return cached
 
 
 def gpus() -> list:
@@ -238,31 +332,70 @@ def gpus() -> list:
 # ---------------------------------------------------------------- ollama
 @dataclass
 class OllamaModel:
+    """A resident model.
+
+    `runtime_gb` is what Ollama reports as its own allocation (KV cache + buffers) — the
+    weights are memory-mapped and do **not** appear there, which is why a 6.58 GB model can
+    read "400 MB". `weights_gb` comes from /api/tags (the GGUF file), and `gpu_fraction` is
+    size_vram / size: 1.0 means every layer is on the GPU.
+    """
     name: str
-    total_gb: float
+    runtime_gb: float
     vram_gb: float
     ctx: Optional[int] = None
+    weights_gb: Optional[float] = None
+
+    @property
+    def gpu_fraction(self) -> float:
+        if not self.runtime_gb:
+            return 1.0
+        return max(0.0, min(1.0, self.vram_gb / self.runtime_gb))
+
+    @property
+    def total_gb(self) -> float:
+        """Weights + runtime, i.e. what the model costs in memory overall."""
+        if self.weights_gb is None:
+            return self.runtime_gb
+        return round(self.weights_gb + self.runtime_gb, 2)
 
     @property
     def cpu_gb(self) -> float:
-        return max(0.0, round(self.total_gb - self.vram_gb, 2))
+        """The part of the *runtime* that is not on the GPU."""
+        return max(0.0, round(self.runtime_gb - self.vram_gb, 2))
 
 
-def ollama_models(timeout: float = 2.5) -> tuple[bool, list[OllamaModel]]:
+def ollama_models(timeout: float = 2.5,
+                  weights: Optional[dict] = None) -> tuple[bool, list[OllamaModel]]:
+    """Resident models. `weights` maps model name -> GGUF size in GB (from /api/tags)."""
     try:
         raw = urllib.request.urlopen(f"{OLLAMA}/api/ps", timeout=timeout).read()
         data = json.loads(raw)
     except Exception:
         return False, []
+    weights = weights or {}
     models = []
     for m in data.get("models", []):
+        name = str(m.get("name") or "?")
         models.append(OllamaModel(
-            name=str(m.get("name") or "?"),
-            total_gb=round((m.get("size") or 0) / 1e9, 2),
+            name=name,
+            runtime_gb=round((m.get("size") or 0) / 1e9, 2),
             vram_gb=round((m.get("size_vram") or 0) / 1e9, 2),
             ctx=m.get("context_length"),
+            weights_gb=weights.get(name),
         ))
     return True, models
+
+
+def ollama_sizes(timeout: float = 2.5) -> dict:
+    """model name -> size in GB, from /api/tags (the weights on disk)."""
+    out = {}
+    try:
+        raw = urllib.request.urlopen(f"{OLLAMA}/api/tags", timeout=timeout).read()
+        for m in json.loads(raw).get("models", []):
+            out[str(m.get("name"))] = round((m.get("size") or 0) / 1e9, 2)
+    except Exception:
+        pass
+    return out
 
 
 def ollama_installed(timeout: float = 2.5) -> list[str]:
@@ -279,6 +412,7 @@ class Snapshot:
     ts: float = 0.0
     world_line: str = "—"
     period: int = 0
+    period_name: str = ""
     next_period_s: int = 0
     owner: str = "free"
     engine_pid: Optional[int] = None
@@ -343,6 +477,7 @@ class Snapshot:
 def collect(*, with_gpu: bool = True, with_ollama: bool = True) -> Snapshot:
     snap = Snapshot(ts=time.time())
     snap.world_line, snap.period, snap.next_period_s = world_line()
+    snap.period_name = period_name(snap.world_line)
     snap.owner = owner()
     snap.engine_pid = read_pid(ENGINE_PID)
     snap.engine_alive = bool(snap.engine_pid and pid_alive(snap.engine_pid))
@@ -351,12 +486,48 @@ def collect(*, with_gpu: bool = True, with_ollama: bool = True) -> Snapshot:
     snap.last_row = last_row_time()
     snap.cpu_pct, snap.ram_used_gb, snap.ram_total_gb = cpu_ram()
     if with_ollama:
-        snap.ollama_up, snap.models = ollama_models()
+        snap.ollama_up, snap.models = ollama_models(weights=ollama_sizes())
         snap.installed = ollama_installed()
     if with_gpu:
         snap.gpu_util, snap.gpu_mem_used_mb, snap.gpu_mem_total_mb, snap.gpu_temp = gpu_stats()
         snap.gpus = gpus()
     return snap
+
+
+def validate(s: "Snapshot") -> list:
+    """Numeric sanity checks on a snapshot — the difference between a reading and a claim.
+
+    Every rule here exists because the underlying source can silently disagree with reality:
+    Ollama counts only its own allocation (weights are memory-mapped), WMI reports adapter
+    memory in bytes, and a dead pid can leave a stale pid file behind.
+    """
+    issues = []
+    if "—" in s.world_line:
+        issues.append("the in-world clock could not be read")
+    if not (0.0 <= s.cpu_pct <= 100.0):
+        issues.append(f"cpu {s.cpu_pct} outside 0-100")
+    if s.ram_total_gb <= 0:
+        issues.append("ram total unknown")
+    elif s.ram_used_gb > s.ram_total_gb * 1.05:
+        issues.append(f"ram used {s.ram_used_gb} exceeds total {s.ram_total_gb}")
+    for g in s.gpus:
+        if g.kind == "dgpu" and g.mem_used_mb and g.mem_total_mb:
+            if g.mem_used_mb > g.mem_total_mb * 1.05:
+                issues.append(f"nGPU vram {g.mem_used_mb} MB exceeds {g.mem_total_mb} MB")
+        if g.util is not None and not (0 <= g.util <= 100):
+            issues.append(f"nGPU util {g.util} outside 0-100")
+    for m in s.models:
+        if m.weights_gb is None:
+            issues.append(f"{m.name}: weight size unknown (only the runtime is reported)")
+        if not (0.0 <= m.gpu_fraction <= 1.0):
+            issues.append(f"{m.name}: gpu fraction {m.gpu_fraction} outside 0-1")
+        if m.runtime_gb < 0:
+            issues.append(f"{m.name}: negative runtime")
+    if s.engine_alive and not s.engine_pid:
+        issues.append("engine reported alive without a pid")
+    if s.owner == "engine" and not s.engine_alive:
+        issues.append("owner says engine but the pid is dead")
+    return issues
 
 
 # ---------------------------------------------------------------- formatting
