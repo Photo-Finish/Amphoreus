@@ -839,3 +839,25 @@
   28 in-world days were never lived; Dec 1 has only Curtain-Fall and Dec 2 only Entry Hour
   (single-period boots). Filling them needs `tools/backfill_lore.py` with the engine
   stopped and is the operator's decision, not something to run unattended.
+- **Autoboot and a battery-aware low-power switch.** `tools/install_autostart.ps1`
+  installs a per-user **Startup** entry (no admin needed) that runs
+  `tools/autostart_world.ps1` at logon through a hidden VBScript, so no console flashes;
+  `-Task` / `-AtStartup` are offered for scheduled-task routes but Windows refuses those
+  without elevation, and the installer says so instead of failing obscurely.
+  Autostart brings Ollama up if it is down, then starts the engine with `--catch-up`.
+- **A second writer can no longer be started beside the first.** Autostart asks
+  `tools/world_guard.py` who owns the world; the guard reads the writers' pid files
+  (`engine.pid`, `backfill.pid`) and probes them read-only. This replaced
+  `Win32_Process` command-line sniffing, which silently failed twice and started an engine
+  beside a live backfill. The backfill now claims a pid for its run.
+- **Low power**: `tools/low_power.ps1 -On | -Off | -Status | -AutoOn | -AutoOff`, plus a
+  sidebar toggle. On battery (`Win32_Battery.BatteryStatus == 1`, auto mode), the world
+  keeps its calendar — weather, hearths, streets, ecology — but the Keeper's daily model
+  call, night choices and encounters pause. The engine reads the switch every tick, so a
+  toggle needs no restart, and `--stop` is now noticed within seconds instead of hours
+  (the loop sleeps in short slices).
+- **The gap is being filled.** `--catch-up` had been unable to see it, so the backfill ran
+  day by day with `AMP_BACKFILL_QUIET=1`: the Keeper still writes each day's line and the
+  city keeps its routines, but the 13 Heir calls, nights and encounters are skipped.
+  That took a day from **10 minutes to 1.4 minutes**; the Heir dialogue in those days is
+  deliberately absent and the record is thin by design, not by failure.

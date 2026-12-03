@@ -56,7 +56,23 @@ def _day_key_of(clock):
 
 
 
+def _claim_pid() -> None:
+    """Mark this process as the chronicle's writer for the duration of the run.
+
+    Autostart consults `tools/world_guard.py` before starting an engine, so a backfill
+    and an engine can never write the same day twice.
+    """
+    import atexit
+    import os
+    from pathlib import Path as _Path
+    pidfile = _Path("world_runtime/backfill.pid")
+    pidfile.parent.mkdir(parents=True, exist_ok=True)
+    pidfile.write_text(str(os.getpid()), encoding="ascii")
+    atexit.register(lambda: pidfile.unlink(missing_ok=True))
+
+
 def main() -> int:
+    _claim_pid()
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="start", default="")
     ap.add_argument("--to", dest="end", default="")

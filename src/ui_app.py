@@ -536,6 +536,25 @@ if not is_visitor():
     except Exception:
         pass
 
+# Power switch (operator): on battery the world keeps its calendar but stops calling
+# the model. The engine reads the switch every tick, so toggling needs no restart.
+if not is_visitor():
+    try:
+        from src.world import power_mode as _pm
+        _eff = _pm.is_low_power()
+        _lp = st.sidebar.toggle(
+            "Low power (battery)",
+            value=bool(_pm.status()["low_power"]),
+            help="World still lives its calendar; the Keeper's day, night choices and "
+                 "encounters pause to save power. Auto-engages on battery.",
+        )
+        if bool(_lp) != bool(_pm.status()["low_power"]):
+            _pm.set_low_power(bool(_lp))
+        if _eff:
+            st.sidebar.caption("⚠️ Low power is active right now — the model is idle.")
+    except Exception:
+        pass
+
 st.sidebar.markdown("---")
 try:
     ms = manager.memory_stats()

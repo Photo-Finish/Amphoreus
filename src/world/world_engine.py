@@ -112,6 +112,7 @@ from src.world import world_events as wev
 from src.world import living_world as _lw
 from src.world.agent import HeirAgent
 from src.world.ambient import AmbientDirector
+from src.world import power_mode as _power
 from src.world.chronicle import Chronicle
 from src.world.sanctuary_clock import (
     REAL_DAY_SECONDS,
@@ -142,6 +143,10 @@ class WorldEngine:
         seed: int | None = None,
     ):
         self.loader = CharacterLoader(characters_dir)
+        # AMP_BACKFILL_QUIET=1: skip the 13 Heir per-action model calls. The Keeper still
+        # writes the day's line and the city still keeps its routines, so a backfilled
+        # day is thin in dialogue but not empty.
+        self._quiet_heirs = os.environ.get("AMP_BACKFILL_QUIET", "") == "1"
         self.llm = LLMClient(
             model=llm_model,
             base_url=llm_base_url,
@@ -254,8 +259,13 @@ class WorldEngine:
             }
             for cid in self.agents
         }
-        ambient = self.director.daily(self.world.clock, heirs_info)
-        self.world.set_ambient(ambient)
+        if _power.heavy_work_allowed():
+            ambient = self.director.daily(self.world.clock, heirs_info)
+            self.world.set_ambient(ambient)
+        else:
+            # Low power: keep yesterday's stage instead of spending the model on it.
+            ambient = self.world.ambient or {}
+            lines.append(f"{time_str} — The Keeper keeps the day it already set.")
         news = (ambient or {}).get("news", "")
         if news:
             board = f"{time_str} — The Keeper sets the day: {news}"
@@ -328,7 +338,8 @@ class WorldEngine:
             # for them and does not forbid them. The dry test (tools/
             # test_activity_spontaneity.py) measured them deciding for themselves -
             # 8.8 in character, 7.9 hour-aware - before this gate was loosened.
-            lines.extend(self._night_choices(time_str))
+            if _power.heavy_work_allowed() and not self._quiet_heirs:
+                lines.extend(self._night_choices(time_str))
             self.world.save()
             self._note_lived()
             return lines
@@ -362,7 +373,9 @@ class WorldEngine:
                     lines.append(line)
                     self.chronicle.append({"time": time_str, "text": line})
                     continue
-                if not voice:
+                if not voice or self._quiet_heirs:
+                    # quiet backfill (AMP_BACKFILL_QUIET=1): the day still gets its Keeper
+                    # line and the city's routines, but the 13 Heir calls are skipped.
                     continue
                 decision = agent.decide()
                 self._witness(cid, decision.get("action", ""))
@@ -410,7 +423,7 @@ class WorldEngine:
         if self._stop_requested():
             self.world.save()
             return lines
-        if voice:
+        if voice and _power.heavy_work_allowed() and not self._quiet_heirs:
             lines.extend(self._run_encounters(time_str))
 
         # Long-term work: the Heirs' life projects advance, milestones logged.
@@ -807,7 +820,9 @@ class WorldEngine:
                     failed_days = 0
             if once:
                 break
-            time.sleep(self._sleep_seconds(interval_seconds))
+            if self._rest_sleep(self._sleep_seconds(interval_seconds)):
+                print("🌙 The little Amphoreus rests. (stop requested)")
+                break
 
     # ------------------------------------------------------------------ #
     # Stop / status
@@ -819,6 +834,20 @@ class WorldEngine:
             _rc.mark_lived(self.world, self.world.clock)
         except Exception:
             pass
+
+    def _rest_sleep(self, seconds: float) -> bool:
+        """Sleep in short slices so a --stop is noticed within seconds, not hours.
+
+        At 1x the loop sleeps until the next GMT+8 period, which can be hours away. A
+        single long sleep meant --stop was only seen when the world next woke.
+        """
+        import time as _time
+        end = _time.time() + max(0.0, float(seconds))
+        while _time.time() < end:
+            if self._stop_requested():
+                return True
+            _time.sleep(min(5.0, max(0.0, end - _time.time())))
+        return False
 
     def _stop_requested(self) -> bool:
         if getattr(self, "_catchup", False):
