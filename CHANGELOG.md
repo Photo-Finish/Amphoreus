@@ -839,6 +839,9 @@
   28 in-world days were never lived; Dec 1 has only Curtain-Fall and Dec 2 only Entry Hour
   (single-period boots). Filling them needs `tools/backfill_lore.py` with the engine
   stopped and is the operator's decision, not something to run unattended.
+
+### 2026-12-03 — the world returns and keeps running
+
 - **Autoboot and a battery-aware low-power switch.** `tools/install_autostart.ps1`
   installs a per-user **Startup** entry (no admin needed) that runs
   `tools/autostart_world.ps1` at logon through a hidden VBScript, so no console flashes;
@@ -869,6 +872,9 @@
   autostart the moment the backfill released the chronicle: engine running (pids 41824 /
   42844) since 16:42:49, clock `Year 4933 · Month of Membrance · Week 1 · Day 1 · Parting
   Hour` equal to the GMT+8 overlay. Suites: **2322 passed, 0 failed across 37 suites**.
+
+### 2026-12-04 — the models trimmed, Mem arrives, and the sky wires
+
 - **Model-store move and Gemma 4 client support (update itself blocked by bandwidth).**
   D: was down to **5.5 GB free** and an 8 GB allocation failed, so the 47 GB Ollama store
   was moved to `C:\Users\17501\.ollama\models` (D: now 38.1 GB, C: 43.5 GB) and
@@ -952,6 +958,11 @@
 - One test caught the sweep: `test_llm_payload` had been rewritten to assert that
   `gemma4:e4b` has *no* sampling profile, which is false. It now uses a different family
   name for that check. Suites: **2334 passed, 0 failed across 38 suites**.
+- **Ollama was updated to 0.40.19** once the installer finally finished downloading (1,863 MB
+  over twenty resumable attempts on this link); `gemma4:e4b` now reports 84 tok/s and its
+  model card confirms vision + audio + tools + thinking. The launcher's "Heir model visible"
+  check now looks for `gemma4:e4b` instead of the removed 27B.
+- Suites: **2384 passed, 0 failed across 39 suites**.
 - **Mem is on the desktop, and the Monitor is behind her.** Two interfaces in one process,
   after the shape of BOINC Manager's two views:
   * **Mem (the Simple View)** — a frameless, transparent, always-on-top pink creature with
@@ -976,11 +987,6 @@
   written into) stops a second Mem from fighting the first.
 - **Autostart now launches Mem too**: the Startup VBScript runs `autostart_world.ps1` and then
   `tools/start_pet.ps1` if it exists.
-- **Ollama was updated to 0.40.19** once the installer finally finished downloading (1,863 MB
-  over twenty resumable attempts on this link); `gemma4:e4b` now reports 84 tok/s and its
-  model card confirms vision + audio + tools + thinking. The launcher's "Heir model visible"
-  check now looks for `gemma4:e4b` instead of the removed 27B.
-- Suites: **2384 passed, 0 failed across 39 suites**.
 - **Mem now uses official art, and the card is a card, not a dashboard.** The earlier
   stand-in was wrong: 迷迷 (Mem) is a pink, furry creature with **wing-shaped ears**,
   **star-glitter blue eyes**, a gem in her paws and a big bushy tail — the game's own text
@@ -1000,6 +1006,7 @@
   from `Win32_VideoController` (bytes→MB, cached 60 s because WMI is slow). The Monitor's
   Performance tab lists them separately with the dGPU's temperature.
 - Suites: **2397 passed, 0 failed across 39 suites** (the desktop test grew to 63 checks).
+
 - **The performance readings were audited, and three of them were wrong.** Each number was
   cross-checked against an independent source:
   * **correct**: CPU (psutil vs `\Processor(_Total)`), RAM (psutil vs WMI visible memory),
