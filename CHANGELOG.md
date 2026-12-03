@@ -1019,3 +1019,27 @@
   or the problems. The pet also draws its windows **before** the first probe now, so startup
   never waits on WMI or `nvidia-smi`.
 - Suites: **2406 passed, 0 failed across 39 suites**.
+- **Amphorean astronomical wonders now happen on the desktop.** A transparent, click-through
+  layer (`UpdateLayeredWindow` with per-pixel alpha, `WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`)
+  plays the sky events the **databank** describes, on the days the Light Calendar puts them
+  on. The catalogue is nine events, each with a citation and a certainty:
+  * **canon** — the Thief Star (Zagreus' erratic meteor, every night at Curtain-Fall),
+    Dies Astrorum (the Uncounted day after Membrance), the Dawn Device at its brightest
+    (Month of Everday), the weakening sun (Month of Evernight), the balanced dusk (Month of
+    Balance);
+  * **inferred timing** — the crimson Thief Star (canon omen, no date: shown on Scarlet Day),
+    the red moon and gold moon (canon moons, tied to Fortune's Scarlet/Golden month);
+  * **uncertain** — the Meteoric Eagle (named in the fauna entry, no schedule: once in
+    Aquila's month, and labelled uncertain).
+- **Nothing was invented to fill a gap.** `docs/ASTRONOMY.md` carries the omissions report:
+  Twin Moon Spire, the Moon Veil, Voice of Constellation, the Pale Moon domain, the six-moon
+  myth and the Black Tide are named in the databank but not schedulable, and **aurora and
+  eclipse are explicitly absent** because the databank does not describe them.
+- **The art is generated, not assembled from shapes**: gaussian trails along an erratic path
+  for the meteors, a limb-darkened sphere with maria noise for the moons, a value-noise
+  nebula under a twinkling star field for Dies Astrorum, a dust-modulated low sun for the
+  Dawn Device.
+- **Controls sit in Mem's right-click menu** (Astronomy on/off, Preview next wonder, Next
+  wonder…, Astronomy log…), with the schedule, catalogue, omissions and log in the Monitor's
+  new **Sky** tab. The overlay is silent and cleared when nothing is scheduled.
+- Suites: **2438 passed, 0 failed across 40 suites**.

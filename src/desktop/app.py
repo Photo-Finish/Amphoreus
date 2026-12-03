@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from datetime import datetime
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
@@ -26,7 +27,7 @@ from typing import Optional
 
 from PIL import Image, ImageTk
 
-from src.desktop import art, status, supervisor
+from src.desktop import art, astronomy, sky, status, supervisor
 
 ROOT = Path(__file__).resolve().parents[2]
 STATE_FILE = ROOT / "world_runtime" / "pet_state.json"
@@ -108,6 +109,13 @@ class PetApp:
         self._build_card()
         self._build_menu()
         self._build_monitor()
+
+        self.sky_top = tk.Toplevel(self.root)
+        self.sky_top.withdraw()
+        self.sky = sky.SkyOverlay(self.root, self.sky_top,
+                                  on_log=lambda ev: astronomy.log_event(
+                                      ev, datetime.now(), "played on the desktop"))
+        self.sky.set_enabled(bool(saved.get("astronomy", True)))
 
         self.tray = None
         if with_tray:
@@ -214,6 +222,11 @@ class PetApp:
         self.menu.add_command(label="Auto-heal: on", command=self.toggle_auto_heal)
         self.menu.add_command(label="Low power: off", command=self.toggle_low_power)
         self.menu.add_separator()
+        self.menu.add_command(label="Astronomy: on", command=self.toggle_astronomy)
+        self.menu.add_command(label="Preview next wonder", command=self.preview_wonder)
+        self.menu.add_command(label="Next wonder…", command=self.show_next_wonder)
+        self.menu.add_command(label="Astronomy log…", command=self.open_astronomy_log)
+        self.menu.add_separator()
         self.menu.add_command(label="Hide to tray", command=self.hide_all)
         self.menu.add_command(label="Quit (stops the world)", command=self.quit_app)
 
@@ -230,6 +243,7 @@ class PetApp:
         except Exception:
             low = False
         self.menu.entryconfigure(6, label=f"Low power: {'on' if low else 'off'}")
+        self.menu.entryconfigure(8, label=f"Astronomy: {'on' if self.sky.enabled else 'off'}")
 
     # ---------------------------------------------------------------- monitor
     def _build_monitor(self) -> None:
@@ -245,7 +259,12 @@ class PetApp:
         self.tab_perf = self._tab(nb, "Performance")
         self.tab_sup = self._tab(nb, "Supervisor")
         self.tab_ctrl = self._tab(nb, "Controls")
+        self.tab_sky = self._tab(nb, "Sky")
         self.tab_log = self._tab(nb, "Log")
+
+        self.sky_text = tk.Text(self.tab_sky, bg="#2a2230", fg=FG, bd=0,
+                                font=("Consolas", 8), height=16, wrap="word")
+        self.sky_text.pack(fill="both", expand=True)
 
         self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0,
                                   font=("Consolas", 9), height=14, wrap="word")
@@ -417,7 +436,83 @@ class PetApp:
                  f"eye={os_environ('VISION_MODEL', 'gemma4:e4b')} · "
                  f"ear={os_environ('AUDIO_MODEL', 'gemma3n')}")
         self.l_autostart.configure(text=self._autostart_text())
+        self._update_sky()
         self._set_text(self.log_text, self._tail_logs())
+
+    def _update_sky(self) -> None:
+        from datetime import datetime as _dt
+
+        now = _dt.now()
+        lines = []
+        current = self.sky.current()
+        nxt_begin, nxt = astronomy.next_event(now)
+        lines.append(f"overlay      {'on' if self.sky.enabled else 'off'}")
+        lines.append(f"now          {current.name if current else 'clear sky'}")
+        if nxt is not None:
+            wait = max(0, int((nxt_begin - now).total_seconds()))
+            lines.append(f"next         {nxt.name} — {nxt_begin:%Y-%m-%d %H:%M} "
+                         f"(in {wait // 3600}h {wait % 3600 // 60:02d}m) · "
+                         f"{nxt.certainty_label}")
+        lines.append("")
+        lines.append("schedule (next 12)")
+        for begin, event in astronomy.occurrences(now, days=120)[:12]:
+            lines.append(f"  {begin:%Y-%m-%d %H:%M}  {event.name:34s} {event.certainty_label}")
+        lines.append("")
+        lines.append("catalogue")
+        for row in astronomy.catalogue_rows():
+            lines.append(f"  {row['name']:34s} {row['certainty']:15s} {row['rule']}")
+            lines.append(f"      source: {row['source']}")
+        lines.append("")
+        lines.append("omissions (named in the databank, deliberately not scheduled)")
+        for item in astronomy.OMISSIONS:
+            lines.append(f"  {item['item']} — {item['why']}")
+        log = astronomy.read_log(8)
+        if log:
+            lines.append("")
+            lines.append("event log (last 8)")
+            for entry in log:
+                lines.append(f"  {entry['ts']}  {entry['name']}  ({entry['certainty']})")
+        self._set_text(self.sky_text, "\n".join(lines) + "\n")
+
+    def toggle_astronomy(self) -> None:
+        on = not self.sky.enabled
+        self.sky.set_enabled(on)
+        _save_state({"pos": self.pos, "auto_heal": self.auto_heal, "astronomy": on})
+        supervisor.log(f"astronomy {'on' if on else 'off'}")
+
+    def preview_wonder(self) -> None:
+        from datetime import datetime as _dt
+
+        current = self.sky.current()
+        if current is not None:
+            begin = _dt.now()
+        else:
+            begin, current = astronomy.next_event(_dt.now())
+        if current is None:
+            return
+        self.sky.preview(current.key, 15.0)
+        astronomy.log_event(current, begin or _dt.now(), "previewed")
+
+    def show_next_wonder(self) -> None:
+        from datetime import datetime as _dt
+        from tkinter import messagebox
+
+        begin, event = astronomy.next_event(_dt.now())
+        if event is None:
+            messagebox.showinfo("Astronomy", "No wonder is scheduled.", parent=self.mon)
+            return
+        messagebox.showinfo(
+            f"{event.name}",
+            f"{event.name}\n\n{begin:%Y-%m-%d %H:%M}\n\n{event.description}\n\n"
+            f"Certainty: {event.certainty_label}\nSource: {event.source}",
+            parent=self.mon)
+
+    def open_astronomy_log(self) -> None:
+        import os
+
+        astronomy.LOG.parent.mkdir(parents=True, exist_ok=True)
+        astronomy.LOG.touch(exist_ok=True)
+        os.startfile(str(astronomy.LOG))            # noqa: S606 - intentional
 
     @staticmethod
     def _set_text(widget: tk.Text, text: str) -> None:
