@@ -11,7 +11,10 @@ $ErrorActionPreference = 'Continue'
 # Portable paths: everything is derived from this script's location, so the
 # script works from any checkout. Override with env vars if your layout differs.
 $root = Split-Path $PSScriptRoot -Parent
-$modelsDir = Join-Path $root 'models\ollama'
+# 2026-12-03: the model store moved from <repo>\models\ollama to the user's Ollama
+# directory, because D: was down to 5.5 GB free and an 8 GB allocation failed. The
+# moved store is 47 GB and C: has room. Override with AMP_MODELS_DIR if it moves again.
+$modelsDir = if ($env:AMP_MODELS_DIR) { $env:AMP_MODELS_DIR } else { Join-Path $env:USERPROFILE '.ollama\models' }
 $ollamaExe = $env:OLLAMA_EXE
 if (-not $ollamaExe) {
     $ollamaExe = (Get-Command ollama -ErrorAction SilentlyContinue).Source

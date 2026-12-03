@@ -95,6 +95,32 @@ class LLMClient:
         except Exception:
             return set()
 
+    # -- model profiles -----------------------------------------------------
+    # Gemma 4 asks for temp 1.0 / top_p 0.95 / top_k 64, and even with thinking
+    # disabled it still emits an empty `<|channel>thought\n<channel|>` block.
+    _MODEL_PROFILES = {
+        "gemma4": {"temperature": 1.0, "top_p": 0.95, "top_k": 64},
+    }
+
+    def _profile(self) -> dict:
+        """Sampling profile for the configured model, or {} for the house defaults."""
+        name = (self.model or "").lower()
+        for key, prof in self._MODEL_PROFILES.items():
+            if name.startswith(key):
+                return prof
+        return {}
+
+    @staticmethod
+    def _clean_reply(text: Optional[str]) -> str:
+        """Drop reasoning channels that some models emit even with thinking off."""
+        if not text:
+            return ""
+        import re as _re
+        text = _re.sub(r"<\|channel>thought.*?<channel\|>", "", text, flags=_re.S)
+        text = _re.sub(r"<think>.*?</think>", "", text, flags=_re.S)
+        text = text.replace("<|channel>thought", "").replace("<channel|>", "")
+        return text.strip()
+
     def chat(
         self,
         messages: List[dict],
@@ -139,25 +165,37 @@ class LLMClient:
                 inner["seed"] = seed
             else:
                 _body["extra_body"] = {"seed": seed}
+        # Gemma 4 wants temp 1.0 / top_p 0.95 / top_k 64, and even with thinking
+        # disabled it emits an empty `<|channel>thought\n<channel|>` block that must be
+        # stripped or it lands in the Heir's spoken line.
+        _prof = self._profile()
+        _temp = self.temperature if temperature is None else temperature
+        if temperature is None and _prof.get("temperature") is not None:
+            _temp = _prof["temperature"]
+        if _prof:
+            _body.setdefault("top_p", _prof.get("top_p", 0.95))
+            _inner = _body.setdefault("extra_body", {})
+            if isinstance(_inner, dict):
+                _inner.setdefault("top_k", _prof.get("top_k", 64))
         response = client.chat.completions.create(
             model=self.model,
             messages=messages,
-            temperature=self.temperature if temperature is None else temperature,
+            temperature=_temp,
             max_tokens=self.max_tokens if max_tokens is None else max_tokens,
             **_body,
         )
-        content = response.choices[0].message.content
+        content = self._clean_reply(response.choices[0].message.content)
         # Safety net: a reasoning model may still have spent its whole budget
         # thinking. Retry once with a much larger budget.
         if not content and self.max_tokens is not None:
             response = client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                temperature=self.temperature if temperature is None else temperature,
+                temperature=_temp,
                 max_tokens=(max_tokens or self.max_tokens) * 4,
                 **_body,
             )
-            content = response.choices[0].message.content
+            content = self._clean_reply(response.choices[0].message.content)
         return content or ""
 
     def stream(self, messages: List[dict], temperature: Optional[float] = None,

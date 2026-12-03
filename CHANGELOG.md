@@ -869,3 +869,20 @@
   autostart the moment the backfill released the chronicle: engine running (pids 41824 /
   42844) since 16:42:49, clock `Year 4933 · Month of Membrance · Week 1 · Day 1 · Parting
   Hour` equal to the GMT+8 overlay. Suites: **2322 passed, 0 failed across 37 suites**.
+- **Model-store move and Gemma 4 client support (update itself blocked by bandwidth).**
+  D: was down to **5.5 GB free** and an 8 GB allocation failed, so the 47 GB Ollama store
+  was moved to `C:\Users\17501\.ollama\models` (D: now 38.1 GB, C: 43.5 GB) and
+  `tools/start_ollama.ps1` defaults there, with `AMP_MODELS_DIR` as an override. The two
+  unused `deepseek-r1-distill` models (28 GB) were removed first; nothing in the code uses
+  them locally (the DeepSeek references are the cloud API).
+- **Gemma 4 needs two client changes, both landed and tested** (`tools/test_llm_payload.py`,
+  12 checks): a **sampling profile** (temperature 1.0 / top_p 0.95 / top_k 64, applied only
+  when the caller does not pass a temperature) and **reasoning-channel stripping** — with
+  thinking disabled Gemma 4 still emits `<|channel>thought\n<channel|>`, which would have
+  landed inside a Heir's spoken line.
+- **The Ollama update is blocked by the link, not by us.** 0.34.0 → **0.40.19** is a
+  1.86 GB installer; this connection sustains ~**60 KB/s** per stream (≈9 h), briefly
+  reached 285 KB/s over four connections, then stalled to zero, and `winget upgrade` hung
+  on an elevation prompt that cannot be answered here. A resumable single-stream download
+  is running in the background; `tools/download_chunked.ps1` is kept for when the link
+  improves. Pulling `gemma4:e4b` (6.6 GB) also waits on the new engine and this link.
