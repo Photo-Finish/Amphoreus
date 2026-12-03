@@ -36,7 +36,7 @@ class LLMClient:
 
     def __init__(
         self,
-        model: str = "qwen2.5:14b-instruct",
+        model: str = "gemma4:e4b",
         base_url: Optional[str] = None,
         api_key: Optional[str] = None,
         temperature: float = 0.8,

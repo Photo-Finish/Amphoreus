@@ -923,3 +923,19 @@
     `qwen2.5:14b-instruct` stay in the fallback chain, and the Control Panel still offers
     all four.
   Suites: **2334 passed, 0 failed across 38 suites**.
+- **Models are back on D:, the store is lean, and no code names a missing model.** The
+  store returned to `D:\Workspace\Amphoreus\models\ollama` after the unused models were
+  removed to make it fit (D: had 39.6 GB free for a 58.5 GB store). Removed:
+  `qwen3-vl:8b`, `qwen2.5vl:7b`, `qwen2.5-omni`, `qwen3:0.6b` (eyes are Gemma 4 now, ears
+  are gemma3n) and **`qwen2.5:14b-instruct`**, superseded by `qwen3:8b`/`gemma4:e4b`.
+  The store is now **32.5 GB**: `gemma4:e4b`, `qwen3:8b`, `gemma3:27b`, `gemma3n`.
+  `tools/start_ollama.ps1` defaults to the repo path again (AMP_MODELS_DIR still overrides).
+- **Every runtime reference was swept** so a fallback cannot point at a deleted model:
+  `_VOICE_CHAIN = ("gemma3:27b", "gemma4:e4b")`, `_VOICE_OPTIONS` adds `qwen3:8b`; the
+  `LLMClient`, `AgentManager`, `WorldEngine` and `AmbientDirector` defaults, the Control
+  Panel labels/guide, `compute_mode`'s model check, and the gate/backfill tool defaults all
+  moved to `gemma4:e4b`.
+- **A passing suite was being killed by the harness cap.** `test_sanctuary_live` reports
+  **163 passed, 0 failed** but needs ~22 min with the larger model loads, above the
+  15-minute per-suite limit; the cap is now 30 minutes. (My first attempt to raise it broke
+  the harness's indentation and was caught by `py_compile` before any run.)

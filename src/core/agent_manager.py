@@ -72,7 +72,7 @@ class AgentManager:
         characters_dir: str = "src/characters",
         llm_api_key: Optional[str] = None,
         llm_base_url: Optional[str] = None,
-        llm_model: str = "qwen2.5:14b-instruct",
+        llm_model: str = "gemma4:e4b",
         use_rag: bool = True,
         vector_store: Optional[VectorStore] = None,
         rag_k: int = 5,
@@ -1162,14 +1162,14 @@ class AgentManager:
 
     # The Heir voice chain: the chosen voice first, then a lighter fallback
     # so chat never hard-breaks when the big model cannot load (tight memory).
-    _VOICE_CHAIN = ("gemma3:27b", "qwen2.5:14b-instruct")
+    _VOICE_CHAIN = ("gemma3:27b", "gemma4:e4b")
     # Models the operator may pick in the Control Panel. Kept separate from the
     # fallback chain so offering a choice never changes the default voice.
     #   gemma4:e4b  — 2026-12-03 gate: 5/5 pass, style 88, 55 tok/s, and it carries
     #                 image + audio, so it can also serve eyes and ears.
     #   qwen3:8b    — 61 tok/s fully in VRAM, but the gate caught Aglaea at style 70,
     #                 so it is offered for the WORLD engine rather than the voice.
-    _VOICE_OPTIONS = _VOICE_CHAIN + ("gemma4:e4b", "qwen3:8b")
+    _VOICE_OPTIONS = _VOICE_CHAIN + ("qwen3:8b",)
 
     def _effective_voice(self) -> str:
         """The Heir voice the visitor chose in the Control Panel (persisted),

@@ -455,7 +455,7 @@ def main():
     ap.add_argument("--limit", type=int, default=8)
     ap.add_argument("--style-bar", type=int, default=85)
     ap.add_argument("--content-bar", type=int, default=60)
-    ap.add_argument("--model", default="qwen2.5:14b-instruct")
+    ap.add_argument("--model", default="gemma4:e4b")
     ap.add_argument("--judge-model", default=None,
                     help="model for the judge (defaults to --model); e.g. a "
                          "stronger model like deepseek-r1-distill:32b")

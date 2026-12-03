@@ -145,7 +145,7 @@ def main():
     ap.add_argument("--scenario", type=int, default=0, help="1, 2 or 3 (0 = all three)")
     ap.add_argument("--heirs", default="", help="override: comma-separated ids")
     ap.add_argument("--turns", type=int, default=0, help="override turns (0 = scenario default)")
-    ap.add_argument("--model", default="qwen2.5:14b-instruct", help="LLM model")
+    ap.add_argument("--model", default="gemma4:e4b", help="LLM model")
     args = ap.parse_args()
 
     # server check

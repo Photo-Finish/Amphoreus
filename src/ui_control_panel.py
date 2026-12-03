@@ -135,7 +135,7 @@ def _run_catchup_generation(ws, manager) -> None:
         engine = WorldEngine(
             llm_model=getattr(manager, "voice_model_active", None)
             or getattr(manager, "llm_model", None)
-            or "qwen2.5:14b-instruct",
+            or "gemma4:e4b",
             llm_base_url=getattr(manager, "llm_base_url", None),
             llm_api_key=getattr(manager, "llm_api_key", None),
         )
@@ -580,7 +580,7 @@ def render_control_panel(manager, characters):
     _current_voice = manager.voice_model()
     _labels = {
         "gemma3:27b": "gemma3:27b — the standard voice (slow, ~1–2 min per long reply)",
-        "qwen2.5:14b-instruct": "qwen2.5:14b-instruct — fast, older",
+        "qwen3:8b": "qwen3:8b — fastest (61 tok/s, all in VRAM), style weaker on some Heirs",
         "gemma4:e4b": "gemma4:e4b — newest; gate 5/5 style 88, ~4× faster, also eyes+ears",
         "qwen3:8b": "qwen3:8b — fastest (61 tok/s, all in VRAM), style weaker on some Heirs",
     }

@@ -167,7 +167,7 @@ def render_guide(manager, characters):
         "memories.\n"
         "- **Live black tide** — on or off, any time.\n"
         "- **Heir voice** — gemma3:27b (the standard, slower) or "
-        "qwen2.5:14b-instruct (fast); the other takes over automatically if the "
+        "gemma4:e4b (newest, fast); the other takes over automatically if the "
         "big model cannot load.\n"
         "- **Voice path** — RAG (local Ollama), **Online API** (paste a key; "
         "conversation uses a remote OpenAI-compatible model and leaves the GPU "

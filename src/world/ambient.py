@@ -21,7 +21,7 @@ stalls because the weather has no voice.
 
 Usage:
     from src.world.ambient import AmbientDirector
-    director = AmbientDirector(model="qwen2.5:14b-instruct")
+    director = AmbientDirector(model="gemma4:e4b")
     ambient = director.daily(clock, heirs_info)   # {cid: {"name","home","title"}}
 """
 
@@ -313,7 +313,7 @@ class AmbientDirector:
     def __init__(
         self,
         llm: Optional[LLMClient] = None,
-        model: str = "qwen2.5:14b-instruct",
+        model: str = "gemma4:e4b",
         base_url: Optional[str] = None,
         api_key: Optional[str] = None,
         cache_path: str = "world_runtime/ambient_cache.json",

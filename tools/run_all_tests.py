@@ -38,9 +38,11 @@ def main() -> int:
     slow_or_missing: list[str] = []
 
     for path in suites:
+        # 2026-12-04: test_sanctuary_live needs ~22 min with gemma4:e4b (model loads are
+        # slower than with the old qwen2.5), so a 15-minute cap killed a passing suite.
         proc = subprocess.run([sys.executable, str(path)], cwd=ROOT,
                               capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=900)
+                              errors="replace", timeout=1800)
         out = proc.stdout + proc.stderr
         m = SUM_RE.search(out)
         if args.verbose or not m:

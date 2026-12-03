@@ -145,7 +145,7 @@ def restart_ollama(mode: str) -> dict:
                 ["curl.exe", "-s", "--max-time", "5",
                  "http://127.0.0.1:11434/api/tags"],
                 capture_output=True, timeout=15)
-            if b"qwen2.5:14b-instruct" in r.stdout or b"gemma3:27b" in r.stdout:
+            if b"gemma4:e4b" in r.stdout or b"gemma3:27b" in r.stdout:
                 up = True
                 break
         except Exception:

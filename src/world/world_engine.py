@@ -132,7 +132,7 @@ class WorldEngine:
     def __init__(
         self,
         characters_dir: str = "src/characters",
-        llm_model: str = "qwen2.5:14b-instruct",
+        llm_model: str = "gemma4:e4b",
         llm_base_url: str | None = None,
         llm_api_key: str | None = None,
         ambient_model: str | None = None,
@@ -161,7 +161,7 @@ class WorldEngine:
         self.director = AmbientDirector(
             model=ambient_model
             or os.environ.get("AMP_KEEPER_MODEL")
-            or "qwen2.5:14b-instruct",
+            or "gemma4:e4b",
             base_url=llm_base_url,
             api_key=llm_api_key,
         )
@@ -891,7 +891,7 @@ def main():
     parser.add_argument("--status", action="store_true", help="show world status")
     parser.add_argument("--catch-up", action="store_true",
                         help="at 1x, generate days missed while the world rested, then run")
-    parser.add_argument("--model", default="qwen2.5:14b-instruct")
+    parser.add_argument("--model", default="gemma4:e4b")
     parser.add_argument("--base-url", default=None)
     parser.add_argument("--ambient-model", default=None,
                         help="separate model for the Ambient World Director "

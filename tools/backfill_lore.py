@@ -77,7 +77,7 @@ def main() -> int:
     ap.add_argument("--from", dest="start", default="")
     ap.add_argument("--to", dest="end", default="")
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--model", default="qwen2.5:14b-instruct")
+    ap.add_argument("--model", default="gemma4:e4b")
     args = ap.parse_args()
 
     from src.world import rest_catchup as rc

@@ -238,7 +238,7 @@ def main():
     ap.add_argument("--heirs", default="")
     ap.add_argument("--limit", type=int, default=8, help="test cases per Heir")
     ap.add_argument("--threshold", type=int, default=85, help="pass bar, 0-100 (default 85)")
-    ap.add_argument("--model", default="qwen2.5:14b-instruct")
+    ap.add_argument("--model", default="gemma4:e4b")
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-tokens", type=int, default=120)
     args = ap.parse_args()
