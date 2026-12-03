@@ -115,12 +115,42 @@ def guard_owner() -> str:
         return "free"
 
 
+def lore_gap() -> dict:
+    """How many days behind the chronicle is (and the anecdotes)."""
+    try:
+        proc = subprocess.run(
+            ["python", str(ROOT / "tools" / "lore_gap.py"), "--json"], cwd=str(ROOT),
+            capture_output=True, text=True, timeout=60,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+        import json as _json
+
+        return _json.loads(proc.stdout or "{}")
+    except Exception:
+        return {}
+
+
+def fill_lore_gap() -> None:
+    """Fill a short gap before the world starts; a long one is left to --catch-up."""
+    info = lore_gap()
+    missing = int(info.get("missing_days") or 0)
+    if missing <= 0:
+        return
+    if missing > 3:
+        log(f"lore gap: {missing} days behind; the engine's --catch-up will walk them")
+        return
+    log(f"lore gap: filling {missing} missed day(s) before the world starts")
+    ok, out = _run(["python", str(ROOT / "tools" / "lore_gap.py"), "--fill"], timeout=3600)
+    log(f"lore fill -> {'ok' if ok else 'failed'}: {out[-200:]}")
+
+
 def start_world() -> tuple[bool, str]:
     """Start the engine only if nobody else owns the chronicle."""
     who = guard_owner()
     if who != "free":
         log(f"start_world skipped: {who} owns the chronicle")
         return False, f"{who} owns the chronicle"
+    fill_lore_gap()
     ok, out = _run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
                     "-File", str(ROOT / "tools" / "start_world.ps1")], timeout=120)
     log(f"start_world -> {'ok' if ok else 'failed'}: {out[-200:]}")

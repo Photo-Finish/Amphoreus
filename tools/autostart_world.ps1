@@ -53,6 +53,27 @@ if (-not $ollamaUp) {
     Write-Log ('ollama ready: {0}' -f $ollamaUp)
 }
 
+# --- 2b. lore gap: the Heirs' lives and the anecdotes -------------------------
+# Fill a short gap before the engine takes the chronicle; a long gap is left to the
+# engine's own --catch-up (which walks days at startup) instead of blocking boot for hours.
+$gapTool = Join-Path $root 'tools\lore_gap.py'
+if (Test-Path $gapTool) {
+    try {
+        $gapJson = (& $py $gapTool --json 2>$null) | ConvertFrom-Json
+        $missing = [int]$gapJson.missing_days
+        Write-Log ('lore gap: missing_days={0} missing_anecdotes={1}' -f $missing, $gapJson.missing_anecdote_days)
+        if ($missing -gt 0 -and $missing -le 3) {
+            Write-Log ('filling {0} missed day(s) before the engine starts' -f $missing)
+            & $py $gapTool --fill *>> (Join-Path $root 'world_runtime\lore_gap.log')
+            Write-Log ('lore fill exit: {0}' -f $LASTEXITCODE)
+        } elseif ($missing -gt 3) {
+            Write-Log ('{0} days behind: leaving the gap to the engine --catch-up' -f $missing)
+        }
+    } catch {
+        Write-Log ('lore gap check failed: {0}' -f $_.Exception.Message)
+    }
+}
+
 # --- 3. the engine ------------------------------------------------------------
 $mode = 'unknown'
 try {

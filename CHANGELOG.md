@@ -1066,3 +1066,18 @@
   crisper; the remaining window mismatch is a `pythonw` manifest limitation, documented with
   the fallback (launcher with a per-monitor-aware manifest).
 - Suites: the desktop checks stayed green (76), the new mood/DPI checks are **20 passed**.
+- **Autoboot (and every auto-reboot) now checks the lore gap before it starts the world.**
+  `tools/lore_gap.py` reads the last chronicle timestamp and the last anecdote timestamp,
+  reports how many days behind each is, and `--fill` writes the missing chronicle days with
+  `backfill_lore.py` in quiet mode. `tools/autostart_world.ps1` runs the check before the
+  engine takes the chronicle and fills a **short** gap (≤ 3 days) synchronously; a longer gap
+  is logged and left to the engine's own `--catch-up`, so autostart never blocks for hours.
+  `src/desktop/supervisor.py` does the same check inside `start_world()`, so the pet's
+  auto-reboot follows the same rule. Anecdotes are only recorded when an Heir is visited, so a
+  missing anecdote day is reported, never invented.
+- **A Desktop shortcut wakes Mem by hand.** `tools/install_desktop_link.ps1` writes
+  `Mem - Amphoreus.lnk` on the Desktop, pointing at `tools\start_pet.ps1` (idempotent: a second
+  Mem exits quietly) with a Mem icon generated from the same art (`assets/pet/mem.ico`).
+  `-Status` reports it, `-Remove` deletes it.
+- Checks: desktop **76 passed**, mood/DPI **20 passed**; `autostart_world.ps1` parses clean and
+  the gap tool reports `missing_days 0, missing_anecdotes 2` at handoff.
