@@ -3,14 +3,14 @@
 
 Two windows, one process:
 
-* the **pet** — a frameless, transparent, always-on-top creature you can drag, with a small
-  status card beside her (in-world calendar, next period, CPU/GPU/RAM);
+* the **pet** — a frameless, always-on-top Mem (official art, no shadow, no empty margin),
+  draggable, with a compact card beside her: the in-world calendar, the next period, CPU/RAM,
+  both GPUs with their VRAM, and the world state;
 * the **monitor** — a normal window with World / Performance / Supervisor / Controls / Log.
 
 A supervisor thread asks `supervisor.decide()` every half minute and, if the world is down
-and auto-heal is on, starts it — unless someone else owns the chronicle. Closing the pet or
-the monitor hides them; only *Quit (stops the world)* ends the process, and it asks the
-engine to stop first so the world's rest marker is written.
+and auto-heal is on, starts it — unless someone else owns the chronicle. Closing hides; only
+*Quit (stops the world)* ends the process, and it asks the engine to stop first.
 
 Run it with `python -m src.desktop.app` (or `tools/start_pet.ps1` for no console window).
 """
@@ -40,7 +40,9 @@ GOOD = "#8fd6a8"
 
 REFRESH_MS = 2000
 SUPERVISOR_S = 30
-ANIM_MS = 220
+ANIM_MS = 260
+
+_PET_W = _PET_H = art.SIZE
 
 
 def _load_state() -> dict:
@@ -58,17 +60,31 @@ def _save_state(state: dict) -> None:
         pass
 
 
-def _keyed(img: Image.Image, size: int) -> Image.Image:
-    """Flatten alpha against the key colour with a hard edge, so no fringe shows."""
-    img = img.convert("RGBA").resize((size, size), Image.LANCZOS)
+def _keyed(img: Image.Image) -> Image.Image:
+    """Flatten against the key colour: the art is already hard-alpha, so nothing blends."""
     bg = Image.new("RGBA", img.size, KEY)
-    out = Image.alpha_composite(bg, img)
-    return out.convert("RGB")
+    return Image.alpha_composite(bg, img).convert("RGB")
+
+
+def _configured_model(s: status.Snapshot) -> str:
+    """The voice model the world is set to use, for when nothing is loaded yet."""
+    for name in s.installed:
+        if name.startswith("gemma4"):
+            return name.split(":")[0]
+    return s.installed[0].split(":")[0] if s.installed else "no model"
+
+
+def _fmt_gpu(g: status.GpuDevice) -> str:
+    if g.kind == "dgpu":
+        used = f"{g.used_gb:.1f}" if g.used_gb is not None else "—"
+        return f"nGPU {g.util if g.util is not None else '—'}% {used}/{g.vram_gb:.1f}G"
+    return f"iGPU {g.vram_gb:.1f}G"
 
 
 class PetApp:
     # ---------------------------------------------------------------- setup
     def __init__(self, *, with_tray: bool = True):
+        global _PET_W, _PET_H
         self.root = tk.Tk()
         self.root.withdraw()
         self.root.title("Amphoreus · Mem")
@@ -81,11 +97,11 @@ class PetApp:
         self._last_verdict = "starting…"
         self._happy_until = 0.0
         self._frame = 0
-        self._hidden = False
         self._alive = True
 
-        self.frames = {k: [ImageTk.PhotoImage(_keyed(im, art.SIZE)) for im in v]
+        self.frames = {k: [ImageTk.PhotoImage(_keyed(im)) for im in v]
                        for k, v in art.frames(art.SIZE).items()}
+        _PET_W, _PET_H = art.canvas_size(art.SIZE)
 
         self._build_pet()
         self._build_card()
@@ -108,7 +124,7 @@ class PetApp:
                     },
                 )
                 self.tray.start()
-            except Exception as exc:                 # tray must never sink the pet
+            except Exception as exc:                 # the tray must never sink the pet
                 supervisor.log(f"tray unavailable: {type(exc).__name__}: {exc}")
 
         threading.Thread(target=self._supervisor_loop, daemon=True).start()
@@ -137,7 +153,7 @@ class PetApp:
 
     def _place_pet(self) -> None:
         x, y = self.pos
-        self.pet.geometry(f"{art.SIZE}x{art.SIZE}+{x}+{y}")
+        self.pet.geometry(f"{_PET_W}x{_PET_H}+{x}+{y}")
 
     def _drag_start(self, event) -> None:
         self._drag_from = (event.x_root, event.y_root)
@@ -164,50 +180,26 @@ class PetApp:
         self.card.overrideredirect(True)
         self.card.attributes("-topmost", True)
         self.card.configure(bg=BG)
-        pad = tk.Frame(self.card, bg=BG, padx=10, pady=8)
+        pad = tk.Frame(self.card, bg=BG, padx=7, pady=5)
         pad.pack()
-        self.l_cal = tk.Label(pad, text="—", bg=BG, fg=FG, font=("Segoe UI", 9, "bold"),
-                              anchor="w", justify="left")
+        font = ("Segoe UI", 7)
+        bold = ("Segoe UI", 7, "bold")
+        self.l_cal = tk.Label(pad, text="—", bg=BG, fg=FG, font=bold, anchor="w")
         self.l_cal.pack(fill="x")
-        self.l_period = tk.Label(pad, text="—", bg=BG, fg=DIM, font=("Segoe UI", 8),
-                                 anchor="w", justify="left")
-        self.l_period.pack(fill="x", pady=(0, 4))
-        self.bars: dict[str, tk.Canvas] = {}
-        self.bar_text: dict[str, tk.Label] = {}
-        for key, label in (("cpu", "CPU"), ("gpu", "GPU"), ("ram", "RAM")):
-            row = tk.Frame(pad, bg=BG)
-            row.pack(fill="x", pady=1)
-            tk.Label(row, text=label, bg=BG, fg=DIM, font=("Segoe UI", 7), width=4,
-                     anchor="w").pack(side="left")
-            c = tk.Canvas(row, width=86, height=8, bg="#3a2f3d", highlightthickness=0)
-            c.pack(side="left")
-            t = tk.Label(row, text="—", bg=BG, fg=DIM, font=("Segoe UI", 7), width=6,
-                         anchor="e")
-            t.pack(side="left")
-            self.bars[key] = c
-            self.bar_text[key] = t
-        self.l_state = tk.Label(pad, text="● —", bg=BG, fg=DIM, font=("Segoe UI", 8),
-                                anchor="w", cursor="hand2")
-        self.l_state.pack(fill="x", pady=(4, 0))
+        self.l_period = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_period.pack(fill="x")
+        self.l_usage = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_usage.pack(fill="x")
+        self.l_gpu = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_gpu.pack(fill="x")
+        self.l_state = tk.Label(pad, text="● —", bg=BG, fg=DIM, font=font, anchor="w",
+                                cursor="hand2")
+        self.l_state.pack(fill="x")
         self.l_state.bind("<Button-1>", lambda _e: self.toggle_world())
         self._place_card()
 
     def _place_card(self) -> None:
-        x = self.pos[0] + art.SIZE - 6
-        y = self.pos[1] + 18
-        self.card.geometry(f"+{x}+{y}")
-
-    def _set_bar(self, key: str, pct: Optional[float]) -> None:
-        c = self.bars[key]
-        c.delete("all")
-        w = int(c["width"])
-        if pct is None:
-            self.bar_text[key].configure(text="n/a")
-            return
-        fill = max(0, min(w, int(w * pct / 100.0)))
-        colour = GOOD if pct < 65 else ("#e8c46a" if pct < 85 else BAD)
-        c.create_rectangle(0, 0, fill, 8, fill=colour, width=0)
-        self.bar_text[key].configure(text=f"{pct:.0f}%")
+        self.card.geometry(f"+{self.pos[0] + _PET_W + 4}+{self.pos[1] + 22}")
 
     # ---------------------------------------------------------------- menu
     def _build_menu(self) -> None:
@@ -242,7 +234,7 @@ class PetApp:
     def _build_monitor(self) -> None:
         self.mon = tk.Toplevel(self.root)
         self.mon.title("Amphoreus · Mem — Monitor")
-        self.mon.geometry("560x460+%d+%d" % (self.pos[0] + art.SIZE + 250, self.pos[1]))
+        self.mon.geometry("540x430+%d+%d" % (self.pos[0] + _PET_W + 250, self.pos[1]))
         self.mon.configure(bg=BG)
         self.mon.protocol("WM_DELETE_WINDOW", self.hide_monitor)
         nb = ttk.Notebook(self.mon)
@@ -257,7 +249,6 @@ class PetApp:
         self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0,
                                   font=("Consolas", 9), height=14, wrap="word")
         self.world_text.pack(fill="both", expand=True)
-
         self.perf_text = tk.Text(self.tab_perf, bg="#2a2230", fg=FG, bd=0,
                                  font=("Consolas", 9), height=14, wrap="word")
         self.perf_text.pack(fill="both", expand=True)
@@ -265,7 +256,7 @@ class PetApp:
         sup = tk.Frame(self.tab_sup, bg=BG)
         sup.pack(fill="both", expand=True)
         self.l_verdict = tk.Label(sup, text="—", bg=BG, fg=FG, anchor="w",
-                                  font=("Segoe UI", 9), wraplength=500, justify="left")
+                                  font=("Segoe UI", 9), wraplength=480, justify="left")
         self.l_verdict.pack(fill="x", pady=(6, 2))
         self.l_lastcheck = tk.Label(sup, text="", bg=BG, fg=DIM, anchor="w",
                                     font=("Segoe UI", 8))
@@ -301,8 +292,7 @@ class PetApp:
         self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0,
                                 font=("Consolas", 8), height=14, wrap="none")
         self.log_text.pack(fill="both", expand=True)
-
-        self.mon.withdraw()                        # the pet is the front door
+        self.mon.withdraw()
 
     def _tab(self, nb, name: str) -> tk.Frame:
         frame = tk.Frame(nb, bg=BG)
@@ -320,8 +310,6 @@ class PetApp:
             state = "sleep"
         elif self.snap.obstructions():
             state = "worried"
-        elif self._frame % 18 == 0:
-            state = "blink"
         else:
             state = "idle"
         seq = self.frames.get(state) or self.frames["idle"]
@@ -336,23 +324,33 @@ class PetApp:
             self._update_card()
             if self.mon.winfo_viewable():
                 self._update_monitor()
-        except Exception as exc:                    # the pet must survive bad data
+        except Exception as exc:
             supervisor.log(f"refresh failed: {type(exc).__name__}: {exc}")
         self.root.after(REFRESH_MS, self._refresh)
 
     def _update_card(self) -> None:
         s = self.snap
-        self.l_cal.configure(text=s.world_line)
-        nxt = status.hhmmss(s.next_period_s)
-        self.l_period.configure(text=f"next period in {nxt}")
-        self._set_bar("cpu", s.cpu_pct)
-        self._set_bar("gpu", s.gpu_pct)
-        self._set_bar("ram", s.ram_pct)
-        model = s.resident_model.name if s.resident_model else "no model resident"
+        line = s.world_line
+        if " · " in line:
+            parts = line.split(" · ")
+            line = f"{parts[1].replace('Month of ', '')} · {parts[2]} {parts[3]}"
+        self.l_cal.configure(text=line)
+        self.l_period.configure(text=f"next period {status.hhmmss(s.next_period_s)}")
+        self.l_usage.configure(text=f"CPU {s.cpu_pct:.0f}%   RAM {s.ram_pct:.0f}%")
+        gpus = s.gpus or []
+        dgpu = next((g for g in gpus if g.kind == "dgpu"), None)
+        igpu = next((g for g in gpus if g.kind == "igpu"), None)
+        parts = []
+        if dgpu:
+            parts.append(_fmt_gpu(dgpu))
+        if igpu:
+            parts.append(_fmt_gpu(igpu))
+        self.l_gpu.configure(text=" · ".join(parts) if parts else "GPU n/a")
+        model = s.resident_model.name.split(":")[0] if s.resident_model else _configured_model(s)
         if s.engine_alive:
-            self.l_state.configure(text=f"● world running · {model}", fg=GOOD)
+            self.l_state.configure(text=f"● running · {model}", fg=GOOD)
         else:
-            self.l_state.configure(text="● world stopped · click to start", fg=BAD)
+            self.l_state.configure(text="● stopped · click to start", fg=BAD)
 
     def _update_monitor(self) -> None:
         s = self.snap
@@ -371,16 +369,19 @@ class PetApp:
         )
         self._set_text(self.world_text, world)
 
-        lines = [
-            f"cpu          {s.cpu_pct:5.1f} %   {status.bar(s.cpu_pct)}",
-            f"gpu          {('%5.1f' % s.gpu_util) if s.gpu_util is not None else '  n/a'} %"
-            f"   {status.bar(s.gpu_util)}",
-            f"vram         {s.gpu_mem_used_mb or 0:5d} / {s.gpu_mem_total_mb or 0} MB"
-            f"   {status.bar(s.gpu_pct)}",
-            f"gpu temp     {s.gpu_temp if s.gpu_temp is not None else '—'} °C",
-            f"ram          {s.ram_used_gb:5.1f} / {s.ram_total_gb:.1f} GB"
-            f"   {status.bar(s.ram_pct)}",
-        ]
+        lines = [f"cpu          {s.cpu_pct:5.1f} %",
+                 f"ram          {s.ram_used_gb:5.1f} / {s.ram_total_gb:.1f} GB"
+                 f"   ({s.ram_pct:.0f} %)"]
+        for g in (s.gpus or []):
+            if g.kind == "dgpu":
+                lines.append(f"nGPU         {g.name}")
+                lines.append(f"  utilisation {g.util if g.util is not None else '—'} %")
+                lines.append(f"  vram        {g.used_gb} / {g.vram_gb} GB")
+            else:
+                lines.append(f"iGPU         {g.name}")
+                lines.append(f"  vram        {g.vram_gb} GB (shared with system RAM)")
+        if s.gpu_temp is not None:
+            lines.append(f"  temperature {s.gpu_temp} °C")
         if s.models:
             lines.append("")
             lines.append("resident models (Ollama)")
@@ -441,7 +442,6 @@ class PetApp:
 
     # ---------------------------------------------------------------- actions
     def show_all(self, *_a) -> None:
-        self._hidden = False
         for w in (self.pet, self.card):
             w.deiconify()
             w.attributes("-topmost", True)
@@ -449,7 +449,6 @@ class PetApp:
         self._place_card()
 
     def hide_all(self, *_a) -> None:
-        self._hidden = True
         for w in (self.pet, self.card):
             w.withdraw()
 
@@ -564,7 +563,7 @@ def os_environ(name: str, default: str) -> str:
 def _single_instance() -> bool:
     """One Mem per desktop: an OS-level file lock, held for the process lifetime.
 
-    A pid file alone races (two launches a second apart both see no file); msvcrt.locking
+    A pid file alone races (two launches a second apart both see no file); `msvcrt.locking`
     is atomic, and the handle stays open so Windows releases it only when this process ends.
     """
     import msvcrt

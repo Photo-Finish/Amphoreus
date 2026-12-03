@@ -3,28 +3,39 @@
 Two windows, in the spirit of BOINC Manager's two views: a **Simple View** that lives on the
 desktop as the creature **Mem**, and an **Advanced View** for everything else.
 
-## Why Mem
+## Mem's look
 
-Mem is the small pink creature who acts as a stage for Cyrene. She is the right thing to
-have on the desktop: not an icon, not a graph, but somebody who is *there*. Her mood is the
-world's mood — when the engine stops, she curls up and sleeps.
+Mem is **迷迷** in the game: a pink, furry creature with **wing-shaped ears**, **star-glitter
+blue eyes**, a gem held in her paws and a big bushy tail — the game's own text calls her
+"粉色小狗", a pink little dog, and "会飞的粉色奇兽", a flying pink beast.
+
+The desktop pet therefore uses **official art**: `assets/pet/mem_official/mem.png`, the
+render kept locally (the source is cited in `CHANGELOG.md`; it is **not committed**, so the
+repository does not redistribute game art). Everything else is a transform of that one image
+— a bob, a hop, a tilt, a dimming — so she moves without pretending to have frames nobody
+has drawn. If the file is missing, a clearly-marked stand-in is drawn instead and the pet
+still runs.
+
+Two desktop rules are enforced in the art: **no drop shadow**, and **no semi-transparent
+fringe** — the window is drawn with a colour key, so alpha is thresholded to 0/255 and the
+image is cropped to her silhouette (no empty margin).
 
 ## What is on screen
 
 ```
-        ┌──────────────┐   ┌────────────────────────────┐
-        │              │   │ Membrance · W1 D1          │
-        │      Mem     │   │ Curtain-Fall · in 142 min  │
-        │   (pet)      │   │ CPU ▓▓▓░░░░░ 31%          │
-        │              │   │ GPU ▓▓░░░░░░ 22%          │
-        └──────────────┘   │ RAM ▓▓▓▓▓░░░ 54%          │
-                           │ ● world running · gemma4   │
-                           └────────────────────────────┘
+      ┌─────┐  ┌─────────────────────────┐
+      │     │  │ Membrance · Week 1 Day 2│
+      │ Mem │  │ next period 2h 07m      │
+      │     │  │ CPU 2%   RAM 43%        │
+      └─────┘  │ nGPU 0% 0.4/8.0G · iGPU 2.0G │
+               │ ● running · gemma4      │
+               └─────────────────────────┘
 ```
 
-The card is a separate always-on-top window that follows Mem. It carries the three usage
-percentages, the in-world calendar and period, the next period countdown, and the world
-state dot. That is the whole Simple View.
+The card is deliberately **concise and number-only**: no bars, five short lines, 7 pt. It
+carries the in-world calendar, the countdown to the next period, CPU and RAM, **both GPUs
+with their VRAM** (the discrete card with utilisation and used/total, the integrated one as
+shared memory), and the world state with the resident model. Mem herself is 97×137 px.
 
 ## Interactions
 
@@ -36,25 +47,25 @@ state dot. That is the whole Simple View.
 | Mem | double-click | open the Advanced monitor |
 | tray icon | left-click | show Mem again |
 | tray icon | right-click | same menu, plus "Quit (stops the world)" |
-| card | click the state dot | toggle the world (start when stopped, stop when running) |
+| card | click the state line | toggle the world (start when stopped, stop when running) |
 
-**Closing**: Mem's card and window have no close button — she is a pet. The Advanced monitor
-closes with its own × and the app keeps running in the tray. Only **Quit (stops the world)**
-in either right-click menu or the tray ends the program, and it requests a graceful engine
-stop first, so the world's rest marker is written.
+**Closing**: Mem has no close button. The Advanced monitor closes with its own × and the app
+keeps running in the tray. Only **Quit (stops the world)** in either right-click menu or the
+tray ends the program, and it requests a graceful engine stop first.
 
 ## The advanced monitor
 
 One window, five sections, refreshed every two seconds:
 
-1. **World** — clock line, period, countdown to the next period, engine pid and liveness,
-   chronicle rows, the last chronicle timestamp, engine uptime.
-2. **Performance** — CPU %, RAM used/total, GPU utilisation and VRAM via `nvidia-smi`, and
-   the Ollama-resident models with their total size, VRAM share and context length.
-3. **Supervisor** — auto-heal on/off, check interval, the last verdict and when it will run
-   again, plus *Check now*, *Start world*, *Stop world*, *Restart world*.
-4. **Controls** — low power, senses mode, autostart state, and the folder buttons.
-5. **Log** — the tail of `world_runtime/engine_run.log` and of the pet's own log.
+1. **World** — clock line, period, countdown, engine pid and liveness, chronicle rows, last
+   chronicle timestamp, engine uptime, obstructions.
+2. **Performance** — CPU, RAM, and a block per graphics device: the discrete card with
+   utilisation, VRAM used/total and temperature, the integrated card with its shared memory;
+   then the Ollama-resident models with total size and VRAM/CPU split.
+3. **Supervisor** — auto-heal on/off, check interval, the last verdict, and *Check now*,
+   *Start world*, *Stop world*, *Restart*.
+4. **Controls** — low power, senses mode, autostart state, open the world folder.
+5. **Log** — the tail of the engine log and the pet's own log.
 
 ## The supervisor
 
@@ -67,16 +78,15 @@ Every **30 s** the pet takes a snapshot and decides, in this order:
 4. the engine is down → **start the world**.
 
 A 5-minute cooldown between attempts stops a broken start from becoming a loop; every
-attempt and its reason go to `world_runtime/pet.log`. Auto-heal is on by default and is one
-toggle away in both menus.
+attempt and its reason go to `world_runtime/pet.log`. Auto-heal is on by default.
 
 ## Files
 
 ```
-src/desktop/art.py         Mem's frames, drawn procedurally (no external art needed)
-src/desktop/status.py      one snapshot of everything (world, Ollama, CPU/GPU/RAM)
+src/desktop/art.py         Mem's frames from the official render (or a stand-in)
+src/desktop/status.py      one snapshot: world, Ollama, CPU/RAM, dGPU + iGPU
 src/desktop/supervisor.py  the decision and the start/stop actions
-src/desktop/tray.py        the tray icon and its menu (win32)
+src/desktop/tray.py        the tray icon and its menu
 src/desktop/app.py         the two windows and the wiring
 tools/start_pet.ps1        launch without a console window
 ```

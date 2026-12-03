@@ -981,3 +981,22 @@
   model card confirms vision + audio + tools + thinking. The launcher's "Heir model visible"
   check now looks for `gemma4:e4b` instead of the removed 27B.
 - Suites: **2384 passed, 0 failed across 39 suites**.
+- **Mem now uses official art, and the card is a card, not a dashboard.** The earlier
+  stand-in was wrong: 迷迷 (Mem) is a pink, furry creature with **wing-shaped ears**,
+  **star-glitter blue eyes**, a gem in her paws and a big bushy tail — the game's own text
+  calls her 粉色小狗 ("pink little dog") and 会飞的粉色奇兽 ("flying pink beast"). A render
+  was found on 萌娘百科 (the only gallery reachable on this link; the fandom and HoYoLAB
+  hosts are blocked here) and saved to `assets/pet/mem_official/mem.png`, **git-ignored**
+  because it is game art — a fresh checkout falls back to a clearly marked stand-in.
+- **Every desktop rule from the report is now in the art**: no drop shadow, no
+  semi-transparent fringe (alpha is thresholded 0/255 so nothing blends into the colour key),
+  and the image is cropped to her silhouette, so the window has no empty margin. She is
+  97×137 px instead of 160.
+- **The card is five short lines of numbers**, 137×100, 7 pt: in-world date, next period,
+  CPU/RAM, both GPUs with VRAM, and the world state with the resident model. The usage bars
+  are gone.
+- **Both graphics devices are reported**: the discrete card (`nGPU`) with utilisation and
+  used/total VRAM from `nvidia-smi`, and the integrated one (`iGPU`) with its shared memory
+  from `Win32_VideoController` (bytes→MB, cached 60 s because WMI is slow). The Monitor's
+  Performance tab lists them separately with the dGPU's temperature.
+- Suites: **2397 passed, 0 failed across 39 suites** (the desktop test grew to 63 checks).

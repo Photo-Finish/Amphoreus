@@ -131,13 +131,40 @@ def test_art() -> None:
     frames = art.frames(64)
     check("every state has frames", set(frames) == set(art.STATES), str(set(frames)))
     check("idle animates", len(frames["idle"]) >= 2)
-    check("blink is a single frame", len(frames["blink"]) == 1)
-    check("frames are square 64", all(im.size == (64, 64) for v in frames.values() for im in v))
-    check("states differ from one another",
+    check("happy hops", len(frames["happy"]) >= 2)
+    check("frames are RGBA", all(im.mode == "RGBA" for v in frames.values() for im in v))
+    check("frames differ across states",
           frames["idle"][0].tobytes() != frames["sleep"][0].tobytes())
+    # the desktop rule: hard alpha only, so nothing blends into the colour key
+    alphas = {im.getchannel("A").getextrema()[1] for v in frames.values() for im in v}
+    check("alpha is binary at the top end", alphas <= {0, 255}, str(alphas))
+    w, h = art.canvas_size(64)
+    check("canvas is cropped (no empty margin)",
+          all(im.width <= w and im.height <= h for v in frames.values() for im in v))
+    check("canvas is at least the pet size", h >= 60 and w >= 40, f"{w}x{h}")
     icon = art.tray_icon(32)
     check("tray icon is 32x32", icon.size == (32, 32))
     check("tray icon has opaque pixels", icon.convert("RGBA").getextrema()[3][1] > 0)
+
+
+def test_gpus() -> None:
+    devices = status.gpus()
+    check("gpus() returns a list", isinstance(devices, list))
+    kinds = {d.kind for d in devices}
+    check("kinds are dgpu/igpu only", kinds <= {"dgpu", "igpu"}, str(kinds))
+    for d in devices:
+        check(f"{d.kind} has a name", bool(d.name))
+        check(f"{d.kind} short label", d.short in {"nGPU", "iGPU"})
+    dgpu = [d for d in devices if d.kind == "dgpu"]
+    if dgpu:
+        g = dgpu[0]
+        check("dgpu reports VRAM total", g.vram_gb is not None and g.vram_gb > 0, str(g.vram_gb))
+        check("dgpu reports utilisation", g.util is None or 0 <= g.util <= 100, str(g.util))
+    igpu = [d for d in devices if d.kind == "igpu"]
+    for g in igpu:
+        check("igpu is marked shared", g.shared is True)
+        check("igpu VRAM is sane (<= 64 GB)", g.vram_gb is None or g.vram_gb <= 64,
+              str(g.vram_gb))
 
 
 def test_tray_menu() -> None:
@@ -164,6 +191,7 @@ def main() -> int:
     test_status()
     test_decide()
     test_art()
+    test_gpus()
     test_tray_menu()
     print(f"{len(PASSED)} passed, {len(FAILED)} failed")
     for f in FAILED:

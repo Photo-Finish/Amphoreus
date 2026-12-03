@@ -167,6 +167,74 @@ def gpu_stats() -> tuple[Optional[int], Optional[int], Optional[int], Optional[i
         return None, None, None, None
 
 
+@dataclass
+class GpuDevice:
+    """One graphics device, as Windows lists it."""
+    name: str
+    kind: str                       # "dgpu" | "igpu"
+    util: Optional[int] = None
+    mem_used_mb: Optional[int] = None
+    mem_total_mb: Optional[int] = None
+    shared: bool = False
+
+    @property
+    def short(self) -> str:
+        return "nGPU" if self.kind == "dgpu" else "iGPU"
+
+    @property
+    def vram_gb(self) -> Optional[float]:
+        return round(self.mem_total_mb / 1024, 1) if self.mem_total_mb else None
+
+    @property
+    def used_gb(self) -> Optional[float]:
+        return round(self.mem_used_mb / 1024, 1) if self.mem_used_mb is not None else None
+
+
+_WMI_CACHE: tuple = (0.0, [])
+_WMI_TTL = 60.0
+
+
+def _video_controllers() -> list:
+    """(name, adapter MB) for every display adapter, cached (WMI is slow)."""
+    global _WMI_CACHE
+    ts, cached = _WMI_CACHE
+    if time.time() - ts < _WMI_TTL and cached:
+        return cached
+    out = []
+    try:
+        import win32com.client
+
+        loc = win32com.client.Dispatch("WbemScripting.SWbemLocator")
+        svc = loc.ConnectServer(".", "root\\cimv2")
+        for vc in svc.ExecQuery("SELECT Name, AdapterRAM FROM Win32_VideoController"):
+            mb = int((vc.AdapterRAM or 0) / (1024 * 1024))   # WMI reports bytes
+            out.append((str(vc.Name), min(mb, 32768)))
+    except Exception:
+        pass
+    _WMI_CACHE = (time.time(), out)
+    return out
+
+
+def gpus() -> list:
+    """The discrete card (nvidia-smi: utilisation + VRAM) and the integrated one (WMI)."""
+    devices = []
+    util, used, total, _temp = gpu_stats()
+    controllers = _video_controllers()
+    nvidia_names = [n for n, _ in controllers if "nvidia" in n.lower()]
+    if total:
+        name = nvidia_names[0] if nvidia_names else "NVIDIA GPU"
+        devices.append(GpuDevice(name=name, kind="dgpu", util=util,
+                                 mem_used_mb=used, mem_total_mb=total, shared=False))
+    for name, mb in controllers:
+        low = name.lower()
+        if "nvidia" in low:
+            continue
+        if any(k in low for k in ("intel", "amd", "radeon", "basic render", "microsoft")):
+            devices.append(GpuDevice(name=name, kind="igpu", mem_total_mb=mb or None,
+                                     shared=True))
+    return devices
+
+
 # ---------------------------------------------------------------- ollama
 @dataclass
 class OllamaModel:
@@ -219,6 +287,7 @@ class Snapshot:
     chronicle_rows: int = 0
     chronicle_mtime: Optional[float] = None
     last_row: Optional[str] = None
+    gpus: list[GpuDevice] = field(default_factory=list)
     ollama_up: bool = False
     models: list[OllamaModel] = field(default_factory=list)
     installed: list[str] = field(default_factory=list)
@@ -286,6 +355,7 @@ def collect(*, with_gpu: bool = True, with_ollama: bool = True) -> Snapshot:
         snap.installed = ollama_installed()
     if with_gpu:
         snap.gpu_util, snap.gpu_mem_used_mb, snap.gpu_mem_total_mb, snap.gpu_temp = gpu_stats()
+        snap.gpus = gpus()
     return snap
 
 
