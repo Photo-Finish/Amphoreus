@@ -70,7 +70,7 @@ def main() -> int:
             llm = SimpleNamespace(
                 api_key="ollama",
                 base_url="http://127.0.0.1:11434/v1",
-                model="qwen2.5:14b-instruct",
+                model="gemma4:e4b",
             )
             check("apply succeeds with key", ol.apply_to_client(llm) is True)
             check("apply sets remote key", llm.api_key == "sk-test-not-a-real-key-1234")
@@ -79,7 +79,7 @@ def main() -> int:
             ol.restore_local(llm)
             check("restore returns local key", llm.api_key == "ollama")
             check("restore returns local url", "11434" in (llm.base_url or ""))
-            check("restore returns local model", llm.model == "qwen2.5:14b-instruct")
+            check("restore returns local model", llm.model == "gemma4:e4b")
 
             ol.clear_key()
             check("clear wipes key", not ol.has_key())
@@ -96,7 +96,7 @@ def main() -> int:
     check("remote is not local ollama", remote.uses_local_ollama() is False)
     check("remote think=False sends no extra_body", remote._extra_body(False) == {})
     local = LLMClient(
-        model="qwen2.5:14b-instruct",
+        model="gemma4:e4b",
         base_url="http://127.0.0.1:11434/v1",
         api_key="ollama",
     )

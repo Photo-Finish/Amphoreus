@@ -163,7 +163,7 @@ class WorldState:
         self.npc_states: Dict[str, dict] = {}  # A5 — the residents' small arcs
         self.mood: Dict[str, dict] = {}        # B1 — each Heir's emotional weather
         self.play_mode: Optional[str] = None   # the visitor's UI-chosen experience (journey/aftermath); None = env default
-        self.heir_voice: Optional[str] = None  # the visitor's chosen Heir voice model; None = the app default (gemma3:27b)
+        self.heir_voice: Optional[str] = None  # the visitor's chosen Heir voice model; None = the app default (gemma4:e4b)
         self.realization: Dict[str, dict] = {}  # the witness ledger: cid -> {stage, quotes, since} (see src/core/realization.py)
         self.curiosity: Dict[str, dict] = {}    # the Heirs' minds: cid -> {questions, inferences} (see src/core/curiosity.py)
         self.horizons: Dict[str, list] = {}     # the changeable knowledge bank: cid -> [what they have come to know] (see src/core/horizons.py)

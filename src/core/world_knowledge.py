@@ -1,7 +1,7 @@
 """World-knowledge confinement for the Chrysos Heirs.
 
 The Heirs live in Amphoreus, a Titan-ruled fantasy world. The chat model behind
-them (e.g. gemma3:27b) carries real-world parametric knowledge — modern
+them (e.g. gemma4:e4b) carries real-world parametric knowledge — modern
 mathematics, physics, Earth, modern technology, real-world history. Without an
 explicit boundary the Heirs leak that out-of-world knowledge (e.g. Anaxa citing
 "pseudo-differential operators", which cannot exist in Amphoreus), breaking

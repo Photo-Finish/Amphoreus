@@ -3,7 +3,7 @@
 
     python tools/aesthetic_ab.py                        # default picture, 4 Heirs
     python tools/aesthetic_ab.py --image assets/galgame/ground/bg-vortex-of-genesis.jpg
-    python tools/aesthetic_ab.py --heirs mydei,anaxa,hyacine --model qwen2.5vl:7b
+    python tools/aesthetic_ab.py --heirs mydei,anaxa,hyacine --model gemma4:e4b
 
 Both arms use the same Heir, the same system prompt and the same picture; only the
 instruction differs. That isolates what this change actually claims: that a
@@ -110,7 +110,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="A/B the appreciation prompt.")
     ap.add_argument("--image", default=str(DEFAULT_IMAGE))
     ap.add_argument("--heirs", default=DEFAULT_HEIRS)
-    ap.add_argument("--model", default=os.environ.get("AMP_AB_VISION_MODEL", "qwen2.5vl:7b"),
+    ap.add_argument("--model", default=os.environ.get("AMP_AB_VISION_MODEL", "gemma4:e4b"),
                     help="a model that accepts images; VISION_MODEL from .env may not")
     ap.add_argument("--out", default=str(ROOT / "docs" / "AESTHETIC-AB.md"))
     args = ap.parse_args(argv)
@@ -157,7 +157,7 @@ def main(argv: list[str]) -> int:
                 if "multimodal" in low or "does not support" in low:
                     print(f"model `{args.model}` cannot take an image:")
                     print(f"  {str(exc)[:200]}")
-                    print("\nuse one that can, e.g. --model qwen2.5vl:7b "
+                    print("\nuse one that can, e.g. --model gemma4:e4b "
                           "(gemma3n answers text only, whatever the senses entry says)")
                     return 2
             out[arm] = str(text or "").strip()

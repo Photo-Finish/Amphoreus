@@ -64,7 +64,7 @@ def main() -> int:
     ap.add_argument("--heirs", default="aglaea,mydei,castorice,tribbie")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--hours", default="night,morning")
-    ap.add_argument("--model", default="gemma3:27b")
+    ap.add_argument("--model", default="gemma4:e4b")
     ap.add_argument("--temp", type=float, default=0.8)
     args = ap.parse_args()
 

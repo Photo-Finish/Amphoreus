@@ -9,7 +9,7 @@ For every Chrysos Heir:
      databank into <HeirFolder>/personal-memories.md (sampled within the
      context window, the Heir's own lines always kept).
   2. Sends that dialogue + their current personality/speech profile to the
-     local LLM (Ollama, default qwen2.5:14b-instruct) with a strict rule:
+     local LLM (Ollama, default gemma4:e4b) with a strict rule:
      derive EVERYTHING only from the dialogue — never invent — and quote
      exact lines as evidence.
   3. Applies the refined profile back:
@@ -27,7 +27,7 @@ USAGE
     python tools/refine_personal_traits.py                  # all 13 Heirs
     python tools/refine_personal_traits.py --heirs phainon,aglaea
     python tools/refine_personal_traits.py --dry-run        # analyse, change nothing
-    python tools/refine_personal_traits.py --model qwen2.5:14b-instruct
+    python tools/refine_personal_traits.py --model gemma4:e4b
 
 The Ollama server must be running (tools/start_ollama.ps1).
 """
@@ -406,7 +406,7 @@ def run_verification(heir_ids, dry_run: bool) -> int:
 def main():
     ap = argparse.ArgumentParser(description="LLM-refine Heir traits from their canon dialogue.")
     ap.add_argument("--heirs", default="", help="comma-separated character ids (default: all)")
-    ap.add_argument("--model", default="qwen2.5:14b-instruct", help="Ollama model (default qwen2.5:14b-instruct)")
+    ap.add_argument("--model", default="gemma4:e4b", help="Ollama model (default gemma4:e4b)")
     ap.add_argument("--num-ctx", type=int, default=32768, help="request context window (default 32768)")
     ap.add_argument("--max-chars", type=int, default=30000, help="dialogue budget fed to the LLM (default 30000)")
     ap.add_argument("--dry-run", action="store_true", help="analyse and report only, write nothing")

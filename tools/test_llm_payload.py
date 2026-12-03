@@ -31,10 +31,10 @@ def main() -> int:
     check("gemma4 profile asks for top_p", g4._profile().get("top_p") == 0.95)
     check("gemma4 profile asks for top_k", g4._profile().get("top_k") == 64)
 
-    check("other models keep the house defaults",
-          LLMClient(model="gemma3:27b")._profile() == {})
-    check("qwen models have no override",
-          LLMClient(model="qwen2.5:14b-instruct")._profile() == {})
+    check("models without a profile keep the house defaults",
+          LLMClient(model="gemma3n")._profile() == {})
+    check("a different family has no override",
+          LLMClient(model="qwen3.5:9b")._profile() == {})
 
     clean = LLMClient._clean_reply
     check("empty thought block is removed",

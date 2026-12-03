@@ -50,7 +50,7 @@ def main() -> None:
         print(f"voice_path {prev_path} -> rag (needed for 14B GPU)")
 
     mgr = AgentManager(
-        llm_model="qwen2.5:14b-instruct",
+        llm_model="gemma4:e4b",
         use_rag=False,
         llm_base_url="http://127.0.0.1:11434/v1",
         llm_api_key="ollama",

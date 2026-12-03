@@ -17,14 +17,14 @@ This is the "keep cycling until everyone overpasses 85/60" loop, automated.
 
 USAGE
 -----
-    python tools/auto_cycle.py --model gemma3:27b --judge-model qwen2.5:14b-instruct --limit 4
+    python tools/auto_cycle.py --model gemma4:e4b --judge-model gemma4:e4b --limit 4
     python tools/auto_cycle.py --heirs cipher,cyrene --once        # single assessment
     python tools/auto_cycle.py --best-of-start 5 --best-of-max 7 --max-cycles 4
 
 NOTES
 -----
 - The judge is held CONSTANT (--judge-model) so model comparisons stay fair.
-- RAM constraint: gemma3:27b occupies ~11.5 GB, so it is used for the Heir,
+- RAM constraint: gemma4:e4b occupies 6.6 GB, so it is used for the Heir,
   the judge, AND the refinement (a single-model standard). The previously
   calibrated qwen judge cannot coexist with gemma3 in 31.4 GB of RAM.
 - One run is serialized by the same named-mutex the test tool uses, so two
@@ -259,12 +259,12 @@ def main():
     ap.add_argument("--best-of-start", type=int, default=5, dest="best_of")
     ap.add_argument("--best-of-max", type=int, default=7, dest="best_of_max")
     ap.add_argument("--temp", type=float, default=0.3)
-    ap.add_argument("--model", default="gemma3:27b", help="Heir model (chat model, not a reasoning model)")
-    ap.add_argument("--judge-model", default="gemma3:27b",
+    ap.add_argument("--model", default="gemma4:e4b", help="Heir model (chat model, not a reasoning model)")
+    ap.add_argument("--judge-model", default="gemma4:e4b",
                     help="judge model. Kept CONSTANT during a run; defaults to the "
                          "Heir model because gemma3 cannot coexist with the qwen "
                          "judge in RAM")
-    ap.add_argument("--refine-model", default="gemma3:27b", help="model that writes voice rules")
+    ap.add_argument("--refine-model", default="gemma4:e4b", help="model that writes voice rules")
     ap.add_argument("--style-bar", type=int, default=85)
     ap.add_argument("--content-bar", type=int, default=60)
     ap.add_argument("--pass-target", type=int, default=85,

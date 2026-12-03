@@ -939,3 +939,16 @@
   **163 passed, 0 failed** but needs ~22 min with the larger model loads, above the
   15-minute per-suite limit; the cap is now 30 minutes. (My first attempt to raise it broke
   the harness's indentation and was caught by `py_compile` before any run.)
+- **Only the models the project runs on remain.** `gemma3:27b` (15 GB) and `qwen3:8b`
+  (5.2 GB) were removed; the store is now **13.16 GB** holding just
+  **`gemma4:e4b`** (Heir voice, world engine, eyes) and **`gemma3n`** (ears / music).
+  D: went from 7.0 GB free to **26.4 GB** free.
+- **The code was swept so nothing names a deleted model** — that sweep matters more than
+  the deletion, because several paths *selected* models by name: `SENSES_MODE=quality` used
+  to force `VISION_MODEL=qwen3-vl:8b` (deleted), `unified` forced `gemma3n` for eyes (which
+  refuses images here), `AMP_VISION_FALLBACK` defaulted to `qwen2.5vl:7b`, and the voice
+  chain held `gemma3:27b` first. All of them now point at `gemma4:e4b`; `_VOICE_CHAIN` is a
+  single entry; `doctor.py` checks only the two installed models.
+- One test caught the sweep: `test_llm_payload` had been rewritten to assert that
+  `gemma4:e4b` has *no* sampling profile, which is false. It now uses a different family
+  name for that check. Suites: **2334 passed, 0 failed across 38 suites**.

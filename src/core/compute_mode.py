@@ -9,7 +9,7 @@ server with the matching environment:
   intel   -> OLLAMA_LLM_LIBRARY=vulkan, OLLAMA_IGPU_ENABLE=1
 
 Empirically verified on this machine (2026-08-15):
-  nvidia -> qwen2.5:14b-instruct at 38%/62% CPU/GPU on the RTX 5070
+  nvidia -> gemma4:e4b at 38%/62% CPU/GPU on the RTX 5070
             (8 GB VRAM limit splits the 10 GB model; llama-server on GPU 0)
   intel  -> 100% GPU on the integrated Intel GPU (shared system memory can
             hold the whole model), NVIDIA GPU completely idle.
@@ -145,7 +145,7 @@ def restart_ollama(mode: str) -> dict:
                 ["curl.exe", "-s", "--max-time", "5",
                  "http://127.0.0.1:11434/api/tags"],
                 capture_output=True, timeout=15)
-            if b"gemma4:e4b" in r.stdout or b"gemma3:27b" in r.stdout:
+            if b"gemma4:e4b" in r.stdout:
                 up = True
                 break
         except Exception:

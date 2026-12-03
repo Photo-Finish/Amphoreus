@@ -24,9 +24,8 @@ OK = "\u2705"; WARN = "\u26a0\ufe0f"; FAIL = "\u274c"; SKIP = "\u2796"
 
 # Runtime models that must be visible in `ollama list`.
 RUNTIME_MODELS = [
-    "gemma3:27b", "deepseek-r1-distill:32b", "deepseek-r1-distill:14b",
-    "qwen2.5:14b-instruct", "gemma3n", "qwen3-vl:8b", "qwen2.5-omni",
-    "qwen2.5vl:7b",
+    "gemma4:e4b",   # the Heir voice, the world engine and the eye
+    "gemma3n",       # the ear (AUDIO_MODEL)
 ]
 
 
@@ -83,8 +82,8 @@ def check_ollama():
     for m in RUNTIME_MODELS:
         present = any(m.split(":")[0] in t for t in tags)
         print(f"  {OK if present else WARN} {m}" + ("" if present else " — missing (ollama pull)"))
-    if not any("gemma3:27b" in t for t in tags):
-        print(f"  {FAIL} gemma3:27b (the Heir voice) is missing — the sanctuary cannot chat.")
+    if not any("gemma4:e4b" in t for t in tags):
+        print(f"  {FAIL} gemma4:e4b (the Heir voice) is missing — the sanctuary cannot chat.")
 
 
 def check_senses():

@@ -342,7 +342,7 @@ def render_control_panel(manager, characters):
                     try:
                         import subprocess as _sp
                         _sp.run(
-                            ["ollama", "stop", "gemma3:27b"],
+                            ["ollama", "stop", "gemma4:e4b"],
                             capture_output=True, timeout=60,
                         )
                     except Exception:
@@ -579,17 +579,13 @@ def render_control_panel(manager, characters):
     _voices = list(AgentManager._VOICE_OPTIONS)
     _current_voice = manager.voice_model()
     _labels = {
-        "gemma3:27b": "gemma3:27b — the standard voice (slow, ~1–2 min per long reply)",
-        "qwen3:8b": "qwen3:8b — fastest (61 tok/s, all in VRAM), style weaker on some Heirs",
-        "gemma4:e4b": "gemma4:e4b — newest; gate 5/5 style 88, ~4× faster, also eyes+ears",
-        "qwen3:8b": "qwen3:8b — fastest (61 tok/s, all in VRAM), style weaker on some Heirs",
+        "gemma4:e4b": "gemma4:e4b — the Heir voice (gate 5/5, style 88, ~55 tok/s)",
     }
     st.caption(
-        "The model that speaks for the Heirs. **gemma3:27b** is the voice the style "
-        "cycle was tuned against, but it is slow here. **gemma4:e4b** passed the gate "
-        "on a subset (style 88) at roughly four times the speed and fits entirely in "
-        "VRAM; **qwen3:8b** is faster still but the gate caught Aglaea at style 70, so "
-        "it is a better fit for the world engine than for the Heir voice."
+        "**gemma4:e4b** speaks for the Heirs: it passed the voice gate on a subset "
+        "(style 88), runs at roughly 55 tok/s and fits entirely in VRAM. It also serves "
+        "as the eye; **gemma3n** keeps the ear. Only installed models are offered, so a "
+        "choice can never fail to load."
     )
     _voice = st.radio(
         "Who speaks for the Heirs?",

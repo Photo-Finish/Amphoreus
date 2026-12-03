@@ -24,10 +24,12 @@ except Exception:
 
 _mode = os.getenv("SENSES_MODE", "").lower()
 if _mode == "quality":
-    os.environ["VISION_MODEL"] = "qwen3-vl:8b"
+    # 2026-12-04: gemma4:e4b is the verified eye (a portrait read back correctly in ~23 s).
+    os.environ["VISION_MODEL"] = "gemma4:e4b"
     os.environ["AUDIO_MODEL"] = "gemma3n"
 elif _mode == "unified":
-    os.environ["VISION_MODEL"] = "gemma3n"
+    # gemma3n refuses images on this Ollama build, so the eye stays gemma4:e4b.
+    os.environ["VISION_MODEL"] = "gemma4:e4b"
     os.environ["AUDIO_MODEL"] = "gemma3n"
 
 
@@ -49,12 +51,12 @@ class LLMClient:
         self.api_key = api_key or os.getenv("OPENAI_API_KEY")
         self.temperature = temperature
         self.max_tokens = max_tokens
-        # Vision-capable model for the Heirs' eyesight (e.g. qwen2.5vl:7b).
+        # Vision-capable model for the Heirs' eyesight (e.g. gemma4:e4b).
         self.vision_model = vision_model or os.getenv("VISION_MODEL")
         # A model that turned out to work, kept for the life of the process.
         self._vision_ok: Optional[str] = None
         # Audio-understanding model for the Heirs' appreciation of music
-        # (e.g. qwen2.5-omni or qwen2-audio). NOT for speech-to-text — that is
+        # (e.g. gemma3n or qwen2-audio). NOT for speech-to-text — that is
         # faster-whisper. This is for hearing music itself.
         self.audio_model = audio_model or os.getenv("AUDIO_MODEL")
 
@@ -230,7 +232,7 @@ class LLMClient:
         """
         first = self._vision_ok or self.vision_model
         candidates = [c for c in (first,) if c]
-        fallback = str(os.getenv("AMP_VISION_FALLBACK", "qwen2.5vl:7b")).strip()
+        fallback = str(os.getenv("AMP_VISION_FALLBACK", "gemma4:e4b")).strip()
         if fallback.lower() not in {"", "off", "0", "none", "disable", "disabled"}:
             if fallback not in candidates:
                 candidates.append(fallback)
@@ -252,7 +254,7 @@ class LLMClient:
         Send text + an image (data URI) to a vision-capable model.
 
         The Heir "sees" the image. Uses self.vision_model (e.g.
-        qwen2.5vl:7b) so the text model stays lightweight.
+        gemma4:e4b) so the text model stays lightweight.
         """
         if not self.configured:
             return (
@@ -261,7 +263,7 @@ class LLMClient:
             )
         if not self.vision_model:
             return (
-                "[No vision model configured. Set VISION_MODEL (e.g. qwen2.5vl:7b) "
+                "[No vision model configured. Set VISION_MODEL (e.g. gemma4:e4b) "
                 "to grant the Heirs eyesight.]"
             )
 
@@ -305,7 +307,7 @@ class LLMClient:
         Send text + a sequence of video key frames to a vision-capable model.
 
         The Heir "watches" the video through its sampled frames. Uses
-        self.vision_model (e.g. qwen2.5vl:7b).
+        self.vision_model (e.g. gemma4:e4b).
         """
         if not self.configured:
             return (
@@ -314,7 +316,7 @@ class LLMClient:
             )
         if not self.vision_model:
             return (
-                "[No vision model configured. Set VISION_MODEL (e.g. qwen2.5vl:7b) "
+                "[No vision model configured. Set VISION_MODEL (e.g. gemma4:e4b) "
                 "to grant the Heirs eyesight.]"
             )
 
@@ -354,7 +356,7 @@ class LLMClient:
         max_tokens: Optional[int] = None,
     ) -> str:
         """
-        Send text + audio to an audio-understanding model (e.g. qwen2.5-omni).
+        Send text + audio to an audio-understanding model (e.g. gemma3n).
 
         This is the Heirs' ear for MUSIC: they perceive the sound itself
         (mood, tempo, timbre, melody) and can genuinely appreciate it —
@@ -367,7 +369,7 @@ class LLMClient:
             )
         if not self.audio_model:
             return (
-                "[No audio model configured. Set AUDIO_MODEL (e.g. qwen2.5-omni) "
+                "[No audio model configured. Set AUDIO_MODEL (e.g. gemma3n) "
                 "to let the Heirs hear and appreciate music.]"
             )
 
@@ -376,7 +378,7 @@ class LLMClient:
         client = OpenAI(api_key=self.api_key or "ollama", base_url=self.base_url)
         content = [
             {"type": "text", "text": text},
-            # OpenAI-compatible audio input (supported by Ollama for qwen2.5-omni)
+            # OpenAI-compatible audio input (supported by Ollama for gemma3n)
             {"type": "input_audio", "input_audio": {"data": audio_data_uri, "format": "wav"}},
         ]
         history = [m for m in (messages or []) if m.get("role") != "user"] or []

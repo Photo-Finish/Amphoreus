@@ -22,7 +22,7 @@ USAGE
 -----
     python tools/test_dialogue_resemblance.py                 # all 13 Heirs
     python tools/test_dialogue_resemblance.py --heirs phainon --limit 3
-    python tools/test_dialogue_resemblance.py --threshold 85 --model qwen2.5:14b-instruct
+    python tools/test_dialogue_resemblance.py --threshold 85 --model gemma4:e4b
 """
 
 import argparse

@@ -81,7 +81,7 @@ def get_manager():
     from src.core.agent_manager import AgentManager
     return AgentManager(
         characters_dir=str(PROJECT_ROOT / "src" / "characters"),
-        llm_model="gemma3:27b",
+        llm_model="gemma4:e4b",
         use_rag=True,
         rag_persist_dir=str(PROJECT_ROOT / ".chroma_db"),
         memory_root=str(PROJECT_ROOT),

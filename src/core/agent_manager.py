@@ -1160,16 +1160,11 @@ class AgentManager:
         except Exception:
             return None
 
-    # The Heir voice chain: the chosen voice first, then a lighter fallback
-    # so chat never hard-breaks when the big model cannot load (tight memory).
-    _VOICE_CHAIN = ("gemma3:27b", "gemma4:e4b")
-    # Models the operator may pick in the Control Panel. Kept separate from the
-    # fallback chain so offering a choice never changes the default voice.
-    #   gemma4:e4b  — 2026-12-03 gate: 5/5 pass, style 88, 55 tok/s, and it carries
-    #                 image + audio, so it can also serve eyes and ears.
-    #   qwen3:8b    — 61 tok/s fully in VRAM, but the gate caught Aglaea at style 70,
-    #                 so it is offered for the WORLD engine rather than the voice.
-    _VOICE_OPTIONS = _VOICE_CHAIN + ("qwen3:8b",)
+    # The Heir voice. One model, because only installed models may be named: gemma4:e4b
+    # passed the gate (5/5, style 88), runs ~55 tok/s at 6.6 GB, and carries image +
+    # audio, so it also serves as the eye while gemma3n keeps the ear.
+    _VOICE_CHAIN = ("gemma4:e4b",)
+    _VOICE_OPTIONS = _VOICE_CHAIN
 
     def _effective_voice(self) -> str:
         """The Heir voice the visitor chose in the Control Panel (persisted),
@@ -1186,7 +1181,7 @@ class AgentManager:
     def _call_llm(self, messages: list[dict], stream: bool = False):
         """Call the LLM API via the shared OpenAI-compatible client. Tries the
         visitor's chosen Heir voice, then falls back down the chain (e.g. when
-        gemma3:27b cannot load because memory is tight). Once a fallback has
+        the voice model cannot load because memory is tight). Once a fallback has
         succeeded it is locked for the process, so the big model is never
         re-tried and failed on every message."""
         # OPLoRA avenue: local 7B + Heir adapter via .venv-oplora infer server.
@@ -1659,7 +1654,7 @@ class AgentManager:
         if not self.senses.vision_available:
             return {
                 "watched": False,
-                "reason": "No vision model configured. Set VISION_MODEL (e.g. qwen2.5vl:7b).",
+                "reason": "No vision model configured. Set VISION_MODEL (e.g. gemma4:e4b).",
                 "response": None,
             }
         name = caption or "a video"
@@ -1669,7 +1664,7 @@ class AgentManager:
     def analyze_music(self, audio_bytes: bytes, note: str = "") -> str:
         """Stage 1 — the Heir's ear analyzes the music itself.
 
-        Uses the audio-understanding model (AUDIO_MODEL, e.g. qwen2.5-omni) —
+        Uses the audio-understanding model (AUDIO_MODEL, e.g. gemma3n) —
         NOT speech-to-text — to produce a concrete, neutral perception of the
         piece (tempo, rhythm, timbre, melody, mood). No verdict here.
         """
@@ -1700,7 +1695,7 @@ class AgentManager:
         if not self.senses.music_available:
             return {
                 "heard": False,
-                "reason": "No audio model configured. Set AUDIO_MODEL (e.g. qwen2.5-omni) "
+                "reason": "No audio model configured. Set AUDIO_MODEL (e.g. gemma3n) "
                           "so the Heir can hear and appreciate music.",
                 "analysis": None,
                 "response": None,

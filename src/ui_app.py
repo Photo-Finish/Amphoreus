@@ -1003,7 +1003,7 @@ if admin_tab:
             c1.metric("Heir model", manager.voice_model())
             c2.metric("Vision (eyes)", sn.get("vision_model") or "off")
             c3.metric("Audio (music)", sn.get("audio_model") or "off")
-            st.caption(f"STT (hearing): {sn.get('stt_model')} · judge/refine: gemma3:27b")
+            st.caption(f"STT (hearing): {sn.get('stt_model')} · judge/refine: gemma4:e4b")
         except Exception as e:
             st.caption(f"(backend status unavailable: {e})")
         try:

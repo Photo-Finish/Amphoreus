@@ -5,7 +5,7 @@ The Heirs genuinely PROCESS multimodal input:
 
   HEARING (ears)   : the visitor speaks -> audio bytes -> faster-whisper STT
                      -> the Heir "hears" the words and responds.
-  EYESIGHT (eyes)  : pictures  -> base64 -> a vision model (qwen2.5vl) "sees" it.
+  EYESIGHT (eyes)  : pictures  -> base64 -> a vision model (gemma4:e4b) "sees" it.
                      videos    -> PyAV frame extraction -> the key frames are
                      sent to the vision model, so the Heir "watches" the video.
 
@@ -14,7 +14,7 @@ and the sanctuary still works through text.
 
 Environment:
   STT_MODEL   (default "small")   faster-whisper model name
-  VISION_MODEL                    vision-capable model for eyesight (e.g. qwen2.5vl:7b)
+  VISION_MODEL                    vision-capable model for eyesight (e.g. gemma4:e4b)
   HF_ENDPOINT (default https://hf-mirror.com)  for downloading the STT model
   HF_HOME     (default <project>/models/hf-cache)  everything stays in the project
 """
@@ -39,13 +39,10 @@ except Exception:
 
 _mode = os.getenv("SENSES_MODE", "").lower()
 # Eyesight must be a model this Ollama build can actually feed an image to.
-# Measured 2026-10-27: `gemma3n` (the old "unified" choice) refuses images
-# outright — "model does not support multimodal requests" — and `qwen3-vl:8b`
-# (the old "quality" choice) accepts the request and returns an EMPTY string.
-# `qwen2.5vl:7b` answers. Both modes therefore use it for vision and differ only
-# in name until another eye is verified; `AMP_VISION_FALLBACK` in llm_client is a
-# runtime safety net, not a substitute for a truthful choice here.
-_VISION_WORKING = "qwen2.5vl:7b"
+# Measured 2026-10-27: `gemma3n` refuses images ("model does not support multimodal
+# requests") and `qwen3-vl:8b` returned an EMPTY string. Measured 2026-12-03:
+# `gemma4:e4b` reads a portrait correctly in ~23 s, so it is the eye for both modes.
+_VISION_WORKING = "gemma4:e4b"
 if _mode == "quality":
     os.environ["VISION_MODEL"] = _VISION_WORKING
     os.environ["AUDIO_MODEL"] = "gemma3n"

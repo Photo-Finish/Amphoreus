@@ -76,7 +76,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--heirs", default="phainon,tribbie,mydei")
     ap.add_argument("--limit", type=int, default=3)
-    ap.add_argument("--model", default="qwen2.5:14b-instruct")
+    ap.add_argument("--model", default="gemma4:e4b")
     ap.add_argument("--judge-model", default=None)
     ap.add_argument("--temp", type=float, default=0.2)
     ap.add_argument(

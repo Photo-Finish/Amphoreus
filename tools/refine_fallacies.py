@@ -147,7 +147,7 @@ def verify_fallacies(heir_id, fallacies, memory_path) -> list:
 def main():
     ap = argparse.ArgumentParser(description="Audit & fix Heir card fallacies against canon dialogue.")
     ap.add_argument("--heirs", default="", help="comma-separated ids (default: all)")
-    ap.add_argument("--model", default="qwen2.5:14b-instruct")
+    ap.add_argument("--model", default="gemma4:e4b")
     ap.add_argument("--num-ctx", type=int, default=32768)
     ap.add_argument("--max-chars", type=int, default=30000, help="dialogue budget")
     ap.add_argument("--dry-run", action="store_true")

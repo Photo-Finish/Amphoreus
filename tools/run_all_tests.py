@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 NEEDS_BACKEND = {
-    "test_dialogue_style",       # gemma3:27b + a judge, ~40 minutes
+    "test_dialogue_style",       # gemma4:e4b + a judge, ~40 minutes
     "test_dialogue_resemblance", # same
     "test_llm_client",           # talks to Ollama
 }

@@ -166,7 +166,7 @@ def render_guide(manager, characters):
         "(war-companion). Switching reseeds every Heir's bond and campaign "
         "memories.\n"
         "- **Live black tide** — on or off, any time.\n"
-        "- **Heir voice** — gemma3:27b (the standard, slower) or "
+        "- **Heir voice** — gemma4:e4b (the installed voice) or "
         "gemma4:e4b (newest, fast); the other takes over automatically if the "
         "big model cannot load.\n"
         "- **Voice path** — RAG (local Ollama), **Online API** (paste a key; "
