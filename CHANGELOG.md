@@ -819,3 +819,23 @@
   session key changed between the render and the click and **the click was orphaned** — no
   row was ever saved. Pick is now deterministic (first unplayed), the scene persists in
   session state after being met, and the UI module has an import smoke-test in the suite.
+- **The world is booted and the calendar is aligned.** Engine running (pids 19856/13372),
+  clock `Year 4933 · Month of Membrance · Week 1 · Day 1 · Parting Hour` = GMT+8 overlay
+  exactly; `llm_configured: True`, `qwen2.5:14b-instruct`, 13 agents, chronicle 4997 rows.
+  At 1× the engine does **not** tick on `--interval`; it sleeps until the next GMT+8
+  overlay period (`seconds_until_next_period`), so the next activity is Curtain-Fall Hour.
+- **Two catch-up defects fixed, both of which silently lost lore.**
+  1. `--catch-up` trusted a `rest_since` marker that only a *graceful* stop writes. A
+     killed process left no marker, so after days offline the engine printed **"Catch-up:
+     no missed days"** and the gap was never generated. `missed_civil_dates` now falls back
+     to the timestamp of the last line the world actually wrote (`ts` on the chronicle's
+     final row), which survives being killed.
+  2. `tools/backfill_lore.py` deduped with `WorldClock.civil_date()`, a method that does
+     not exist; the exception was swallowed, so a backfill would **rewrite days already in
+     the record**. It now parses the chronicle and skips days that are already there.
+  Suite: `tools/test_rest_catchup.py` (15 checks) — marker path, fallback path, neither
+  present, the 7-day cap and its reported remainder, the timestamp reader, and the dedupe.
+- **Known gap, not repaired:** the world was off from 2026-11-03 to 2026-11-30, so those
+  28 in-world days were never lived; Dec 1 has only Curtain-Fall and Dec 2 only Entry Hour
+  (single-period boots). Filling them needs `tools/backfill_lore.py` with the engine
+  stopped and is the operator's decision, not something to run unattended.

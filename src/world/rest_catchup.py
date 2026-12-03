@@ -89,10 +89,40 @@ def sync_calendar_to_gmt8(world, when: Optional[datetime] = None) -> WorldClock:
     return now
 
 
+def _last_chronicle_ts(path: Optional[str] = None) -> Optional[datetime]:
+    """Real timestamp of the last line the world actually wrote.
+
+    Every chronicle row carries `ts`. It is the only honest evidence of when the
+    world stopped living, and it survives a killed process — which the rest marker
+    does not.
+    """
+    import json
+    from pathlib import Path as _Path
+    target = _Path(path or "world_runtime/chronicle.jsonl")
+    if not target.is_file():
+        return None
+    try:
+        with target.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                last = line
+    except Exception:
+        return None
+    try:
+        row = json.loads(last)
+    except Exception:
+        return None
+    return _parse_iso(str(row.get("ts") or ""))
+
+
 def missed_civil_dates(world, now: Optional[datetime] = None) -> List:
     """Complete civil dates after rest_since and before today (GMT+8)."""
     b = _bucket(world)
     rest = _parse_iso(b.get("rest_since") or "")
+    if rest is None:
+        # A killed process never wrote the rest marker, and catch-up then reported
+        # "no missed days" after days offline — the lore was silently lost. Fall back
+        # to the last line the world actually wrote.
+        rest = _last_chronicle_ts()
     if rest is None:
         return []
     end = now if now is not None else datetime.now(GMT8)

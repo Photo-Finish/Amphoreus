@@ -24,6 +24,38 @@ sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
 
+def _chronicle_day_keys(path=None):
+    """(year, month name, week, day) for every day the chronicle already holds.
+
+    The previous dedupe called `WorldClock.civil_date()`, which does not exist, so the
+    exception was swallowed and every day was rewritten — duplicates in the record.
+    """
+    import json
+    import re
+    from pathlib import Path as _Path
+    target = _Path(path or "world_runtime/chronicle.jsonl")
+    keys = set()
+    if not target.is_file():
+        return keys
+    pat = re.compile(r"Year (\d+) · (.+?) · Week (\d+) · Day (\d+)")
+    for line in target.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+        except Exception:
+            continue
+        m = pat.match(str(row.get("time") or ""))
+        if m:
+            keys.add((int(m.group(1)), m.group(2).strip(),
+                      int(m.group(3)), int(m.group(4))))
+    return keys
+
+
+def _day_key_of(clock):
+    return (int(clock.year), str(clock.month_name).strip(),
+            int(clock.week), int(clock.day))
+
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="start", default="")
@@ -58,15 +90,10 @@ def main() -> int:
     while d <= end:
         dates.append(d)
         d += timedelta(days=1)
-    # the days already written (7-day catch-up) must not be written twice
-    last_lived = ((world.vivid.get("rest_catchup") or {}).get("last_lived") or {})
-    already = set()
-    if last_lived:
-        try:
-            already.add(rc.WorldClock.from_dict(last_lived).civil_date())
-        except Exception:
-            pass
-    todo = [x for x in dates if x not in already]
+    # days already in the chronicle must not be written twice
+    present = _chronicle_day_keys()
+    todo = [x for x in dates
+            if _day_key_of(rc.WorldClock.from_civil_date(x)) not in present]
 
     print(f"range {start} -> {end}: {len(dates)} day(s), {len(todo)} to write")
     for x in todo[:5]:
