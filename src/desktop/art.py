@@ -25,7 +25,7 @@ OFFICIAL = ROOT / "assets" / "pet" / "mem_official" / "mem.png"
 FRAME_DIR = ROOT / "world_runtime" / "mem_frames"
 
 SIZE = 118                     # the pet's height on the desktop, in pixels
-STATES = ("idle", "happy", "worried", "sleep", "annoyed")
+STATES = ("idle", "happy", "worried", "sleep", "annoyed", "look_left", "look_right", "dangle")
 
 
 # ---------------------------------------------------------------- official art
@@ -53,6 +53,15 @@ def _fit(img: Image.Image, height: int) -> Image.Image:
 
 def _tilt(img: Image.Image, degrees: float) -> Image.Image:
     return img.rotate(degrees, resample=Image.BICUBIC, expand=True)
+
+
+def _squash(img: Image.Image, sx: float, sy: float) -> Image.Image:
+    """Stretch horizontally and squash vertically, for a held or landing pose."""
+    w, h = img.size
+    new = img.resize((max(1, int(w * sx)), max(1, int(h * sy))), Image.LANCZOS)
+    canvas = Image.new("RGBA", (max(w, new.width), max(h, new.height)), (0, 0, 0, 0))
+    canvas.alpha_composite(new, ((canvas.width - new.width) // 2, canvas.height - new.height))
+    return canvas
 
 
 def _sparkle(img: Image.Image) -> Image.Image:
@@ -98,6 +107,9 @@ def _compose(base: Image.Image, size: int) -> Dict[str, List[Image.Image]]:
                    size // 18)],
         "annoyed": [(_mark(_tilt(_fit(base, size), 5.0), "!", (240, 150, 170, 245)),
                       size // 40)],
+        "look_left": [(_tilt(_fit(base, size), 6.0), 0)],
+        "look_right": [(_tilt(_fit(base, size), -6.0), 0)],
+        "dangle": [(_squash(_fit(base, size), 1.05, 0.93), size // 30)],
     }
 
     width = max(im.width for seq in variants.values() for im, _ in seq)

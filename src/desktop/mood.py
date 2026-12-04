@@ -31,6 +31,13 @@ class Mood:
     happy_until: float = 0.0
     annoyed_until: float = 0.0
     asleep: bool = False
+    awake_until: float = 0.0
+    hold_since: float = 0.0
+    purring_until: float = 0.0
+    bond: int = 0
+    bond_today: int = 0
+    bond_day: str = ""
+    glance: str = ""
 
     def pat(self, now: float) -> str:
         """A tap on her: she perks up. Too many too fast and she is annoyed."""
@@ -42,6 +49,35 @@ class Mood:
         self.happy_until = now + 1.4
         return "patted"
 
+    def hold_start(self, now: float) -> None:
+        self.hold_since = now
+
+    def hold_release(self, now: float) -> str:
+        """Holding still on her is a longer pet: a purr, and bond credit."""
+        held = now - self.hold_since if self.hold_since else 0.0
+        self.hold_since = 0.0
+        if held >= 1.2:
+            self.purring_until = now + 2.5
+            self.happy_until = max(self.happy_until, now + 2.0)
+            self.bond += 2
+            self.bond_today += 2
+            return "purr"
+        return ""
+
+    def wake(self, now: float, seconds: float = 25.0) -> str:
+        """A click while she is drowsy wakes her for a while."""
+        self.awake_until = now + seconds
+        return "woke"
+
+    def glance_at(self, pointer_x: float, centre_x: float) -> str:
+        """Which way she should look, from the pointer relative to her."""
+        dx = pointer_x - centre_x
+        if abs(dx) < 30:
+            self.glance = ""
+        else:
+            self.glance = "look_left" if dx < 0 else "look_right"
+        return self.glance
+
     def stroke(self, now: float) -> str:
         """A slow pass across her: she leans in and purrs."""
         self.strokes += 1
@@ -51,6 +87,11 @@ class Mood:
 
     def state(self, now: float, period_name: str, world_running: bool) -> str:
         """The frame state to show: happy | annoyed | sleep | idle."""
+        if now < self.purring_until:
+            return "happy"
+        if now < self.awake_until and period_name == "Curtain-Fall Hour":
+            return "look_left" if self.glance == "look_left" else (
+                "look_right" if self.glance == "look_right" else "idle")
         if now < self.annoyed_until:      # annoyance wins over the happy glow it interrupted
             return "annoyed"
         if now < self.happy_until:

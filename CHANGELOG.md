@@ -1114,3 +1114,20 @@
   launches, which makes the card smaller than the 14 px it asks for; the fix is to resolve
   the font through `PIL.ImageFont.truetype(\"segoeui.ttf\", 14)` and synthesise the bold head
   with a stroke instead of a separate bold file.
+- **Mem has more to her than hearts.** New behaviours, all built from whole-sprite poses and
+  generated marks (no decomposition):
+  * **hold-to-pet** — press and keep still for 1.2 s and she purrs (hearts), earning bond;
+  * **double-click** — a hop with a spark, then the Monitor opens;
+  * **right-click greeting** — she wakes and looks toward the pointer;
+  * **glances** — while idle she turns her head toward the pointer (`look_left` / `look_right`
+    poses, ±6°);
+  * **pick-up pose** — while dragged she hangs with a squashed `dangle` pose and puffs when set
+    down;
+  * **waking** — a click can wake her during Curtain-Fall for 25 s;
+  * **bond** — pats and strokes accumulate a persistent count (today and all-time), shown in
+    the Monitor's World tab and saved in `pet_state.json`.
+- Open issue recorded honestly: the card image is drawn at the right 14 px font but the
+  Toplevel does not always grow to the new image after a refresh (measured 145×62 instead of
+  ~200×94), so the card is currently smaller than its text; `_update_card` → `_render_card`
+  is the path to fix next, most likely by re-applying `geometry("")` after the Label image
+  change and forcing `update_idletasks` before measuring.

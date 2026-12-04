@@ -129,6 +129,9 @@ class PetApp:
         self._last_verdict = "starting…"
         self._happy_until = 0.0
         self.mood = mood_mod.Mood()
+        self.mood.bond = int(saved.get("bond", 0) or 0)
+        self.mood.bond_today = int(saved.get("bond_today", 0) or 0)
+        self.mood.bond_day = str(saved.get("bond_day", "") or "")
         self._hover_at = 0.0
         self._hover_from = (0, 0)
         self._reaction_top = None
@@ -199,7 +202,7 @@ class PetApp:
         self.pet_img.bind("<ButtonRelease-1>", self._drag_end)
         self.pet_img.bind("<Motion>", self._hover_move)
         self.pet_img.bind("<Button-3>", self._popup_menu)
-        self.pet_img.bind("<Double-Button-1>", lambda _e: self.show_monitor())
+        self.pet_img.bind("<Double-Button-1>", self._double_click)
 
     def _geom(self, x: int, y: int, w: int, h: int) -> str:
         g = getattr(self, "geom", 1.0) or 1.0
@@ -304,6 +307,8 @@ class PetApp:
         self._drag_from = (event.x_root, event.y_root)
         self._drag_origin = (self.pet.winfo_x(), self.pet.winfo_y())
         self._dragged = False
+        self._pressed = True
+        self.mood.hold_start(time.time())
 
     def _drag_move(self, event) -> None:
         dx = event.x_root - self._drag_from[0]
@@ -317,10 +322,31 @@ class PetApp:
             self._show_reaction(self._reaction_kind)
 
     def _drag_end(self, _event) -> None:
-        if not getattr(self, "_dragged", False):
-            self.mood.pat(time.time())
-            self._show_reaction()
-        _save_state({"pos": self.pos, "auto_heal": self.auto_heal})
+        now = time.time()
+        self._pressed = False
+        if getattr(self, "_dragged", False):
+            self._show_reaction("puff")              # picked up and set down
+        else:
+            kind = self.mood.hold_release(now)
+            if kind == "purr":
+                self._show_reaction("hearts")
+            else:
+                self.mood.pat(now)
+                self._show_reaction("spark")
+        _save_state({"pos": self.pos, "auto_heal": self.auto_heal,
+                     "astronomy": self.sky.enabled, "bond": self.mood.bond,
+                     "bond_today": self.mood.bond_today, "bond_day": self.mood.bond_day})
+
+    def _double_click(self, _event=None) -> None:
+        """A hop and a spark, then the Monitor — she noticed you."""
+        self.mood.pat(time.time())
+        self._show_reaction("spark")
+        self.show_monitor()
+
+    def _greeting(self, _event=None) -> None:
+        """Right-clicking her is a greeting: she wakes and looks at the pointer."""
+        self.mood.wake(time.time(), 10.0)
+        self._show_reaction("spark")
 
     def _hover_move(self, event) -> None:
         """A slow pass of the pointer across her is a stroke; she purrs."""
@@ -330,6 +356,7 @@ class PetApp:
             self._hover_from = (x, y)
             self._hover_at = now
             return
+        self.mood.glance_at(x, self.pos[0] + self.pet_w // 2)
         moved = abs(x - self._hover_from[0]) + abs(y - self._hover_from[1])
         if moved > 45:
             self.mood.stroke(now)
@@ -353,8 +380,8 @@ class PetApp:
         from PIL import ImageFont
 
         try:
-            head = ImageFont.truetype(r"C:\Windows\Fonts\segoeuib.ttf", 15)
-            body = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 14)
+            head = ImageFont.truetype("segoeui.ttf", 15)
+            body = ImageFont.truetype("segoeui.ttf", 14)
         except Exception:
             head = body = ImageFont.load_default()
         return head, body
@@ -388,11 +415,18 @@ class PetApp:
             colour = FG if kind == "head" else DIM
             if kind == "state":
                 colour = GOOD if text.startswith("● running") else BAD
-            draw.text((pad, y), text, font=font, fill=colour)
+            bold = kind == "head" or kind == "state"
+            draw.text((pad, y), text, font=font, fill=colour,
+                      stroke_width=1 if bold else 0, stroke_fill=colour)
             box = draw.textbbox((pad, y), text or " ", font=font)
             y = box[3] + gap
         self._card_photo = ImageTk.PhotoImage(_keyed(img))
         self.card_img.configure(image=self._card_photo)
+        try:
+            self.card.geometry("")          # let Tk take the image's size
+            self.card.update_idletasks()
+        except Exception:
+            pass
 
     def _fit_card(self) -> None:
         """Position the card and let Tk size it to its text (no request, no assumption)."""
@@ -519,8 +553,13 @@ class PetApp:
         if not self._alive:
             return
         self._frame += 1
-        state = self.mood.state(time.time(), self.snap.period_name,
-                                self.snap.engine_alive)
+        if getattr(self, "_pressed", False) and getattr(self, "_dragged", False):
+            state = "dangle"
+        else:
+            state = self.mood.state(time.time(), self.snap.period_name,
+                                    self.snap.engine_alive)
+        if state == "idle" and self.mood.glance:
+            state = self.mood.glance
         if state == "idle" and self.snap.obstructions():
             state = "worried"
         if self._reaction_kind and time.time() >= self.mood.happy_until:
@@ -574,6 +613,7 @@ class PetApp:
             f"engine       pid {s.engine_pid or '—'} · "
             f"{'alive' if s.engine_alive else 'stopped'} · up {up}\n"
             f"owner        {s.owner}\n"
+            f"bond         {self.mood.bond_today} today · {self.mood.bond} all time\n"
             f"chronicle    {s.chronicle_rows} rows · last {s.last_row or '—'}\n"
             f"ollama       {'up' if s.ollama_up else 'down'} · "
             f"{len(s.installed)} models installed\n"
@@ -755,12 +795,12 @@ class PetApp:
     def toggle_auto_heal(self) -> None:
         self.auto_heal = not self.auto_heal
         self.var_heal.set(self.auto_heal)
-        _save_state({"pos": self.pos, "auto_heal": self.auto_heal})
+        _save_state({"pos": self.pos, "auto_heal": self.auto_heal, "astronomy": self.sky.enabled, "bond": self.mood.bond, "bond_today": self.mood.bond_today, "bond_day": self.mood.bond_day})
         supervisor.log(f"auto-heal {'on' if self.auto_heal else 'off'}")
 
     def _apply_heal(self) -> None:
         self.auto_heal = bool(self.var_heal.get())
-        _save_state({"pos": self.pos, "auto_heal": self.auto_heal})
+        _save_state({"pos": self.pos, "auto_heal": self.auto_heal, "astronomy": self.sky.enabled, "bond": self.mood.bond, "bond_today": self.mood.bond_today, "bond_day": self.mood.bond_day})
 
     def _apply_low(self) -> None:
         try:
