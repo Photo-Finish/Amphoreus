@@ -1171,3 +1171,9 @@
   mode), ignores our own windows, and restores her when the fullscreen app ends.
 - Checks: **45 passed** (mood, layout, ambience, DPI), including the light/dark palette choice
   and the fullscreen rule.
+- **The card is no longer invisible on a white page.** The acrylic tint was compositing a
+  near-white pane over the white browser and swallowing the card entirely; it is now disabled
+  (deterministic beats clever here). The adaptive palette keeps a **rim**: light mode uses a
+  card of (229,223,235) with a (150,138,162) border at alpha 244, dark mode (34,27,36) with a
+  (92,78,96) border at alpha 232. Measured contrast: rim vs white **3.25**, text vs card
+  **11.75**, card vs white 1.31 — low by design, which is what the rim is for.

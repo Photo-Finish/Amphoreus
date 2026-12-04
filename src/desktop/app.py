@@ -436,8 +436,14 @@ class PetApp:
             w, h = dpi.px(180), dpi.px(90)
         card_rgb = pal["card"]
         img = Image.new("RGBA", (max(w, dpi.px(120)), max(h, dpi.px(60))),
-                        (card_rgb[0], card_rgb[1], card_rgb[2], 200))
+                        (card_rgb[0], card_rgb[1], card_rgb[2], pal["alpha"]))
         draw = ImageDraw.Draw(img)
+        # a rim, so a light card does not vanish on a white page
+        border = pal.get("border")
+        if border:
+            draw.rectangle((0, 0, img.width - 1, img.height - 1),
+                           outline=(border[0], border[1], border[2], 255),
+                           width=max(1, dpi.px(1)))
         y = pad
         for text, kind in lines:
             font = head if kind == "head" else body
@@ -466,7 +472,9 @@ class PetApp:
             return
         try:
             hwnd = ctypes.windll.user32.GetAncestor(self.card.winfo_id(), 2)
-            if not ambience.apply_acrylic(hwnd, pal["tint"], 190):
+            if not pal.get("glass", True):
+                self.card.attributes("-alpha", 1.0)
+            elif not ambience.apply_acrylic(hwnd, pal["tint"], 190):
                 self.card.attributes("-alpha", 0.94)
         except Exception:
             pass

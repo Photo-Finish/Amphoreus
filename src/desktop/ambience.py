@@ -20,7 +20,7 @@ from typing import Optional, Tuple
 
 # ------------------------------------------------------------------ colour
 DARK_CARD = (34, 27, 36)
-LIGHT_CARD = (247, 244, 249)
+LIGHT_CARD = (229, 223, 235)
 DARK_TEXT = (247, 233, 241)
 LIGHT_TEXT = (43, 34, 45)
 DARK_DIM = (185, 162, 180)
@@ -37,10 +37,12 @@ def palette(luminance: float) -> dict:
     if is_light(luminance):
         return {"card": LIGHT_CARD, "text": LIGHT_TEXT, "dim": LIGHT_DIM,
                 "state_ok": (34, 120, 74), "state_bad": (168, 46, 68),
-                "tint": (250, 247, 252), "dark": False}
+                "tint": (250, 247, 252), "dark": False,
+                "border": (150, 138, 162), "alpha": 244, "glass": False}
     return {"card": DARK_CARD, "text": DARK_TEXT, "dim": DARK_DIM,
             "state_ok": (143, 214, 168), "state_bad": (228, 106, 127),
-            "tint": (28, 22, 30), "dark": True}
+            "tint": (28, 22, 30), "dark": True,
+            "border": (92, 78, 96), "alpha": 232, "glass": False}
 
 
 def luminance_of(rgb: Tuple[int, int, int]) -> float:
