@@ -104,10 +104,12 @@ def _configured_model(s: status.Snapshot) -> str:
 
 
 def _fmt_gpu(g: status.GpuDevice) -> str:
+    """One line per adapter, in the compact readout shape: usage %, temperature, memory."""
     if g.kind == "dgpu":
+        util = f"{g.util:3d}%" if g.util is not None else "  — "
         used = f"{g.used_gb:.1f}" if g.used_gb is not None else "—"
-        return f"nGPU {g.util if g.util is not None else '—'}% {used}/{g.vram_gb:.1f}G"
-    return f"iGPU {g.vram_gb:.1f}G mem"
+        return f"GPU {util}  {used}/{g.vram_gb:.1f}G"
+    return f"iGPU  {g.vram_gb:.1f}G"
 
 
 class PetApp:
@@ -347,7 +349,14 @@ class PetApp:
         self.pos = [self._drag_origin[0] + dx, self._drag_origin[1] + dy]
         # follow the pointer immediately; the card is placed once the drag settles, so the
         # frost capture never runs inside a motion event
-        self.pet.geometry(f"+{int(self.pos[0])}+{int(self.pos[1])}")
+        import ctypes
+
+        try:
+            hwnd = ctypes.windll.user32.GetAncestor(self.pet.winfo_id(), 2)
+            ctypes.windll.user32.SetWindowPos(hwnd, 0, int(self.pos[0]), int(self.pos[1]),
+                                              0, 0, 0x0001 | 0x0004 | 0x0010)
+        except Exception:
+            self.pet.geometry(f"+{int(self.pos[0])}+{int(self.pos[1])}")
         if not getattr(self, "_card_deferred", False):
             self._card_deferred = True
             self.root.after_idle(self._deferred_card)
@@ -692,14 +701,16 @@ class PetApp:
         gpus = s.gpus or []
         dgpu = next((g for g in gpus if g.kind == "dgpu"), None)
         igpu = next((g for g in gpus if g.kind == "igpu"), None)
+        temp = f"{s.gpu_temp}°C" if s.gpu_temp is not None else ""
         gpu_text = " · ".join(filter(None, [
-            _fmt_gpu(dgpu) if dgpu else "", _fmt_gpu(igpu) if igpu else ""])) or "GPU n/a"
+            (_fmt_gpu(dgpu) + ("  " + temp if temp else "")) if dgpu else "",
+            _fmt_gpu(igpu) if igpu else ""])) or "GPU n/a"
         model = s.resident_model.name.split(":")[0] if s.resident_model else _configured_model(s)
         state = f"● running · {model}" if s.engine_alive else "● stopped · click to start"
         self._card_lines = [
             (line, "head"),
             (f"{s.period_name or '—'} · next {status.hhmmss(s.next_period_s)}", "body"),
-            (f"CPU {s.cpu_pct:.0f}%   RAM {s.ram_pct:.0f}%", "body"),
+            (f"CPU {s.cpu_pct:3.0f}%   RAM {s.ram_pct:3.0f}%", "body"),
             (gpu_text, "body"),
             (state, "state"),
         ]

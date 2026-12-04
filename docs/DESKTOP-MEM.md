@@ -1,6 +1,6 @@
 # The Mem window and the Monitor — a desktop presence for the world
 
-Two windows, in the spirit of BOINC Manager's two views: a **Simple View** that lives on the
+Two windows: a **simple view** that lives on the
 desktop as the creature **Mem**, and an **Advanced View** for everything else.
 
 ## Mem's look

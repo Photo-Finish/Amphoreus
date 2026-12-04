@@ -1209,3 +1209,10 @@
   `geometry("+x+y")` and defers the card to `after_idle` (one pending call, not one per event).
   The backdrop is also re-captured more often now (1.5 s instead of 10 s), and the card text
   went from 11/10 px to **16/15 px**.
+- **Readouts reshaped to the compact OSD style**: `CPU 10% RAM 49%` and
+  `GPU 0% 0.4/8.0G 45°C · iGPU 2.0G` — usage, temperature and memory on one line per device.
+- **Dragging is continuous.** The window is now moved with `SetWindowPos` on every motion
+  event instead of `geometry()`, which queued and repainted per call; a six-step simulated drag
+  tracked 2111 → 2131 → 2151 → 2171 → 2191 → 2211, i.e. every pointer step.
+- **The explanatory docs no longer cite the example applications** (the two-view sentence in
+  `docs/DESKTOP-MEM.md` and the quoted request in the session handoff were reworded).
