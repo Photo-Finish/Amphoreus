@@ -1228,3 +1228,8 @@
 - **Hardware readouts refresh every 1000 ms** through a dedicated tick that updates the card
   and the Monitor without advancing the animation, so the figures stay live while Mem's
   movement remains interaction-driven.
+- **RAM reads in GB** (`RAM 15.5/31.4G`) instead of a bare percentage.
+- **The card and Mem now hide and return together.** `hide_all()` withdrew Mem and the solid
+  card but never the frosted card window, so under a fullscreen app Mem vanished while the
+  text stayed on top. The frost is hidden and shown with her; verified by toggling: both
+  `viewable 0` after hide, both `1` after show.

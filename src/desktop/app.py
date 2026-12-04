@@ -742,7 +742,7 @@ class PetApp:
         self._card_lines = [
             (line, "head"),
             (f"{s.period_name or '—'} · next {status.hhmmss(s.next_period_s)}", "body"),
-            (f"CPU {s.cpu_pct:3.0f}%   RAM {s.ram_pct:3.0f}%", "body"),
+            (f"CPU {s.cpu_pct:3.0f}%  RAM {s.ram_used_gb:.1f}/{s.ram_total_gb:.1f}G", "body"),
             (gpu_text, "body"),
             (state, "state"),
         ]
@@ -928,6 +928,11 @@ class PetApp:
     # ---------------------------------------------------------------- actions
     def show_all(self, *_a) -> None:
         self.root.after(120, self._fit_pet_to_image)
+        try:
+            if getattr(self, "USE_FROST", False):
+                self.frost.show()
+        except Exception:
+            pass
         for w in (self.pet, self.card):
             w.deiconify()
             w.attributes("-topmost", True)
@@ -937,6 +942,11 @@ class PetApp:
     def hide_all(self, *_a) -> None:
         for w in (self.pet, self.card):
             w.withdraw()
+        try:
+            if getattr(self, "USE_FROST", False):
+                self.frost.hide()
+        except Exception:
+            pass
 
     def show_monitor(self, *_a) -> None:
         self.mon.deiconify()
