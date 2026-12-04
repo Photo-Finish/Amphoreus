@@ -1247,3 +1247,9 @@
   refuses to run at all and the card window is simply moved with `SetWindowPos` by the same
   delta as Mem; a debounced 260 ms timer (cancelled on every motion) re-places and repaints once
   the drag settles. Measured: **0 glass renders during a 40-step drag**, exactly 1 after release.
+- **The card detaches while Mem is carried and re-attaches where she lands.** Carrying it by a
+  running delta let it drift (and the settle timer could fire against a stale origin), which is
+  how it ended up far from her. Now a grab hides the card, motion moves only Mem, and on
+  release she is clamped and the card is placed and repainted at her new position before it is
+  shown. Verified: after a 30-step drag she stood at (2407,1235) and the card was placed at
+  (2180,1249), on her left because she was near the right edge.

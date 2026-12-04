@@ -338,6 +338,17 @@ class PetApp:
         self._dragged = False
         self._pressed = True
         self._dragging = True
+        pending = getattr(self, "_deferred_id", None)
+        if pending:
+            try:
+                self.root.after_cancel(pending)
+            except Exception:
+                pass
+            self._deferred_id = None
+        try:
+            self.frost.hide()
+        except Exception:
+            pass
 
     def _drag_move(self, event) -> None:
         dx = event.x_root - self._drag_from[0]
@@ -355,14 +366,7 @@ class PetApp:
                                               0, 0, 0x0001 | 0x0004 | 0x0010)
         except Exception:
             self.pet.geometry(f"+{int(self.pos[0])}+{int(self.pos[1])}")
-        self._drag_card(int(dx), int(dy))
-        pending = getattr(self, "_deferred_id", None)
-        if pending:
-            try:
-                self.root.after_cancel(pending)
-            except Exception:
-                pass
-        self._deferred_id = self.root.after(260, self._deferred_card)
+        # the card is hidden during the drag: it is re-attached where she lands
 
     def _drag_card(self, dx: int, dy: int) -> None:
         """Move the card window with the pointer; the expensive glass render waits."""
@@ -376,6 +380,18 @@ class PetApp:
             hwnd = ctypes.windll.user32.GetAncestor(self.card.winfo_id(), 2)
             ctypes.windll.user32.SetWindowPos(hwnd, 0, int(ox + dx), int(oy + dy),
                                               0, 0, 0x0001 | 0x0004 | 0x0010)
+        except Exception:
+            pass
+
+    def _reattach_card(self) -> None:
+        """Place Mem (clamped), render the card where she now stands, then show it."""
+        self._card_origin = None
+        self._place_pet()
+        try:
+            self._update_card()
+            self._card_sig = None            # force a repaint at the new position
+            self._update_card()
+            self.frost.show()
         except Exception:
             pass
 
@@ -395,7 +411,7 @@ class PetApp:
     def _drag_end(self, _event) -> None:
         self._pressed = False
         self._dragging = False
-        self._deferred_id = self.root.after(120, self._deferred_card)
+        self.root.after(60, self._reattach_card)
         _save_state({"pos": self.pos, "auto_heal": self.auto_heal,
                      "astronomy": self.sky.enabled, "bond": self.mood.bond,
                      "bond_today": self.mood.bond_today, "bond_day": self.mood.bond_day})
