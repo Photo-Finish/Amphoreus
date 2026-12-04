@@ -1241,3 +1241,9 @@
   blocked motion events for hundreds of milliseconds. Sampling now runs on a worker thread and
   applies its result on the UI thread, and it is skipped entirely while a drag is in progress.
   Measured: 20 simulated moves in 0.009 s (0.4 ms each), monotonic, 20 distinct positions.
+- **The card no longer stutters while Mem is dragged.** The frosted card needs a screen
+  capture, a blur and `UpdateLayeredWindow` — all on the UI thread — and the old code queued one
+  of those every 120 ms *during* the drag. Now: while `_dragging` is true the glass render
+  refuses to run at all and the card window is simply moved with `SetWindowPos` by the same
+  delta as Mem; a debounced 260 ms timer (cancelled on every motion) re-places and repaints once
+  the drag settles. Measured: **0 glass renders during a 40-step drag**, exactly 1 after release.

@@ -356,9 +356,13 @@ class PetApp:
         except Exception:
             self.pet.geometry(f"+{int(self.pos[0])}+{int(self.pos[1])}")
         self._drag_card(int(dx), int(dy))
-        if not getattr(self, "_card_deferred", False):
-            self._card_deferred = True
-            self.root.after(120, self._deferred_card)
+        pending = getattr(self, "_deferred_id", None)
+        if pending:
+            try:
+                self.root.after_cancel(pending)
+            except Exception:
+                pass
+        self._deferred_id = self.root.after(260, self._deferred_card)
 
     def _drag_card(self, dx: int, dy: int) -> None:
         """Move the card window with the pointer; the expensive glass render waits."""
@@ -376,15 +380,22 @@ class PetApp:
             pass
 
     def _deferred_card(self) -> None:
-        self._card_deferred = False
+        self._deferred_id = None
+        if getattr(self, "_dragging", False):
+            return                       # still moving: keep following, no glass render
         self._card_origin = None
         self._place_pet()
+        try:
+            self._update_card()          # re-render the glass where she now stands
+        except Exception:
+            pass
         if self._reaction_kind:
             self._show_reaction(self._reaction_kind)
 
     def _drag_end(self, _event) -> None:
         self._pressed = False
         self._dragging = False
+        self._deferred_id = self.root.after(120, self._deferred_card)
         _save_state({"pos": self.pos, "auto_heal": self.auto_heal,
                      "astronomy": self.sky.enabled, "bond": self.mood.bond,
                      "bond_today": self.mood.bond_today, "bond_day": self.mood.bond_day})
@@ -442,6 +453,8 @@ class PetApp:
         return head, body
 
     def _render_card(self) -> None:
+        if getattr(self, "_dragging", False):
+            return
         """Draw the card as one RGBA image (background, then the lines, then the dot)."""
         from PIL import Image, ImageDraw
 
