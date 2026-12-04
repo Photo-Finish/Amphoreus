@@ -1276,3 +1276,6 @@
   happens at the visible edge.
 - **Buttons and check-boxes are readable now** (10 px instead of the Tk default): the four
   Controls buttons, *Open world folder*, and both check-boxes (auto-heal, low power).
+- **The Life tab's lines are pre-wrapped in Python** (96 columns, continuation indented under the
+  label), because word wrap in the widget still depended on the pane's computed width and that
+  kept clipping. Verified: the longest inserted line is 95 characters.

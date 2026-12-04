@@ -916,7 +916,17 @@ class PetApp:
                     out.append(f"  {str(msg)[:90]}")
         if not out:
             out = ["nothing new yet: no anecdotes, letters or positions recorded."]
-        self._set_text(self.life_text, "\n".join(out) + "\n")
+        import textwrap
+
+        wrapped = []
+        for line in out:
+            if not line.strip() or len(line) <= 96:
+                wrapped.append(line)
+                continue
+            lead = len(line) - len(line.lstrip())
+            indent = " " * lead
+            wrapped.extend(textwrap.wrap(line, width=96, subsequent_indent=indent + "    ") or [line])
+        self._set_text(self.life_text, "\n".join(wrapped) + "\n")
 
     def _update_sky(self) -> None:
         from datetime import datetime as _dt
