@@ -571,21 +571,36 @@ class PetApp:
     def _build_menu(self) -> None:
         self.menu = tk.Menu(self.root, tearoff=0, bg=BG, fg=FG, font=dpi.font(9),
                             activebackground=ACCENT, activeforeground="#2a1f2b")
-        self.menu.add_command(label="Advanced monitor…", command=self.show_monitor)
+        self.menu.add_command(label="Advanced monitor…", command=self._menu(self.show_monitor))
         self.menu.add_separator()
-        self.menu.add_command(label="Start world", command=self.start_world)
-        self.menu.add_command(label="Stop world", command=self.stop_world)
+        self.menu.add_command(label="Start world", command=self._menu(self.start_world))
+        self.menu.add_command(label="Stop world", command=self._menu(self.stop_world))
         self.menu.add_separator()
-        self.menu.add_command(label="Auto-heal: on", command=self.toggle_auto_heal)
-        self.menu.add_command(label="Low power: off", command=self.toggle_low_power)
+        self.menu.add_command(label="Auto-heal: on", command=self._menu(self.toggle_auto_heal))
+        self.menu.add_command(label="Low power: off", command=self._menu(self.toggle_low_power))
         self.menu.add_separator()
-        self.menu.add_command(label="Astronomy: on", command=self.toggle_astronomy)
-        self.menu.add_command(label="Preview next wonder", command=self.preview_wonder)
-        self.menu.add_command(label="Next wonder…", command=self.show_next_wonder)
-        self.menu.add_command(label="Astronomy log…", command=self.open_astronomy_log)
+        self.menu.add_command(label="Astronomy: on", command=self._menu(self.toggle_astronomy))
+        self.menu.add_command(label="Preview next wonder", command=self._menu(self.preview_wonder))
+        self.menu.add_command(label="Next wonder…", command=self._menu(self.show_next_wonder))
+        self.menu.add_command(label="Astronomy log…", command=self._menu(self.open_astronomy_log))
         self.menu.add_separator()
-        self.menu.add_command(label="Hide to tray", command=self.hide_all)
-        self.menu.add_command(label="Quit (stops the world)", command=self.quit_app)
+        self.menu.add_command(label="Hide to tray", command=self._menu(self.hide_all))
+        self.menu.add_command(label="Quit (stops the world)", command=self._menu(self.quit_app))
+
+    def _menu(self, fn):
+        """Wrap a menu command: run it after the menu closes, catch and log any failure."""
+        def run():
+            try:
+                fn()
+            except Exception as exc:
+                try:
+                    supervisor.log(f"menu {getattr(fn, '__name__', 'item')} failed: "
+                                   f"{type(exc).__name__}: {exc}")
+                    if getattr(self, "sky", None) is not None:
+                        self.sky.clear()
+                except Exception:
+                    pass
+        return lambda: self.root.after(10, run)
 
     def _popup_menu(self, event) -> None:
         self._sync_menu_labels()
@@ -984,6 +999,7 @@ class PetApp:
             return
         self.sky.preview(current.key, 15.0)
         astronomy.log_event(current, begin or _dt.now(), "previewed")
+        self.root.after(15500, self.sky.clear)      # never leave a full-screen overlay up
 
     def show_next_wonder(self) -> None:
         from datetime import datetime as _dt

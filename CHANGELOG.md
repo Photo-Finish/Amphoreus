@@ -1285,3 +1285,12 @@
   with spaces, and the pre-written wrap does the line breaking. Verified: full sentences now
   end the entries ("...should know it is still alive, and so am I.", "...you to hear it, so I
   write.").
+- **Every right-click command is now guarded.** All eleven items run through `_menu()`, which
+  executes them after the menu closes and catches any failure: the error is logged to the
+  supervisor log and the sky overlay is cleared, so a handler that dies half-way can no longer
+  leave a full-screen black panel or a stuck overlay behind.
+- **A wonder preview always clears itself** (`after(15500, sky.clear)`), even if its animation
+  loop stops.
+- Exercised all eleven items in one run (`show_monitor`, astronomy on/off twice, preview,
+  next wonder, astronomy log, low power on/off, auto-heal on/off): every one completed without
+  raising.
