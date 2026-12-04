@@ -21,6 +21,12 @@ class Chronicle:
 
     def append(self, entry: Dict):
         """Append an event entry. entry: {time, text, kind}."""
+        # A failed voice call used to leave "Name: " rows behind — a name and no sentence.
+        # The chronicle should not record nothing: drop those instead of writing a blank line.
+        text = str(entry.get("text") or "").rstrip()
+        if text.endswith(":"):
+            self.dropped_empty = getattr(self, "dropped_empty", 0) + 1
+            return
         entry.setdefault("kind", "event")
         entry.setdefault("ts", datetime.now().isoformat(timespec="seconds"))
         with open(self.jsonl_path, "a", encoding="utf-8") as f:

@@ -1095,3 +1095,13 @@
   applies ×0.667 here), so 227×140 became **207×131** with the text filling the surface and
   about 5 px of padding — the empty right and bottom margins in the reported screenshot are
   gone. It re-fits on every refresh, so a shorter countdown does not leave a gap.
+- **The chronicle can no longer record a blank voice line.** A transient model failure at
+  09:39 left 25 rows of the form "Aglaea: " — a name and no sentence. `Chronicle.append` now
+  drops any entry whose text ends with a colon (counting them in `dropped_empty`) instead of
+  writing an empty entry, so a backend hiccup no longer pollutes the record.
+- **Why the GPU looks idle (measured, not guessed).** The world lives by periods: five ticks a
+  day, 4.8 h apart. Between ticks the engine sleeps and Ollama unloads the model after its
+  keep-alive, so utilisation sits near zero. During a tick the card shows the real figures —
+  at handoff `nGPU 8% 4.8/8.0G` with `gemma4:e4b` resident — and VRAM drops back when the
+  model unloads. The near-zero reading at 09:39 was a failed tick: the calls returned empty,
+  so almost no GPU work happened, which is what prompted the empty-line guard above.
