@@ -1216,3 +1216,8 @@
   tracked 2111 → 2131 → 2151 → 2171 → 2191 → 2211, i.e. every pointer step.
 - **The explanatory docs no longer cite the example applications** (the two-view sentence in
   `docs/DESKTOP-MEM.md` and the quoted request in the session handoff were reworded).
+- **The card now rides along while Mem is dragged.** It was only re-placed after the drag
+  settled (`after_idle`), so it lagged behind the pointer. Motion events now move the card
+  window with `SetWindowPos` by the same delta as Mem, and the expensive glass render is
+  deferred to 120 ms after the last movement.
+- **The card no longer shows the integrated GPU**, per the change of mind.

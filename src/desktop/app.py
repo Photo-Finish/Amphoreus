@@ -357,12 +357,29 @@ class PetApp:
                                               0, 0, 0x0001 | 0x0004 | 0x0010)
         except Exception:
             self.pet.geometry(f"+{int(self.pos[0])}+{int(self.pos[1])}")
+        self._drag_card(int(dx), int(dy))
         if not getattr(self, "_card_deferred", False):
             self._card_deferred = True
-            self.root.after_idle(self._deferred_card)
+            self.root.after(120, self._deferred_card)
+
+    def _drag_card(self, dx: int, dy: int) -> None:
+        """Move the card window with the pointer; the expensive glass render waits."""
+        import ctypes
+
+        try:
+            fx, fy = getattr(self, "_card_pos", (0, 0))
+            if not getattr(self, "_card_origin", None):
+                self._card_origin = (fx, fy)
+            ox, oy = self._card_origin
+            hwnd = ctypes.windll.user32.GetAncestor(self.card.winfo_id(), 2)
+            ctypes.windll.user32.SetWindowPos(hwnd, 0, int(ox + dx), int(oy + dy),
+                                              0, 0, 0x0001 | 0x0004 | 0x0010)
+        except Exception:
+            pass
 
     def _deferred_card(self) -> None:
         self._card_deferred = False
+        self._card_origin = None
         self._place_pet()
         if self._reaction_kind:
             self._show_reaction(self._reaction_kind)
@@ -702,9 +719,8 @@ class PetApp:
         dgpu = next((g for g in gpus if g.kind == "dgpu"), None)
         igpu = next((g for g in gpus if g.kind == "igpu"), None)
         temp = f"{s.gpu_temp}°C" if s.gpu_temp is not None else ""
-        gpu_text = " · ".join(filter(None, [
-            (_fmt_gpu(dgpu) + ("  " + temp if temp else "")) if dgpu else "",
-            _fmt_gpu(igpu) if igpu else ""])) or "GPU n/a"
+        gpu_text = ((_fmt_gpu(dgpu) + ("  " + temp if temp else "")) if dgpu
+                    else "GPU n/a")
         model = s.resident_model.name.split(":")[0] if s.resident_model else _configured_model(s)
         state = f"● running · {model}" if s.engine_alive else "● stopped · click to start"
         self._card_lines = [
