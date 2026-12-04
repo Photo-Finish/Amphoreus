@@ -185,6 +185,7 @@ class PetApp:
         self._last_touch = 0.0
         self._frame_ts = 0.0
         self.root.after(2000, self._watch_foreground)
+        self.root.after(1000, self._hardware_tick)
         self.pet_img.bind("<Enter>", self._touch)
         self.pet_img.bind("<Motion>", self._touch, add="+")
         self._touch()
@@ -681,6 +682,21 @@ class PetApp:
             self._reaction_kind = None
         seq = self.frames.get(state) or self.frames["idle"]
         self.pet_img.configure(image=seq[(self._frame // 2) % len(seq)])
+
+    def _hardware_tick(self) -> None:
+        """Refresh the readouts once a second; animation is not advanced here."""
+        try:
+            self.snap = status.collect(with_gpu=True, with_ollama=True)
+            self._update_card()
+            if self.mon.winfo_viewable():
+                self._update_monitor()
+        except Exception:
+            pass
+        finally:
+            try:
+                self.root.after(1000, self._hardware_tick)
+            except Exception:
+                pass
 
     def _touch(self, _event=None) -> None:
         """Everything happens when the user does something: refresh, then one frame."""

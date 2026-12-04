@@ -1221,3 +1221,10 @@
   window with `SetWindowPos` by the same delta as Mem, and the expensive glass render is
   deferred to 120 ms after the last movement.
 - **The card no longer shows the integrated GPU**, per the change of mind.
+- **The card's status line is no longer clipped**: the frosted card measured text with the
+  tight glyph box, which cut the last line ("● running · gemma4"). It now measures ascent +
+  descent and leaves 6 px between lines, so the world status indicator is visible inside the
+  card as intended.
+- **Hardware readouts refresh every 1000 ms** through a dedicated tick that updates the card
+  and the Monitor without advancing the animation, so the figures stay live while Mem's
+  movement remains interaction-driven.

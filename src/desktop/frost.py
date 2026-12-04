@@ -131,14 +131,18 @@ class FrostCard:
             body = ImageFont.truetype("segoeui.ttf", body_px)
         except Exception:
             head = body = ImageFont.load_default()
-        pad, gap = 9, 4
+        pad, gap = 10, 6
         probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
         widths, heights = [], []
         for text, kind in lines:
             font = head if kind in {"head", "state"} else body
             box = probe.textbbox((0, 0), text or " ", font=font)
             widths.append(box[2] - box[0])
-            heights.append(box[3] - box[1])
+            try:
+                asc, desc = font.getmetrics()
+                heights.append(asc + desc)
+            except Exception:
+                heights.append(box[3] - box[1] + 4)
         w = max(widths) + pad * 2
         h = sum(heights) + gap * max(0, len(lines) - 1) + pad * 2
 
