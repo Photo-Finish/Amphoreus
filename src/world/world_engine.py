@@ -169,10 +169,18 @@ class WorldEngine:
         self.world = WorldState(state_path)
         self.chronicle = Chronicle(chronicle_path)
         self.stop_path = stop_path
-        self.agents: Dict[str, HeirAgent] = {
-            cid: HeirAgent(cid, self.loader, self.llm, self.memory, self.world)
-            for cid in self.loader.list_characters()
-        }
+        from src.core.ids import normalise as _normalise
+
+        self.agents: Dict[str, HeirAgent] = {}
+        for cid in self.loader.list_characters():
+            canonical = _normalise(cid)
+            if canonical in self.agents:
+                # one person, one agent: a second card for the same Heir is merged, loudly
+                print(f"[world] '{cid}' is the same person as '{canonical}'; not adding a "
+                      f"second Heir")
+                continue
+            self.agents[canonical] = HeirAgent(cid, self.loader, self.llm, self.memory,
+                                               self.world)
         if seed is not None:
             random.seed(seed)
         self._catchup = False

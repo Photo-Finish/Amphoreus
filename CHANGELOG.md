@@ -1339,3 +1339,11 @@
   that failure print instead of vanishing, restarted the engine, and added
   `tools/test_social_voice_wiring.py` (runs the audit's quick mode as a normal suite).
   Numbers and method: `docs/EVIDENCE-SOCIAL-VOICE.md`.
+- **Dan Heng and "Dan Heng • Permansor Terrae" are one entity, and the code can no longer split
+  them.** Permansor Terrae is the SP form of the same man; the engine's id is
+  `dan-heng-permansor-terrae`. `src/core/ids.py` normalises every spelling (`dan-heng`,
+  `Dan Heng`, `danheng`, `dan_heng`, `Permansor Terrae`, both bullet forms) onto that id; social
+  ties normalise stored pairs and lookups, and `WorldEngine.__init__` merges any second card for
+  the same person instead of adding a fourteenth Heir. `tools/test_heir_identity.py` (15 checks)
+  asserts one card, one agent, one state key, no short-id tie entry, and no duplicated display
+  name.

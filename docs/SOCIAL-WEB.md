@@ -70,3 +70,19 @@ count — visually an even mesh.
 friendship is `inner` while political respect is `known`, that Evernight has no inner circle,
 that Cerydra's is exactly Hysilens, that close friends dominate the draws, that near-strangers
 almost never speak, and that a fifth of the pairs carry most of the talk.
+
+
+## One person, one Heir
+
+Dan Heng and "Dan Heng • Permansor Terrae" are the same man at two stages — Permansor Terrae is
+the SP form — so the engine must hold him once, under dan-heng-permansor-terrae. An earlier
+draft of the tie table used dan-heng, which would have keyed his bonds under a spelling the
+engine never looks up; that is fixed, and src/core/ids.py now normalises every spelling
+(dan-heng, Dan Heng, danheng, Permansor Terrae, both bullet forms) onto the one id.
+
+Two guards keep it that way:
+
+* WorldEngine.__init__ normalises each card id and **refuses to add a second agent for the
+  same person**, printing which card was merged;
+* 	ools/test_heir_identity.py (15 checks) fails if he ever has two cards, two agents, two
+  state keys, a short-id key in the tie table, or a displayed duplicate name.

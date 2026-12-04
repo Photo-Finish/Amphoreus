@@ -19,6 +19,8 @@ import random
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
 
+from src.core.ids import normalise
+
 ROOT = Path(__file__).resolve().parents[2]
 TIES = ROOT / "databank" / "world" / "social_ties.json"
 
@@ -37,22 +39,23 @@ class SocialTies:
         self._tier: Dict[Tuple[str, str], str] = {}
         self._evidence: Dict[Tuple[str, str], str] = {}
         for entry in data.get("inner", []):
-            key = _key(entry["a"], entry["b"])
+            key = _key(normalise(entry["a"]), normalise(entry["b"]))
             self._tier[key] = "inner"
             self._evidence[key] = entry.get("evidence", "")
         for entry in data.get("known", []):
-            key = _key(entry["a"], entry["b"])
+            key = _key(normalise(entry["a"]), normalise(entry["b"]))
             self._tier.setdefault(key, "known")
             self._evidence.setdefault(key, entry.get("evidence", ""))
 
     # -- questions ---------------------------------------------------------------
     def tier(self, a: str, b: str) -> str:
+        a, b = normalise(a), normalise(b)
         if a == b:
             return "self"
         return self._tier.get(_key(a, b), "passing")
 
     def evidence(self, a: str, b: str) -> str:
-        return self._evidence.get(_key(a, b), "")
+        return self._evidence.get(_key(normalise(a), normalise(b)), "")
 
     def closeness(self, a: str, b: str) -> float:
         return float(self.weights.get(self.tier(a, b), 0.12))
