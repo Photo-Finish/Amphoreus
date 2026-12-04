@@ -616,24 +616,29 @@ class PetApp:
         self.tab_perf = self._tab(nb, "Performance")
         self.tab_sup = self._tab(nb, "Supervisor")
         self.tab_ctrl = self._tab(nb, "Controls")
+        self.tab_life = self._tab(nb, "Life")
+        self.life_text = tk.Text(self.tab_life, bg="#2a2230", fg=FG, bd=0,
+                                 font=dpi.font(11, family="Consolas"), height=14,
+                                 wrap="word")
+        self.life_text.pack(fill="both", expand=True)
         self.tab_sky = self._tab(nb, "Sky")
         self.tab_log = self._tab(nb, "Log")
 
         self.sky_text = tk.Text(self.tab_sky, bg="#2a2230", fg=FG, bd=0,
-                                font=dpi.font(9, family="Consolas"), height=15, wrap="word")
+                                font=dpi.font(11, family="Consolas"), height=14, wrap="word")
         self.sky_text.pack(fill="both", expand=True)
 
         self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0,
-                                  font=dpi.font(10, family="Consolas"), height=13, wrap="word")
+                                  font=dpi.font(12, family="Consolas"), height=12, wrap="word")
         self.world_text.pack(fill="both", expand=True)
         self.perf_text = tk.Text(self.tab_perf, bg="#2a2230", fg=FG, bd=0,
-                                 font=dpi.font(10, family="Consolas"), height=13, wrap="word")
+                                 font=dpi.font(12, family="Consolas"), height=12, wrap="word")
         self.perf_text.pack(fill="both", expand=True)
 
         sup = tk.Frame(self.tab_sup, bg=BG)
         sup.pack(fill="both", expand=True)
         self.l_verdict = tk.Label(sup, text="—", bg=BG, fg=FG, anchor="w",
-                                  font=dpi.font(10), wraplength=520, justify="left")
+                                  font=dpi.font(12), wraplength=560, justify="left")
         self.l_verdict.pack(fill="x", pady=(6, 2))
         self.l_lastcheck = tk.Label(sup, text="", bg=BG, fg=DIM, anchor="w",
                                     font=dpi.font(8))
@@ -667,7 +672,7 @@ class PetApp:
                   bg="#3a2f3d", fg=FG, bd=0, padx=8, pady=3).pack(anchor="w", pady=6)
 
         self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0,
-                                font=dpi.font(9, family="Consolas"), height=13, wrap="none")
+                                font=dpi.font(11, family="Consolas"), height=12, wrap="none")
         self.log_text.pack(fill="both", expand=True)
         self.mon.withdraw()
 
@@ -856,8 +861,52 @@ class PetApp:
                  f"eye={os_environ('VISION_MODEL', 'gemma4:e4b')} · "
                  f"ear={os_environ('AUDIO_MODEL', 'gemma3n')}")
         self.l_autostart.configure(text=self._autostart_text())
+        self._update_life()
         self._update_sky()
         self._set_text(self.log_text, self._tail_logs())
+
+    def _update_life(self) -> None:
+        """Latest anecdotes, letters and where every Heir stands."""
+        import json
+
+        out = []
+        try:
+            state = json.loads((ROOT / "world_runtime" / "world_state.json")
+                               .read_text(encoding="utf-8"))
+        except Exception:
+            state = {}
+        places = state.get("agent_location") or {}
+        if places:
+            out.append("where the Heirs are")
+            for cid, place in list(places.items())[:13]:
+                name = str(cid).replace("-", " ").title()
+                out.append(f"  {name:22s} {place}")
+            out.append("")
+        try:
+            lines = (ROOT / "world_runtime" / "anecdotes.jsonl").read_text(
+                encoding="utf-8").splitlines()[-4:]
+            if lines:
+                out.append("latest anecdotes")
+                for line in lines:
+                    d = json.loads(line)
+                    who = str(d.get("heir", "?")).title()
+                    text = str(d.get("lines") or d.get("title") or "")[:90]
+                    out.append(f"  {who}: {text}")
+                out.append("")
+        except Exception:
+            pass
+        letters = state.get("letters") or state.get("mailbox") or []
+        if letters:
+            out.append("latest messages")
+            for msg in letters[-4:]:
+                if isinstance(msg, dict):
+                    body = str(msg.get("text") or msg.get("body") or "")[:80]
+                    out.append(f"  {msg.get('from', '?')} → {msg.get('to', 'you')}: {body}")
+                else:
+                    out.append(f"  {str(msg)[:90]}")
+        if not out:
+            out = ["nothing new yet: no anecdotes, letters or positions recorded."]
+        self._set_text(self.life_text, "\n".join(out) + "\n")
 
     def _update_sky(self) -> None:
         from datetime import datetime as _dt

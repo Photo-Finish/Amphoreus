@@ -1258,3 +1258,9 @@
   screen — created, "viewable", and invisible. It is now clamped inside the screen and placed
   with `SetWindowPos` in physical pixels. Verified from the bottom-right corner (Mem at
   2400,1200): the Monitor's real rect is (1646, 943)–(2548, 1588), fully on screen.
+- **The Monitor's text is larger** (body 12 px, log and Life 11 px, supervisor label 12 px),
+  matching the card's readability.
+- **A new Life tab** shows, from the world state and logs: **where every Heir stands**
+  (`agent_location`), the **latest anecdotes** from `world_runtime/anecdotes.jsonl`, and the
+  **latest letters/messages** from the world state — in that order, refreshed with the rest of
+  the Monitor.
