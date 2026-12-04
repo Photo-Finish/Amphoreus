@@ -28,7 +28,7 @@ from typing import Optional
 
 from PIL import Image, ImageTk
 
-from src.desktop import art, astronomy, dpi, mood as mood_mod, sky, status, supervisor
+from src.desktop import art, astronomy, dpi, layout, mood as mood_mod, sky, status, supervisor
 
 # before any Tk object exists: without this Windows stretches the window by 150%
 DPI_AWARE = dpi.enable()
@@ -228,10 +228,27 @@ class PetApp:
             g = getattr(self, "geom", 1.0) or 1.0
             window.geometry(f"{round(w * g)}x{round(h * g)}+{round(x * g)}+{round(y * g)}")
 
+    def _screen(self):
+        return dpi.screen()
+
+    def _card_size(self):
+        try:
+            if self._card_photo is not None:
+                return self._card_photo.width(), self._card_photo.height()
+        except Exception:
+            pass
+        return dpi.px(200), dpi.px(90)
+
     def _place_pet(self) -> None:
-        x, y = self.pos
-        # no size: the label's image defines it, so nothing can clip her
-        self.pet.geometry(f"+{int(x)}+{int(y)}")
+        """Clamp Mem to the screen, then put the card on the side that fits."""
+        sw, sh = self._screen()
+        (px_, py_), (cx_, cy_), side = layout.place(
+            (self.pos[0], self.pos[1]), (self.pet_w, self.pet_h),
+            self._card_size(), (sw, sh))
+        self.pos = [px_, py_]
+        self._card_pos = (cx_, cy_)
+        self._card_side = side
+        self.pet.geometry(f"+{int(px_)}+{int(py_)}")
 
     def _fit_pet_to_image(self, tries: int = 3) -> None:
         """Make the window exactly the image's size, correcting for Tk's own DPI conversion.
@@ -429,10 +446,11 @@ class PetApp:
             pass
 
     def _fit_card(self) -> None:
-        """Position the card and let Tk size it to its text (no request, no assumption)."""
+        """Place the card at the side layout.place() chose (right, or left near the edge)."""
         try:
-            self.card.geometry(f"+{int(self.pos[0] + self.pet_w + 2)}+"
-                               f"{int(self.pos[1] + 14)}")
+            cx, cy = getattr(self, "_card_pos", (self.pos[0] + self.pet_w + 2,
+                                                   self.pos[1] + 14))
+            self.card.geometry(f"+{int(cx)}+{int(cy)}")
         except Exception:
             pass
 
@@ -601,6 +619,7 @@ class PetApp:
             (state, "state"),
         ]
         self._render_card()
+        self._place_pet()
         self._fit_card()
 
     def _update_monitor(self) -> None:

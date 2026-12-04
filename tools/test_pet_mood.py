@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.desktop import dpi, mood  # noqa: E402
+from src.desktop import dpi, layout, mood  # noqa: E402
 
 PASSED: list[str] = []
 FAILED: list[str] = []
@@ -19,6 +19,37 @@ FAILED: list[str] = []
 
 def check(name: str, cond: bool, detail: str = "") -> None:
     (PASSED if cond else FAILED).append(name if cond else f"{name}  [{detail}]")
+
+
+
+
+def test_layout() -> None:
+    SW, SH = 2560, 1600
+    pet = (147, 205)
+    card = (210, 100)
+    (px_, py_), (cx_, cy_), side = layout.place((1200, 700), pet, card, (SW, SH))
+    check("a middle pet keeps the card on the right",
+          side == "right" and cx_ >= px_ + pet[0], f"{side} {cx_}")
+    check("the card is fully on screen in the middle", cx_ + card[0] <= SW - 6)
+
+    (px_, py_), (cx_, cy_), side = layout.place((2540, 700), pet, card, (SW, SH))
+    check("a pet at the right edge pulls the card to the left", side == "left", str(side))
+    check("the flipped card is on screen", cx_ >= 6 and cx_ + card[0] <= SW,
+          f"{cx_}+{card[0]}")
+    check("the pet itself is clamped inside", px_ + pet[0] <= SW - 6, str(px_))
+
+    (px_, py_), (cx_, cy_), side = layout.place((1200, 1590), pet, card, (SW, SH))
+    check("a pet at the bottom is clamped up", py_ + pet[1] <= SH - 6, str(py_))
+    check("the card is clamped above the bottom", cy_ + card[1] <= SH - 6, f"{cy_}")
+
+    (px_, py_), (cx_, cy_), side = layout.place((-50, -40), pet, card, (SW, SH))
+    check("a pet dragged off the top-left comes back", px_ >= 6 and py_ >= 6,
+          f"{px_},{py_}")
+
+    (px_, py_), (cx_, cy_), side = layout.place((1260, 700), pet, card, (320, 240))
+    check("on a tiny screen both stay visible",
+          cx_ >= 0 and cy_ >= 0 and cx_ + card[0] <= 320 and cy_ + card[1] <= 240,
+          f"{cx_},{cy_}")
 
 
 def main() -> int:
@@ -52,6 +83,8 @@ def main() -> int:
           all(mood.routine_for(p) for p in mood.PERIODS))
     check("Curtain-Fall routine is sleepy", mood.routine_for("Curtain-Fall Hour") == "sleepy")
     check("unknown period has a default", mood.routine_for("nonsense") == "calm")
+
+    test_layout()
 
     # DPI helpers
     dpi.enable()

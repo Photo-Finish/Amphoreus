@@ -1131,3 +1131,10 @@
   ~200×94), so the card is currently smaller than its text; `_update_card` → `_render_card`
   is the path to fix next, most likely by re-applying `geometry("")` after the Label image
   change and forcing `update_idletasks` before measuring.
+- **Mem and her card stay on screen near the edges.** `src/desktop/layout.py` holds the
+  geometry as pure functions: the pet is clamped inside the screen (6 px margin), and the card
+  is placed to her right when there is room, **flipped to her left** when there is not, and
+  pulled up so a Mem near the bottom edge still shows the whole card. `layout.place()` returns
+  the pet position, the card position and the chosen side; the app re-runs it on every drag,
+  refresh and show. Nine checks cover the middle, right edge, bottom, off-screen top-left and a
+  tiny 320×240 screen.
