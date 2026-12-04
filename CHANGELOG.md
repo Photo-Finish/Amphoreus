@@ -1364,3 +1364,20 @@
   mechanism behind the earlier blank chronicle lines (`Aglaea: `).
 - `tools/test_voice.py` gains 11 spec checks (every Heir has measured, sourced, non-copied spec;
   guidance is per-Heir and names the habits). `docs/VOICE.md` records the table and method.
+- **Large-scale A/B of the voice specifications** (`tools/audit_voice_large.py`, 26 samples per
+  Heir per condition, **338 lines each**, live gemma4:e4b; second-level statistics in
+  `tools/analyse_voice_large.py`):
+  * **Discriminability** — a nearest-centroid classifier over six style features identifies which
+    of the thirteen wrote a line: **17.5 % baseline → 27.2 % with the spec** (chance 7.7 %);
+    paired McNemar 76 vs 43, **p = 0.0032**.
+  * **Markers** — the identifying trait strengthened for **13/13 Heirs** (Tribbie exclamations
+    42→73 %, Anaxa questions 42→81 %, Aglaea long lines 77→92 %, Hyacine exclamations 0→15 %,
+    Cipher contractions 38→50 %); rank agreement on sentence length **ρ +0.54 → +0.78**.
+  * **Where it fails** — absolute profile error only 1.41 → 1.35 (CI [−0.18, +0.06]). The spec
+    fixes texture (fragments −0.13, ellipses −0.12, contractions −0.11) but not length: the model
+    writes ~5 words/sentence whatever it is told, against targets of 6.7–10.1; Anaxa is asked for
+    9.2 and produces 5.2. Recorded honestly in `docs/EVIDENCE-VOICE-LARGE.md`, with the next
+    mechanical step named (resample-and-keep-closest) rather than promised.
+- `voice.style_guidance()` now scales its sentence-count instruction to the measured cadence
+  (two or three sentences for the long-voiced Heirs); the audit's token budget rose to 150 so long
+  lines are not truncated by the probe itself.

@@ -106,8 +106,14 @@ def style_guidance(cid: str, medium: str = "encounter") -> str:
         target = measured['metrics']['words_per_sentence']
         low, high = max(3, round(target * 0.7)), round(target * 1.3)
         lines.append(f"Cadence (measured from their own lines): {measured['cadence']}.")
-        lines.append(f"Aim for about {low}-{high} words per sentence, in one or two sentences "
-                     f"total. That is a target, not a style to exaggerate.")
+        if target >= 8:
+            count = "two or three sentences"
+        elif target >= 6:
+            count = "two sentences"
+        else:
+            count = "one or two sentences"
+        lines.append(f"Aim for about {low}-{high} words per sentence, in {count} total. "
+                     f"That is a target, not a style to exaggerate.")
         lines.append("Habits of their speech:")
         for rule in measured["syntax"]:
             lines.append(f"- {rule}")
