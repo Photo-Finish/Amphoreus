@@ -1081,3 +1081,8 @@
   `-Status` reports it, `-Remove` deletes it.
 - Checks: desktop **76 passed**, mood/DPI **20 passed**; `autostart_world.ps1` parses clean and
   the gap tool reports `missing_days 0, missing_anecdotes 2` at handoff.
+- **Larger text on the pet's card and in the Monitor.** The card's labels went from 11 px to
+  **14 px** and the box from 173×80 to **400×153 physical** (requested 600×230, which Tk's
+  DPI conversion turns into the physical size); the text is now left-aligned inside the card
+  and no longer clips. Monitor body text 9 → 10 pt, log 8 → 9 pt, menu 8 → 9 pt, and the
+  supervisor panel's wrap widened to match.

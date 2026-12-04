@@ -343,30 +343,30 @@ class PetApp:
         self.card.attributes("-topmost", True)
         self.card.configure(bg=BG)
         pad = tk.Frame(self.card, bg=BG, padx=7, pady=5)
-        pad.pack()
-        font = dpi.font(5.5)
-        bold = dpi.font(5.5, bold=True)
-        self.l_cal = tk.Label(pad, width=26, text="—", bg=BG, fg=FG, font=bold, anchor="w")
+        pad.pack(fill="both", expand=True)
+        font = dpi.font(7)
+        bold = dpi.font(7, bold=True)
+        self.l_cal = tk.Label(pad, text="—", bg=BG, fg=FG, font=bold, anchor="w")
         self.l_cal.pack(fill="x")
-        self.l_period = tk.Label(pad, width=26, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_period = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
         self.l_period.pack(fill="x")
-        self.l_usage = tk.Label(pad, width=26, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_usage = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
         self.l_usage.pack(fill="x")
-        self.l_gpu = tk.Label(pad, width=26, text="—", bg=BG, fg=DIM, font=font, anchor="w")
+        self.l_gpu = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
         self.l_gpu.pack(fill="x")
-        self.l_state = tk.Label(pad, width=26, text="● —", bg=BG, fg=DIM, font=font, anchor="w",
+        self.l_state = tk.Label(pad, text="● —", bg=BG, fg=DIM, font=font, anchor="w",
                                 cursor="hand2")
-        self.l_state.pack(fill="x")
+        self.l_state.pack(fill="x", anchor="w")
         self.l_state.bind("<Button-1>", lambda _e: self.toggle_world())
         self._place_card()
 
     def _place_card(self) -> None:
-        self.card.geometry(f"260x120+{int(self.pos[0] + self.pet_w + 4)}+"
+        self.card.geometry(f"600x230+{int(self.pos[0] + self.pet_w + 4)}+"
                            f"{int(self.pos[1] + 22)}")
 
     # ---------------------------------------------------------------- menu
     def _build_menu(self) -> None:
-        self.menu = tk.Menu(self.root, tearoff=0, bg=BG, fg=FG, font=dpi.font(8),
+        self.menu = tk.Menu(self.root, tearoff=0, bg=BG, fg=FG, font=dpi.font(9),
                             activebackground=ACCENT, activeforeground="#2a1f2b")
         self.menu.add_command(label="Advanced monitor…", command=self.show_monitor)
         self.menu.add_separator()
@@ -417,20 +417,20 @@ class PetApp:
         self.tab_log = self._tab(nb, "Log")
 
         self.sky_text = tk.Text(self.tab_sky, bg="#2a2230", fg=FG, bd=0,
-                                font=dpi.font(8, family="Consolas"), height=16, wrap="word")
+                                font=dpi.font(9, family="Consolas"), height=15, wrap="word")
         self.sky_text.pack(fill="both", expand=True)
 
         self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0,
-                                  font=dpi.font(9, family="Consolas"), height=14, wrap="word")
+                                  font=dpi.font(10, family="Consolas"), height=13, wrap="word")
         self.world_text.pack(fill="both", expand=True)
         self.perf_text = tk.Text(self.tab_perf, bg="#2a2230", fg=FG, bd=0,
-                                 font=dpi.font(9, family="Consolas"), height=14, wrap="word")
+                                 font=dpi.font(10, family="Consolas"), height=13, wrap="word")
         self.perf_text.pack(fill="both", expand=True)
 
         sup = tk.Frame(self.tab_sup, bg=BG)
         sup.pack(fill="both", expand=True)
         self.l_verdict = tk.Label(sup, text="—", bg=BG, fg=FG, anchor="w",
-                                  font=dpi.font(9), wraplength=480, justify="left")
+                                  font=dpi.font(10), wraplength=520, justify="left")
         self.l_verdict.pack(fill="x", pady=(6, 2))
         self.l_lastcheck = tk.Label(sup, text="", bg=BG, fg=DIM, anchor="w",
                                     font=dpi.font(8))
@@ -455,16 +455,16 @@ class PetApp:
                        bg=BG, fg=FG, selectcolor="#3a2f3d", activebackground=BG,
                        activeforeground=FG, anchor="w").pack(fill="x", pady=4)
         self.l_senses = tk.Label(ctrl, text="", bg=BG, fg=DIM, anchor="w",
-                                 font=dpi.font(8), justify="left")
+                                 font=dpi.font(9), justify="left")
         self.l_senses.pack(fill="x", pady=4)
         self.l_autostart = tk.Label(ctrl, text="", bg=BG, fg=DIM, anchor="w",
-                                    font=dpi.font(8), justify="left")
+                                    font=dpi.font(9), justify="left")
         self.l_autostart.pack(fill="x", pady=4)
         tk.Button(ctrl, text="Open world folder", command=self._open_folder,
                   bg="#3a2f3d", fg=FG, bd=0, padx=8, pady=3).pack(anchor="w", pady=6)
 
         self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0,
-                                font=dpi.font(8, family="Consolas"), height=14, wrap="none")
+                                font=dpi.font(9, family="Consolas"), height=13, wrap="none")
         self.log_text.pack(fill="both", expand=True)
         self.mon.withdraw()
 
