@@ -1090,3 +1090,8 @@
   carries the Light Calendar period ("Action Hour · next 2h 57m"), and the box was trimmed
   from 400×153 to **227×140 physical** (request 340×210) with padding 5/3, so there is no
   empty margin and nothing clips.
+- **The card is sized to its text, not to a guessed box.** `_fit_card()` measures the content
+  with `winfo_reqwidth/reqheight` and requests that size multiplied by the DPI scale (the OS
+  applies ×0.667 here), so 227×140 became **207×131** with the text filling the surface and
+  about 5 px of padding — the empty right and bottom margins in the reported screenshot are
+  gone. It re-fits on every refresh, so a shorter countdown does not leave a gap.

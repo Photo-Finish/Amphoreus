@@ -358,11 +358,27 @@ class PetApp:
                                 cursor="hand2")
         self.l_state.pack(fill="x", anchor="w")
         self.l_state.bind("<Button-1>", lambda _e: self.toggle_world())
+        self._update_card()          # give it its text before it is sized
         self._place_card()
 
+    def _fit_card(self) -> None:
+        """Size the card to its text. Requests are scaled by the OS (x0.667 here), so the
+        measured content size is multiplied back by the DPI scale to land at the same size."""
+        try:
+            self.card.update_idletasks()
+            w = self.card.winfo_reqwidth()
+            h = self.card.winfo_reqheight()
+            if w <= 1 or h <= 1:
+                return
+            k = dpi.scale() or 1.0
+            self.card.geometry(f"{round(w * k)}x{round(h * k)}+"
+                               f"{int(self.pos[0] + self.pet_w + 2)}+"
+                               f"{int(self.pos[1] + 14)}")
+        except Exception:
+            pass
+
     def _place_card(self) -> None:
-        self.card.geometry(f"340x210+{int(self.pos[0] + self.pet_w + 4)}+"
-                           f"{int(self.pos[1] + 22)}")
+        self._fit_card()
 
     # ---------------------------------------------------------------- menu
     def _build_menu(self) -> None:
@@ -523,6 +539,7 @@ class PetApp:
             self.l_state.configure(text=f"● running · {model}", fg=GOOD)
         else:
             self.l_state.configure(text="● stopped · click to start", fg=BAD)
+        self._fit_card()
 
     def _update_monitor(self) -> None:
         s = self.snap
