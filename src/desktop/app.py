@@ -345,8 +345,16 @@ class PetApp:
         if abs(dx) + abs(dy) > 4:
             self._dragged = True
         self.pos = [self._drag_origin[0] + dx, self._drag_origin[1] + dy]
+        # follow the pointer immediately; the card is placed once the drag settles, so the
+        # frost capture never runs inside a motion event
+        self.pet.geometry(f"+{int(self.pos[0])}+{int(self.pos[1])}")
+        if not getattr(self, "_card_deferred", False):
+            self._card_deferred = True
+            self.root.after_idle(self._deferred_card)
+
+    def _deferred_card(self) -> None:
+        self._card_deferred = False
         self._place_pet()
-        self._place_card()
         if self._reaction_kind:
             self._show_reaction(self._reaction_kind)
 
@@ -452,7 +460,7 @@ class PetApp:
                              (self.pos[0] + self.pet_w + 2, self.pos[1] + 14))
             try:
                 w_, h_ = self.frost.render(cx, cy, lines, pal,
-                                           head_px=dpi.px(7) + 1, body_px=dpi.px(7))
+                                           head_px=16, body_px=15)
                 self._card_box = (w_, h_)
                 return
             except Exception:
@@ -698,7 +706,7 @@ class PetApp:
         signature = (tuple(self._card_lines), getattr(self, "_card_dark", None))
         now = time.time()
         moved = getattr(self, "_card_sig_pos", None) != (self.pos[0], self.pos[1])
-        due = now - getattr(self, "_frost_ts", 0.0) > 10.0
+        due = now - getattr(self, "_frost_ts", 0.0) > 1.5
         if signature != getattr(self, "_card_sig", None) or moved or due:
             self._place_pet()
             self._render_card()

@@ -1202,3 +1202,10 @@
   the 220 ms animation timer are gone; the only remaining timer is the 2 s fullscreen check,
   which changes visibility rather than drawing. The frosted card is kept (I had misread the
   praise and reverted it — corrected).
+- **Mem now follows the pointer while being dragged, and the card catches up after.** The
+  motion handler used to run the whole placement (layout + frost capture + repaint) inside
+  every `<B1-Motion>` event, so the window only moved when it could finish that work — hence
+  the jump from start to end. `<B1-Motion>` now moves the window directly with
+  `geometry("+x+y")` and defers the card to `after_idle` (one pending call, not one per event).
+  The backdrop is also re-captured more often now (1.5 s instead of 10 s), and the card text
+  went from 11/10 px to **16/15 px**.
