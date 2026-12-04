@@ -123,6 +123,56 @@ class LLMClient:
         text = text.replace("<|channel>thought", "").replace("<channel|>", "")
         return text.strip()
 
+    def _native_chat(self, messages: List[dict], temperature: float, max_tokens: int,
+                     think: bool, seed: Optional[int], timeout: Optional[float]) -> Optional[str]:
+        """Ollama's /api/chat, which honours `think`. None when the call cannot be made."""
+        import json as _json
+        import re as _re
+        import urllib.parse
+        import urllib.request
+
+        base = (self.base_url or "").rstrip("/")
+        if not base:
+            return None
+        if base.endswith("/v1"):
+            base = base[:-3]
+        try:
+            parsed = urllib.parse.urlparse(base)
+            host = f"{parsed.scheme or 'http'}://{parsed.netloc}"
+            if not parsed.netloc:
+                host = base
+        except Exception:
+            return None
+        url = host.rstrip("/") + "/api/chat"
+
+        options = {"temperature": temperature, "num_predict": max_tokens}
+        profile = self._profile()
+        if profile:
+            options["top_p"] = profile.get("top_p", 0.95)
+            options["top_k"] = profile.get("top_k", 64)
+        if seed is not None:
+            options["seed"] = seed
+        payload = {"model": self.model, "messages": messages, "stream": False,
+                   "think": bool(think), "options": options}
+        try:
+            request = urllib.request.Request(
+                url, data=_json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(request, timeout=timeout or 120) as response:
+                data = _json.loads(response.read().decode("utf-8"))
+        except Exception:
+            return None
+        message = data.get("message") or {}
+        text = message.get("content") or ""
+        text = _re.sub(r"<\|channel>thought.*?<channel\|>", "", text, flags=_re.S)
+        text = _re.sub(r"<think>.*?</think>", "", text, flags=_re.S)
+        text = text.replace("<|channel>thought", "").replace("<channel|>", "").strip()
+        if not text:
+            # the native endpoint can still hand back a reasoning-only reply when asked to
+            # think; that is an empty answer, not an answer
+            return ""
+        return text
+
     def chat(
         self,
         messages: List[dict],
@@ -150,6 +200,14 @@ class LLMClient:
                 "[The LLM backend is not configured. Set OPENAI_API_KEY / OPENAI_BASE_URL "
                 "(e.g. http://localhost:11434/v1 for Ollama) to enable responses.]"
             )
+
+        _temp = self.temperature if temperature is None else temperature
+        _max = self.max_tokens if max_tokens is None else max_tokens
+        if self.uses_local_ollama():
+            local = self._native_chat(messages, _temp, _max, think, seed, timeout)
+            if local:
+                return local
+            # fall through to the SDK only if the native call itself failed
 
         from openai import OpenAI
 

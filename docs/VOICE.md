@@ -69,3 +69,75 @@ never emits "writes:" and gives a different letter per pair, titled projects do 
 
 `tools/test_world_vividness.py` was updated where it asserted the old framing ("Mydei" inside
 the letter text); it now asserts letters are in the sender's own voice with no `writes:` prefix.
+
+
+## The measured voice specifications
+
+The first version of the register list was written from the character profiles: true, but thin.
+It could not distinguish arrogance from stiffness, or childishness from cheerfulness, because
+those are not facts about a role — they are habits of speech.
+
+So the voices were mined instead. 	ools/analyse_heir_voice.py parses every speaker-tagged line
+in databank/missions/chapter-*.md (all eight chapters) and measures, per Heir: words per
+sentence, fragment share, question, exclamation and ellipsis rates, contraction rate, address
+habits, and the words statistically characteristic of them against the rest of the cast
+(log-odds). The resulting measurements:
+
+| Heir | words/sentence | fragments | exclaims | ellipsis | strongest tells |
+|---|---|---|---|---|---|
+| Tribbie | **6.7** | 41 % | **18 %** | 32 % | stutters (Wh—What), nicknames (Agy, Snowy, Cas), "our heart" |
+| Mydei | 8.3 | 30 % | 8 % | 25 % | imperatives, "Hmph", refuses intimacy |
+| Aglaea | **10.1** | 24 % | **0 %** | 20 % | thread metaphors, conditionals, never raises her voice |
+| Anaxa | 9.2 | 30 % | 3 % | 21 % | rhetorical questions, "Thus, I hereby", condescension |
+| Castorice | 7.6 | 38 % | **1 %** | **44 %** | trailing off, death stated plainly |
+| Cerydra | 9.0 | 31 % | 3 % | 29 % | orders, law/empire, no hedging |
+| Cipher | **7.2** | 38 % | 14 % | 32 % | "tsk", haggling, 39 % contractions |
+| Cyrene | 8.1 | 32 % | 6 % | 34 % | small objects, gentle address |
+| Dan Heng | 7.5 | 37 % | 1 % | 27 % | "Hmm...", qualifications, records |
+| Evernight | **3.6** | 60 % | 0 % | 40 % | one or two words, silence |
+| Hyacine | 9.0 | 29 % | 9 % | 32 % | nicknames (Grayie, Cassie), protocols, urgency |
+| Hysilens | 7.6 | 36 % | 2 % | 29 % | fish/sea self-images, declamation |
+| Phainon | 7.8 | 36 % | 6 % | 30 % | plain warmth, counted cycles |
+
+Each spec in src/core/voice_specs.py then carries: the cadence figures, three or more
+syntactic habits, the lexical field, the emotional **stance**, the tells that make it that
+person, the **anti-tells** of other voices leaking in, and two short exemplars from their actual
+lines (kept for reference; not copied into the prompt, because models imitate the tic and lose
+the person).
+
+oice.style_guidance() now emits the spec — target sentence length, habits, stance, lexicon,
+tells, anti-tells — plus the anti-formula rules and a warning that the tic is seasoning: one per
+reply, never in every clause.
+
+## Behavioural check
+
+	ools/probe_voice_adherence.py asks the live model for a reply in a neutral scene for each
+Heir, with the card and the spec in the prompt, and tests for that Heir's distinguishing markers
+(a childlike exclamation for Tribbie, ellipsis for Castorice, contractions for Cipher, brevity
+for Evernight) plus rank agreement on sentence length across all thirteen.
+
+Run of 3 samples per Heir:
+
+- **12 / 13 Heirs showed their distinguishing markers**
+- **Spearman rho +0.80** between the measured sentence lengths and what the model wrote — the
+  longer-voiced Heirs really do write longer, which is the property that "be in character" alone
+  does not produce.
+
+Example outputs from that run (one line each):
+
+> Snowy~! We've seen so much today... — **Tribbie**
+> The threads hum a steady song across the loom... — **Aglaea**
+> The tide feels low today... a slow gray drift... Little golden trout, where does the tide pull
+> you now... — **Hysilens**
+> Just passing through the dark tides... Anything much to see there? ♭ — **Evernight**
+
+## The bug this exposed
+
+The probe first returned **empty replies for six Heirs**. The cause was not the voice work: the
+OpenAI-compatible endpoint (/v1/chat/completions) **ignores 	hink: false**, so gemma4 wrote a
+long reasoning block, exhausted max_tokens, and returned content: "" with
+inish_reason: length. Every caller received an empty string.
+
+LLMClient now uses Ollama's native /api/chat for local models, where 	hink is honoured, and
+keeps the SDK path for remote endpoints. This also explains the earlier incident where Heir lines
+arrived blank and the chronicle recorded Aglaea:  with nothing after the colon.

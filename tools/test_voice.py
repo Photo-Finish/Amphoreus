@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.core import voice  # noqa: E402
+from src.core import voice, voice_specs  # noqa: E402
 from src.world.world_state import WorldState  # noqa: E402
 
 FAILS = []
@@ -82,9 +82,35 @@ def test_action_lines() -> None:
     check("every line still names the place", all("Okhema" in l for l in lines))
 
 
+
+
+def test_specs() -> None:
+    specs = voice_specs.VOICE_SPECS
+    check("every Heir has a measured spec", all(c in specs for c in CIDS),
+          str([c for c in CIDS if c not in specs]))
+    check("every spec cites its source", all(sp.get("source") for sp in specs.values()))
+    check("every spec carries cadence numbers",
+          all(sp["metrics"]["words_per_sentence"] > 0 for sp in specs.values()))
+    check("every spec names syntax habits",
+          all(len(sp["syntax"]) >= 3 for sp in specs.values()))
+    check("every spec says what would break the voice",
+          all(sp["anti"] for sp in specs.values()))
+    check("the specs are not copies of one another",
+          len({sp["stance"] for sp in specs.values()}) == len(specs))
+    # different Heirs must produce visibly different guidance
+    g_trib = voice.style_guidance("tribbie", "encounter")
+    g_mydei = voice.style_guidance("mydei", "encounter")
+    check("guidance is per-Heir", g_trib != g_mydei)
+    check("Tribbie's guidance carries her stutter rule", "stutter" in g_trib.lower())
+    check("Mydei's guidance forbids diplomatic clauses", "diplomatic" in g_mydei)
+    check("guidance gives a numeric sentence target",
+          "words per sentence" in g_mydei.lower())
+    check("guidance warns against over-imitation", "parody" in g_mydei.lower())
+
 def main() -> int:
     print("voice")
     test_registers()
+    test_specs()
     test_formula_filter()
     test_fallback()
     test_action_lines()

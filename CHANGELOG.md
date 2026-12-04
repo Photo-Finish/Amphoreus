@@ -1347,3 +1347,20 @@
   the same person instead of adding a fourteenth Heir. `tools/test_heir_identity.py` (15 checks)
   asserts one card, one agent, one state key, no short-id tie entry, and no duplicated display
   name.
+- **Each Heir's voice was measured from their own lines and wired in.** `tools/analyse_heir_voice.py`
+  parses every speaker-tagged line in all eight chapter transcripts and measures cadence, fragment
+  and punctuation habits, contractions, and characteristic vocabulary against the rest of the cast.
+  `src/core/voice_specs.py` turns that into a spec per Heir — cadence figures, 3+ syntax habits,
+  lexicon, stance, tells, **anti-tells** of other voices leaking in, exemplars cited to the
+  chapters — and `voice.style_guidance()` now emits it (with a numeric sentence target and a
+  warning against over-imitating the tic).
+- **Behavioural evidence**: `tools/probe_voice_adherence.py` asks the live model for a neutral
+  reply per Heir with the spec in the prompt — **12/13 Heirs showed their distinguishing markers**
+  and **Spearman rho +0.80** between measured and produced sentence lengths.
+- **Bug found by that probe**: the OpenAI-compatible endpoint ignores `think: false`, so gemma4
+  burned the token budget in a reasoning block and returned **empty content** (`finish_reason:
+  length`) — six Heirs came back blank. `LLMClient` now uses Ollama's native `/api/chat` for local
+  models, where `think` is honoured; remote endpoints keep the SDK path. This is also the
+  mechanism behind the earlier blank chronicle lines (`Aglaea: `).
+- `tools/test_voice.py` gains 11 spec checks (every Heir has measured, sourced, non-copied spec;
+  guidance is per-Heir and names the habits). `docs/VOICE.md` records the table and method.

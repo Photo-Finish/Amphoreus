@@ -96,20 +96,44 @@ def register_of(cid: str) -> dict:
 
 
 def style_guidance(cid: str, medium: str = "encounter") -> str:
-    """The anti-formula block appended to a Heir's system prompt."""
+    """The prompt block that gives this Heir their own cadence, not a generic 'be in character'."""
+    from src.core.voice_specs import spec
+
     reg = register_of(cid)
-    about = medium_advice(medium)
-    return (
-        f"\n\nHow your words move: {reg['voice']}. Characteristic move: {reg['tells']}.\n"
+    measured = spec(cid)
+    lines = [f"\n\nHOW THIS PERSON SPEAKS — {reg['voice']}."]
+    if measured:
+        target = measured['metrics']['words_per_sentence']
+        low, high = max(3, round(target * 0.7)), round(target * 1.3)
+        lines.append(f"Cadence (measured from their own lines): {measured['cadence']}.")
+        lines.append(f"Aim for about {low}-{high} words per sentence, in one or two sentences "
+                     f"total. That is a target, not a style to exaggerate.")
+        lines.append("Habits of their speech:")
+        for rule in measured["syntax"]:
+            lines.append(f"- {rule}")
+        lines.append("Their stance: " + measured["stance"] + ".")
+        lines.append("Words they reach for: " + "; ".join(measured["lexicon"]) + ".")
+        lines.append("Tells that make it them: " + "; ".join(measured["tells"]) + ".")
+        lines.append("Never let them sound like this: " + "; ".join(measured["anti"]) + ".")
+    else:
+        lines.append(f"Characteristic move: {reg['tells']}.")
+    lines.append(
         "Write like a person, not a narrator of yourself:\n"
-        "- vary the length. One short sentence is allowed. A fragment is allowed. Silence is allowed.\n"
+        "- vary the length. One short sentence is allowed. A fragment is allowed. "
+        "Silence is allowed.\n"
         "- never open with 'I think', 'I feel', or by restating what was just said.\n"
         "- no lists, no summaries, no moral, no closing line that explains the scene.\n"
-        "- use a concrete thing (an object, a smell, a name, a small action) instead of an abstraction.\n"
+        "- use a concrete thing (an object, a smell, a name, a small action) instead of an "
+        "abstraction.\n"
         "- do not announce your emotions; let the sentence carry them.\n"
-        f"- {about}\n"
-        "- never write in the shape of a form letter or an announcement."
+        f"- {medium_advice(medium)}\n"
+        "- never write in the shape of a form letter or an announcement.\n"
+        "- the measured cadence is a target, not a floor: write one to three sentences.\n"
+        "- use at most one characteristic tic per reply, and only where it fits. Repeating "
+        "an interjection or trailing off in every clause reads as parody.\n"
+        "- a tic is a seasoning. If every clause trails off, the voice is gone."
     )
+    return "\n".join(lines)
 
 
 def medium_advice(medium: str) -> str:
