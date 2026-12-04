@@ -28,7 +28,7 @@ from typing import Optional
 
 from PIL import Image, ImageTk
 
-from src.desktop import (ambience, art, astronomy, dpi, layout, mood as mood_mod,
+from src.desktop import (ambience, art, astronomy, dpi, frost, layout, mood as mood_mod,
                          sky, status, supervisor)
 
 # before any Tk object exists: without this Windows stretches the window by 150%
@@ -234,12 +234,7 @@ class PetApp:
         return dpi.screen()
 
     def _card_size(self):
-        try:
-            if self._card_photo is not None:
-                return self._card_photo.width(), self._card_photo.height()
-        except Exception:
-            pass
-        return dpi.px(200), dpi.px(90)
+        return getattr(self, "_card_box", (dpi.px(200), dpi.px(90)))
 
     def _place_pet(self) -> None:
         """Clamp Mem to the screen, then put the card on the side that fits."""
@@ -392,6 +387,9 @@ class PetApp:
         self.card_img.pack()
         self._card_photo = None
         self._card_lines: list = []
+        self._card_box = (dpi.px(200), dpi.px(90))
+        self.frost = frost.FrostCard(self.root)
+        self.card.withdraw()                 # the solid card is replaced by the frosted one
         self._render_card()
         self._place_card()
 
@@ -434,6 +432,16 @@ class PetApp:
             h = sum(heights) + gap * (len(lines) - 1) + pad * 2
         except Exception:
             w, h = dpi.px(180), dpi.px(90)
+        cx, cy = getattr(self, "_card_pos",
+                         (self.pos[0] + self.pet_w + 2, self.pos[1] + 14))
+        try:
+            w_, h_ = self.frost.render(cx, cy, lines, pal,
+                                       head_px=dpi.px(7) + 1, body_px=dpi.px(7))
+            self._card_box = (w_, h_)
+        except Exception:
+            pass
+        return
+
         card_rgb = pal["card"]
         img = Image.new("RGBA", (max(w, dpi.px(120)), max(h, dpi.px(60))),
                         (card_rgb[0], card_rgb[1], card_rgb[2], pal["alpha"]))
@@ -464,6 +472,7 @@ class PetApp:
             pass
 
     def _apply_glass(self) -> None:
+        return
         """Ground glass for the card: DWM blur + tint; translucent alpha if unsupported."""
         import ctypes
 

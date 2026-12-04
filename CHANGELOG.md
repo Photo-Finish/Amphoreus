@@ -1177,3 +1177,10 @@
   card of (229,223,235) with a (150,138,162) border at alpha 244, dark mode (34,27,36) with a
   (92,78,96) border at alpha 232. Measured contrast: rim vs white **3.25**, text vs card
   **11.75**, card vs white 1.31 — low by design, which is what the rim is for.
+- **The card is real frosted glass now.** Tk always paints an opaque widget background, which
+  is why DWM acrylic could never show through it. `src/desktop/frost.py` makes the card a
+  **layered window with per-pixel alpha** (`UpdateLayeredWindow`): it captures the desktop
+  behind the card (`BitBlt`), blurs it (Gaussian, radius 10), blends it 55/45 with the palette
+  tint, and draws the text and a rounded rim at full opacity on top. So the "glass" is the
+  actual backdrop, blurred and tinted, with crisp text over it — and no opaque plate to go
+  white on a white page.
