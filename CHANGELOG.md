@@ -1322,3 +1322,20 @@
   vividness test was updated where it asserted the old "Mydei writes:" framing.
 - Also fixed: `social_ties.json` used `dan-heng` while the engine's id is
   `dan-heng-permansor-terrae`, so Dan Heng's two ties never matched at runtime.
+- **Large-scale end-to-end audit of the two features, and the bug it caught.**
+  `tools/audit_social_voice.py` builds a real `WorldEngine` in a temporary runtime with a
+  scripted model, places all thirteen Heirs in one location (every pairing possible every tick)
+  and runs 3,000 production encounter ticks plus 120 letters.
+  *Encounters* — 6,000 conversations, all 78 pairs seen, 0 self-pairs, ≤2 pairs/tick:
+  inner **69.15 %** [67.97, 70.31], known **23.12 %** [22.07, 24.20], passing **7.73 %**
+  [7.08, 8.44], against 25.6 / 17.9 / 56.4 % under uniform pairing; χ² 7224.0 on 77 df,
+  **p < 1e-300**, Gini 0.575. *Letters* — with a well-behaved model 60/60 used model text;
+  with a formulaic model reply 60/60 fell back to composed text (0 stock phrases, 0
+  "writes:"); live sample 8/8 unique letters, 8/8 distinct openings, mean pairwise
+  similarity 0.078.
+  **The audit found a real break**: `agent.py` used `_voice.style_guidance` without importing
+  `_voice`, so every `react()` raised `NameError` and the bare `except` in `_run_encounters`
+  swallowed it — encounters produced **nothing** in the running world. Fixed the import, made
+  that failure print instead of vanishing, restarted the engine, and added
+  `tools/test_social_voice_wiring.py` (runs the audit's quick mode as a normal suite).
+  Numbers and method: `docs/EVIDENCE-SOCIAL-VOICE.md`.

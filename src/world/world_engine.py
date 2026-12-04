@@ -641,7 +641,10 @@ class WorldEngine:
                         break
                     try:
                         reply = speaker.react(transcript[-2:])
-                    except Exception:
+                    except Exception as exc:
+                        # a broken voice path must not silently erase the day
+                        print(f"[encounter] {speaker.character_id} could not speak: "
+                              f"{type(exc).__name__}: {exc}")
                         continue
                     if not str(reply).strip():
                         continue

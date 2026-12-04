@@ -13,6 +13,7 @@ from typing import Dict, List, Optional
 from ..core.character_loader import CharacterLoader
 from ..core.llm_client import LLMClient
 from ..core.memory_store import MemoryStore
+from ..core import voice as _voice
 from .world_state import WorldState, LOCATIONS
 from .schedules import scheduled_entry
 from .map_data import travel_days, travel_description
