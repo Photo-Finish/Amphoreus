@@ -1233,3 +1233,11 @@
   card but never the frosted card window, so under a fullscreen app Mem vanished while the
   text stayed on top. The frost is hidden and shown with her; verified by toggling: both
   `viewable 0` after hide, both `1` after show.
+- **Only the basic interactions remain**: dragging, right-click menu, hide-to-tray and the
+  Monitor. Pats, strokes, hold-to-pet, the double-click hop, the greeting, cursor glances and
+  the reaction marks are removed.
+- **Dragging no longer stutters.** The real cause was the 1 s hardware tick calling
+  `status.collect()` — `nvidia-smi` plus an HTTP call to Ollama — **on the UI thread**, which
+  blocked motion events for hundreds of milliseconds. Sampling now runs on a worker thread and
+  applies its result on the UI thread, and it is skipped entirely while a drag is in progress.
+  Measured: 20 simulated moves in 0.009 s (0.4 ms each), monotonic, 20 distinct positions.

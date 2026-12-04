@@ -186,8 +186,6 @@ class PetApp:
         self._frame_ts = 0.0
         self.root.after(2000, self._watch_foreground)
         self.root.after(1000, self._hardware_tick)
-        self.pet_img.bind("<Enter>", self._touch)
-        self.pet_img.bind("<Motion>", self._touch, add="+")
         self._touch()
         self.root.protocol("WM_DELETE_WINDOW", self.hide_all)
 
@@ -208,9 +206,8 @@ class PetApp:
         self.pet_img.bind("<ButtonPress-1>", self._drag_start)
         self.pet_img.bind("<B1-Motion>", self._drag_move)
         self.pet_img.bind("<ButtonRelease-1>", self._drag_end)
-        self.pet_img.bind("<Motion>", self._hover_move)
         self.pet_img.bind("<Button-3>", self._popup_menu)
-        self.pet_img.bind("<Double-Button-1>", self._double_click)
+
         self.pet_img.bind("<ButtonPress-1>", self._touch, add="+")
 
     def _geom(self, x: int, y: int, w: int, h: int) -> str:
@@ -340,7 +337,7 @@ class PetApp:
         self._drag_origin = (self.pet.winfo_x(), self.pet.winfo_y())
         self._dragged = False
         self._pressed = True
-        self.mood.hold_start(time.time())
+        self._dragging = True
 
     def _drag_move(self, event) -> None:
         dx = event.x_root - self._drag_from[0]
@@ -386,17 +383,8 @@ class PetApp:
             self._show_reaction(self._reaction_kind)
 
     def _drag_end(self, _event) -> None:
-        now = time.time()
         self._pressed = False
-        if getattr(self, "_dragged", False):
-            self._show_reaction("puff")              # picked up and set down
-        else:
-            kind = self.mood.hold_release(now)
-            if kind == "purr":
-                self._show_reaction("hearts")
-            else:
-                self.mood.pat(now)
-                self._show_reaction("spark")
+        self._dragging = False
         _save_state({"pos": self.pos, "auto_heal": self.auto_heal,
                      "astronomy": self.sky.enabled, "bond": self.mood.bond,
                      "bond_today": self.mood.bond_today, "bond_day": self.mood.bond_day})
@@ -684,19 +672,36 @@ class PetApp:
         self.pet_img.configure(image=seq[(self._frame // 2) % len(seq)])
 
     def _hardware_tick(self) -> None:
-        """Refresh the readouts once a second; animation is not advanced here."""
-        try:
-            self.snap = status.collect(with_gpu=True, with_ollama=True)
-            self._update_card()
-            if self.mon.winfo_viewable():
-                self._update_monitor()
-        except Exception:
-            pass
-        finally:
+        """Sample once a second **off the UI thread**, so dragging never stutters."""
+        import threading
+
+        if getattr(self, "_sampling", False) or getattr(self, "_dragging", False):
+            self.root.after(500, self._hardware_tick)
+            return
+        self._sampling = True
+
+        def work():
             try:
+                snap = status.collect(with_gpu=True, with_ollama=True)
+            except Exception:
+                snap = None
+            def apply():
+                self._sampling = False
+                if snap is not None:
+                    self.snap = snap
+                    try:
+                        self._update_card()
+                        if self.mon.winfo_viewable():
+                            self._update_monitor()
+                    except Exception:
+                        pass
                 self.root.after(1000, self._hardware_tick)
+            try:
+                self.root.after(0, apply)
             except Exception:
                 pass
+
+        threading.Thread(target=work, daemon=True).start()
 
     def _touch(self, _event=None) -> None:
         """Everything happens when the user does something: refresh, then one frame."""
