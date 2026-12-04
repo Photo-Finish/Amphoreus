@@ -1271,3 +1271,8 @@
   80-character requested width, which made the notebook wider than the window; each pane is now
   `width=1` and grows with `fill/expand`, so word wrap happens at the window edge (verified:
   Life pane 768 px inside a 788 px window).
+- **The Monitor's notebook no longer dictates the window width**, which is what still clipped
+  long lines: it is pinned to `dpi.px(520) x dpi.px(420)` and its panes fill it, so word wrap
+  happens at the visible edge.
+- **Buttons and check-boxes are readable now** (10 px instead of the Tk default): the four
+  Controls buttons, *Open world folder*, and both check-boxes (auto-heal, low power).

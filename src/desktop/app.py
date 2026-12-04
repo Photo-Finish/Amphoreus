@@ -615,7 +615,8 @@ class PetApp:
         except Exception:
             pass
         nb = ttk.Notebook(self.mon)
-        nb.pack(fill="both", expand=True, padx=8, pady=8)
+        nb.pack(fill="both", expand=True, padx=dpi.px(8), pady=dpi.px(8))
+        nb.configure(width=dpi.px(520), height=dpi.px(420))
         self.nb = nb
         self.tab_world = self._tab(nb, "World")
         self.tab_perf = self._tab(nb, "Performance")
@@ -650,6 +651,7 @@ class PetApp:
         self.l_lastcheck.pack(fill="x")
         self.var_heal = tk.BooleanVar(value=self.auto_heal)
         tk.Checkbutton(sup, text="Auto-heal: start the world when it is down",
+                       font=dpi.font(10),
                        variable=self.var_heal, command=self._apply_heal,
                        bg=BG, fg=FG, selectcolor="#3a2f3d", activebackground=BG,
                        activeforeground=FG, anchor="w").pack(fill="x", pady=6)
@@ -658,12 +660,14 @@ class PetApp:
         for label, cmd in (("Check now", self.check_now), ("Start world", self.start_world),
                            ("Stop world", self.stop_world), ("Restart", self.restart_world)):
             tk.Button(btns, text=label, command=cmd, bg="#3a2f3d", fg=FG, bd=0,
+                      font=dpi.font(10),
                       padx=8, pady=3, activebackground=ACCENT).pack(side="left", padx=3)
 
         ctrl = tk.Frame(self.tab_ctrl, bg=BG)
         ctrl.pack(fill="both", expand=True)
         self.var_low = tk.BooleanVar(value=False)
         tk.Checkbutton(ctrl, text="Low power (pause the Keeper's day, nights, encounters)",
+                       font=dpi.font(10),
                        variable=self.var_low, command=self._apply_low,
                        bg=BG, fg=FG, selectcolor="#3a2f3d", activebackground=BG,
                        activeforeground=FG, anchor="w").pack(fill="x", pady=4)
@@ -674,6 +678,7 @@ class PetApp:
                                     font=dpi.font(9), justify="left")
         self.l_autostart.pack(fill="x", pady=4)
         tk.Button(ctrl, text="Open world folder", command=self._open_folder,
+                  font=dpi.font(10),
                   bg="#3a2f3d", fg=FG, bd=0, padx=8, pady=3).pack(anchor="w", pady=6)
 
         self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0, width=1,
