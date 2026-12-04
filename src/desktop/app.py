@@ -983,9 +983,23 @@ class PetApp:
             pass
 
     def show_monitor(self, *_a) -> None:
+        import ctypes
+
         self.mon.deiconify()
-        self.mon.lift()
         self._update_monitor()
+        try:
+            self.mon.update_idletasks()
+            sw, sh = dpi.screen()
+            w = max(self.mon.winfo_reqwidth(), dpi.px(540))
+            h = max(self.mon.winfo_reqheight(), dpi.px(430))
+            x = max(dpi.px(8), min(self.pos[0] + self.pet_w + dpi.px(250), sw - w - dpi.px(8)))
+            y = max(dpi.px(8), min(self.pos[1], sh - h - dpi.px(8)))
+            hwnd = ctypes.windll.user32.GetAncestor(self.mon.winfo_id(), 2)
+            ctypes.windll.user32.SetWindowPos(hwnd, 0, int(x), int(y), int(w), int(h),
+                                              0x0004 | 0x0010)
+        except Exception:
+            pass
+        self.mon.lift()
 
     def hide_monitor(self, *_a) -> None:
         self.mon.withdraw()

@@ -1253,3 +1253,8 @@
   release she is clamped and the card is placed and repainted at her new position before it is
   shown. Verified: after a 30-step drag she stood at (2407,1235) and the card was placed at
   (2180,1249), on her left because she was near the right edge.
+- **The Monitor could open off-screen.** Its position was derived from Mem's x
+  (`pos + pet_w + 250`), so with her near the right edge it landed at x=2651 on a 2560-wide
+  screen — created, "viewable", and invisible. It is now clamped inside the screen and placed
+  with `SetWindowPos` in physical pixels. Verified from the bottom-right corner (Mem at
+  2400,1200): the Monitor's real rect is (1646, 943)–(2548, 1588), fully on screen.
