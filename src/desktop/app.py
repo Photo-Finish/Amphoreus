@@ -682,7 +682,7 @@ class PetApp:
                   bg="#3a2f3d", fg=FG, bd=0, padx=8, pady=3).pack(anchor="w", pady=6)
 
         self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0, width=1,
-                                font=dpi.font(11, family="Consolas"), height=12, wrap="none")
+                                font=dpi.font(11, family="Consolas"), height=12, wrap="word")
         self.log_text.pack(fill="both", expand=True)
         self.mon.withdraw()
 
