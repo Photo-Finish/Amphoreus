@@ -1309,3 +1309,16 @@
   bond movement of +2 / +1 / +0. Measured over 4,000 draws: **69 % inner, 23 % known, 8 %
   passing**. `docs/SOCIAL-WEB.md` records the data, the evidence and the tests
   (`tools/test_social_ties.py`, 17 checks).
+- **The Heirs' writing stopped sounding machine-made.** Three sources of cadence were removed:
+  letters were five hard-coded templates all beginning "`{sender} writes: …`"; the prompts asked
+  for a *shape* ("1–2 short sentences") instead of a voice; and every chronicle line used the
+  same frame. `src/core/voice.py` now holds a **register per Heir** (Mydei clipped, Anaxa
+  stacking conditions, Tribbie jumping mid-thought, Castorice leaving silence), a
+  `style_guidance()` block appended to the decision, encounter and letter prompts (vary length,
+  allow fragments, never open with "I think", no lists or summaries), `accept_letter()` to reject
+  form-letter output, a composed `letter_fallback()` with per-Heir details and no fixed frame,
+  and five chronicle frames in `action_line()`. Letters are now written by the voice model when
+  it is available. `docs/VOICE.md` records it; `tools/test_voice.py` adds 21 checks and the
+  vividness test was updated where it asserted the old "Mydei writes:" framing.
+- Also fixed: `social_ties.json` used `dan-heng` while the engine's id is
+  `dan-heng-permansor-terrae`, so Dan Heng's two ties never matched at runtime.

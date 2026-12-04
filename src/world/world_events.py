@@ -263,25 +263,288 @@ def canon_bond(world, a: str, b: str) -> bool:
     return False
 
 
-_LETTER_TEMPLATES = [
-    "{sender} writes: I think of you often. The road is long and the world is wide, but your words are company.",
-    "{sender} writes: There is a quiet I have been keeping to myself. I wanted you to hear it, so I write.",
-    "{sender} writes: My long work goes on — {project}. I thought you should know it is still alive, and so am I.",
-    "{sender} writes: They say the distance between us is only a road. I would walk it, if the day allowed. Until then, this letter.",
-    "{sender} writes: I found myself thinking of you in {city}. Some things survive the miles. Write back when you can.",
+def letter_text(world, from_cid: str, to_cid: str, llm=None) -> str:
+    """A letter in the sender's own voice.
+
+    A model writes it when one is available — with the register, the bond and the hour in
+    front of it — and the composed fallback takes over otherwise. Either way there is no
+    fixed sentence frame: the old version had five templates and prefixed every one with
+    "`{sender} writes:`", which is exactly the machine cadence this avoids.
+    """
+    from src.core import voice as _voice
+    from src.world import social as _social
+
+    tier = _social.ties().tier(from_cid, to_cid) if from_cid != to_cid else "inner"
+    project = (PROJECTS.get(from_cid) or {}).get("title", "")
+    place = world.location_name(from_cid) or "the city"
+    period = getattr(world.clock, "period_name", "") or "hour"
+    if llm is not None:
+        try:
+            detail = _voice_detail(world, from_cid)
+            prompt = _voice.letter_prompt(
+                from_cid, world.name_of(from_cid), world.name_of(to_cid), tier,
+                place, period, project or "work I cannot put down", detail)
+            text = llm.chat(
+                [{"role": "system", "content": "You write as one person to another."},
+                 {"role": "user", "content": prompt}],
+                temperature=0.95, max_tokens=220).strip()
+            text = " ".join(text.split())
+            if _voice.accept_letter(text):
+                return text
+        except Exception:
+            pass
+    return _voice.letter_fallback(world, from_cid, to_cid, tier)
+
+
+def _voice_detail(world, cid: str) -> str:
+    """One true thing from the sender's own life, to give the letter a floor."""
+    try:
+        loc = world.location_name(cid)
+        here = [world.name_of(a) for a in world.agents_at(loc) if a != cid][:2]
+        if here:
+            return f"{' and '.join(here)} {'is' if len(here) == 1 else 'are'} here at the moment"
+        return f"the {getattr(world.clock, 'period_name', 'hour').lower()} is quiet and I am alone in {loc}"
+    except Exception:
+        return "the day has been long"
+
+
+# --------------------------------------------------------------------- #
+# Life projects — canon-grounded, long-term, per Heir.
+# --------------------------------------------------------------------- #
+PROJECTS: Dict[str, Dict] = {
+    "aglaea": {"title": "The unbroken loom", "goal": "weave the city's threads back into a single pattern", "steps": 5},
+    "anaxa": {"title": "A treatise on what is", "goal": "set down the Grove's truths before they are forgotten", "steps": 6},
+    "castorice": {"title": "The garden of the still", "goal": "tend the graves and the mourning places of Aidonia", "steps": 5},
+    "cerydra": {"title": "The scale rebalanced", "goal": "reaffirm the law of Okhema after the war", "steps": 5},
+    "cipher": {"title": "One last locked door", "goal": "find the one vault even she has never opened", "steps": 4},
+    "cyrene": {"title": "A story kept alive", "goal": "tell the old tales so the children remember", "steps": 4},
+    "dan-heng-permansor-terrae": {"title": "The Archiver's record", "goal": "record Amphoreus as it truly was, and as it is now", "steps": 6},
+    "evernight": {"title": "The garden of recollection", "goal": "gather the memories the world almost forgot", "steps": 5},
+    "hyacine": {"title": "The healer's path", "goal": "teach the Twilight Courtyard's healing to a new generation", "steps": 5},
+    "hysilens": {"title": "A song for the sea", "goal": "compose the requiem of the drowned city", "steps": 4},
+    "mydei": {"title": "The spear that guards", "goal": "forge a new order of guardians for Kremnos", "steps": 5},
+    "phainon": {"title": "A world at peace", "goal": "make sure the peace he fought for truly holds", "steps": 6},
+    "tribbie": {"title": "A thousand questions", "goal": "collect the people's questions and carry them to the gates", "steps": 5},
+}
+
+# --------------------------------------------------------------------- #
+# Canon-checked NPCs — ONLY characters who are alive and present in the
+# sanctuary's era. (e.g. Gorgo and Krateros are NOT here: Mydei slew his
+# father, and his mother died challenging Eurypon — dead characters never
+# appear. Trianne is likewise absent.) Each has a home city and a flavour.
+# --------------------------------------------------------------------- #
+NPCS = [
+    {"name": "Bartholos", "city": "Okhema", "role": "a merchant of odd goods and secrets",
+     "flavor": "Bartholos trades in what others overlook, and pays his debts in information."},
+    {"name": "Seliose", "city": "Grove of Epiphany", "role": "a gentle scholar of the Grove",
+     "flavor": "Seliose keeps Hyacine's old notes and tends the Grove's quiet corners."},
+    {"name": "Noldus", "city": "Janusopolis", "role": "a keeper of the gates",
+     "flavor": "Noldus knows every threshold in Janusopolis and greets every traveler by name."},
+    {"name": "Researcher Eikura Shuu", "city": "Okhema", "role": "a visiting researcher",
+     "flavor": "Eikura Shuu studies Amphoreus' ruins and fills notebooks with tireless questions."},
+    {"name": "Mem", "city": "Aedes Elysiae", "role": "a small companion who remembers for others",
+     "flavor": "Mem drifts at the village's edge, holding memories the world has dropped."},
+    {"name": "Theodosia", "city": "Styxia", "role": "a quiet undertaker's apprentice",
+     "flavor": "Theodosia lays the departed to rest and speaks to them as she works."},
 ]
 
+# --------------------------------------------------------------------- #
+# Rumors & the visitor's echo
+# --------------------------------------------------------------------- #
+def add_rumor(world, character_id: str, text: str, source: str = ""):
+    """Record a rumor in a Heir's ledger (freshest first, capped)."""
+    ledger = world.rumors.setdefault(character_id, [])
+    if len(text) > 220:
+        text = text[:217] + "..."
+    ledger.insert(0, {"text": text, "source": source, "fidelity": 1.0,
+                      "ts": world.clock.format_short()})
+    del ledger[6:]  # keep the six most recent
 
-def letter_text(world, from_cid: str, to_cid: str) -> str:
-    """A short letter in the sender's voice (varied, canon-flavored)."""
-    p = PROJECTS.get(from_cid, {})
-    key = sum(ord(c) for c in from_cid + to_cid)
-    tpl = _LETTER_TEMPLATES[key % len(_LETTER_TEMPLATES)]
-    return tpl.format(
-        sender=world.name_of(from_cid),
-        project=p.get("title", "the work I carry"),
-        city=world.location_name(from_cid),
-    )
+
+def rumors_for(world, character_id: str, limit: int = 3) -> List[str]:
+    """The freshest rumors this Heir currently believes (fidelity >= 0.35)."""
+    out = []
+    for r in world.rumors.get(character_id, []):
+        if r.get("fidelity", 1.0) >= 0.35 and len(out) < limit:
+            out.append(r["text"])
+    return out
+
+
+def _nest_depth(text: str) -> int:
+    """How many hands a rumor has passed through ('told me' hops)."""
+    return text.count("told me:")
+
+
+def spread_rumors(world, from_cid: str, to_cid: str):
+    """One Heir tells another what they've heard; the telling degrades it.
+    Nested tellings are capped at two hops so chains cannot grow forever."""
+    if from_cid == to_cid:
+        return
+    for r in world.rumors.get(from_cid, [])[:3]:
+        fidelity = r.get("fidelity", 1.0) * 0.7
+        if fidelity < 0.35:
+            continue
+        text = r["text"]
+        if _nest_depth(text) < 2:
+            text = f"{world.name_of(from_cid)} told me: {text}"
+        else:
+            text = text[:160]
+        add_rumor(world, to_cid, text, source=from_cid)
+        # keep fidelity from the original rumor, not reset
+        for rr in world.rumors.get(to_cid, []):
+            if rr["text"] == text:
+                rr["fidelity"] = fidelity
+                break
+
+
+def visitor_echo(world, character_id: str, note: str) -> str:
+    """After the star-stranger talks with a Heir, the world notices.
+    At most one echo per Heir per day — the world does not gossip about
+    every word — and repeated flashes are deduped."""
+    today = world.clock.format_short()
+    if world.visitor_echo_ts.get(character_id) == today:
+        return ""
+    world.visitor_echo_ts[character_id] = today
+    rumor = (f"The star-stranger met with {world.name_of(character_id)} — {note}")
+    add_rumor(world, character_id, rumor, source="the star-stranger")
+    # the Keeper's news catches it
+    flash = world.ambient.setdefault("news_flash", [])
+    if len(flash) < 5 and not any(f.get("text") == rumor for f in flash):
+        flash.append({"text": rumor, "ts": today})
+    return rumor
+
+
+def teaching_rumor(world, character_id: str, topic: str):
+    """A taught-and-accepted thing spreads (degraded) to adjacent Heirs."""
+    rumor = (f"the star-stranger taught {world.name_of(character_id)} something "
+             f"of the world beyond the stars — {topic}")
+    add_rumor(world, character_id, rumor, source="the star-stranger")
+    record_learning(world, character_id, topic, source="the star-stranger")
+    for other in adjacent(world, character_id):
+        spread_rumors(world, character_id, other)
+        record_learning(world, other, topic,
+                        source=world.name_of(character_id), secondhand=True)
+
+
+def record_learning(world, character_id: str, topic: str, source: str = "",
+                    secondhand: bool = False):
+    """A thing the Heir has been taught or told of the world beyond the stars.
+    It persists (no decay) so it can surface again weeks later — firsthand
+    knowledge outranks secondhand, and a repeated hearing refreshes it. The
+    same learning also widens the Heir's knowledge bank (src/core/horizons.py)."""
+    try:
+        from src.core import horizons as _hz
+        _hz.record(world, None, character_id, topic, source=source,
+                   kind=("shared" if secondhand else "taught"))
+    except Exception:
+        pass
+    ledger = world.learned.setdefault(character_id, [])
+    for item in ledger:
+        if item["topic"].lower() == topic.lower():
+            if not item.get("secondhand"):
+                return  # already holds it firsthand — nothing to improve
+            if not secondhand:
+                item["secondhand"] = False
+            item["ts"] = world.clock.format_short()
+            item["source"] = source
+            return
+    ledger.insert(0, {"topic": topic, "source": source,
+                      "secondhand": secondhand,
+                      "ts": world.clock.format_short()})
+    del ledger[8:]  # keep the eight most recent
+
+
+def learned_items(world, character_id: str, limit: int = 3) -> List[Dict]:
+    """Raw ledger entries (for spreading during encounters)."""
+    return world.learned.get(character_id, [])[:limit]
+
+
+def learned_for(world, character_id: str, limit: int = 3) -> List[str]:
+    """Readable lines for the Heir's perception / chat context."""
+    out = []
+    for item in world.learned.get(character_id, []):
+        if len(out) >= limit:
+            break
+        if item.get("secondhand"):
+            src = f" from {item['source']}" if item.get("source") else ""
+            out.append(f"You were told of {item['topic']}{src} — secondhand, not fully")
+        else:
+            out.append(f"You were taught {item['topic']} by the star-stranger")
+    return out
+
+
+def adjacent(world, character_id: str) -> List[str]:
+    """Heirs physically in the same city as `character_id` (not travelling)."""
+    loc = world.location_name(character_id)
+    return [c for c in world.agents_at(loc) if c != character_id
+            and not world.is_traveling(c)]
+
+
+# --------------------------------------------------------------------- #
+# Dynamic relationships (a small drift overlay on the canon registry)
+# --------------------------------------------------------------------- #
+def adjust_relationship(world, a: str, b: str, delta: int):
+    key = "|".join(sorted([a, b]))
+    cur = world.relationship_delta.get(key, 0)
+    world.relationship_delta[key] = max(-3, min(3, cur + delta))
+
+
+def relationship_delta_of(world, a: str, b: str) -> int:
+    return world.relationship_delta.get("|".join(sorted([a, b])), 0)
+
+
+def relationships_block(world) -> str:
+    """A compact 'how your bonds stand' block for the chat (drift overlay)."""
+    lines = []
+    for key, delta in world.relationship_delta.items():
+        if delta == 0:
+            continue
+        a, b = key.split("|")
+        na, nb = world.name_of(a), world.name_of(b)
+        if delta > 0:
+            lines.append(f"- You and {nb} have grown closer of late (bond +{delta}).")
+        else:
+            lines.append(f"- You and {nb} have drifted apart of late (bond {delta}).")
+    if lines:
+        return "# How your bonds stand\n" + "\n".join(lines)
+    return ""
+
+
+# --------------------------------------------------------------------- #
+# Letters
+# --------------------------------------------------------------------- #
+def compose_letter(world, from_cid: str, to_cid: str, text: str):
+    """A letter between Heirs — logged, kept, remembered by both."""
+    entry = {
+        "from": from_cid, "to": to_cid,
+        "from_name": world.name_of(from_cid), "to_name": world.name_of(to_cid),
+        "text": text, "ts": world.clock.format_short(),
+    }
+    world.letters.append(entry)
+    del world.letters[:-30]
+    return entry
+
+
+def _norm(name: str) -> str:
+    return "".join(ch for ch in (name or "").lower() if ch.isalnum())
+
+
+def canon_bond(world, a: str, b: str) -> bool:
+    """Do these two Heirs share a bond in the canon registry? (read-only —
+    the static registry itself is never modified.)"""
+    try:
+        from src.core.relationships import HEIR_RELATIONSHIPS
+    except Exception:
+        return False
+    na, nb = _norm(world.name_of(a)), _norm(world.name_of(b))
+    for e in HEIR_RELATIONSHIPS.get(a, []):
+        if _norm(e.get("name")) == nb:
+            return True
+    for e in HEIR_RELATIONSHIPS.get(b, []):
+        if _norm(e.get("name")) == na:
+            return True
+    return False
+
 
 
 # --------------------------------------------------------------------- #

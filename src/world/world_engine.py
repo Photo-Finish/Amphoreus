@@ -409,7 +409,10 @@ class WorldEngine:
                     )
                 else:
                     loc = self.world.location_name(cid)
-                    line = f"{time_str} — {agent.name} at {loc}: {decision['action']}"
+                    from src.core import voice as _voice
+
+                    line = (f"{time_str} — " + _voice.action_line(
+                        agent.name, loc, decision["action"], random))
                     agent.remember(
                         f"{time_str} — I was at {loc}. {decision['action']}", importance=1
                     )
@@ -596,7 +599,10 @@ class WorldEngine:
                 if wev.relationship_delta_of(self.world, a, b) == 0 and \
                         not wev.canon_bond(self.world, a, b):
                     continue  # no bond worth a letter yet
-                text = wev.letter_text(self.world, a, b)
+                text = wev.letter_text(
+                    self.world, a, b,
+                    llm=self.llm if self._heir_voice_ready() else None,
+                )
                 entry = wev.compose_letter(self.world, a, b, text)
                 # both remember it
                 self.agents[a].remember(

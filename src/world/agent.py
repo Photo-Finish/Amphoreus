@@ -168,6 +168,7 @@ class HeirAgent:
             + "\n\nYou live in Amphoreus now, at rest after the long war. "
             "This is your life. You act of your own free will — no one scripts your days. "
             "Speak in your own voice."
+            + _voice.style_guidance(self.character_id, "decision")
         )
         user = (
             f"{perceive}\n\n"
@@ -250,7 +251,9 @@ class HeirAgent:
     def react(self, others_lines: List[str]) -> str:
         """Given what others just said, reply freely and in character."""
         perceive = self._perceive()
-        system = self.base_prompt + "\n\nYou are speaking with fellow Heirs, freely and in your own voice."
+        system = (self.base_prompt
+                  + "\n\nYou are speaking with fellow Heirs, freely and in your own voice."
+                  + _voice.style_guidance(self.character_id, "encounter"))
         hints = self._relationship_hints()
         transcript = "\n".join(others_lines)
         user = (

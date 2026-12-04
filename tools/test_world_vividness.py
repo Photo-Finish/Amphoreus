@@ -79,13 +79,16 @@ assert wev.canon_bond(ws, "mydei", "phainon"), "mydei~phainon canon-bonded"
 assert not wev.canon_bond(ws, "hysilens", "cyrene"), "hysilens~cyrene NOT bonded"
 print("relationships + canon_bond OK")
 
-# --- letters (direct + templates) ---
+# --- letters (direct + composed voice) ---
 e = wev.compose_letter(ws, "mydei", "tribbie", "I think of your questions.")
 assert ws.letters and e["to"] == "tribbie"
 lt1 = wev.letter_text(ws, "mydei", "phainon")
 lt2 = wev.letter_text(ws, "mydei", "tribbie")
-assert lt1 and "Mydei" in lt1 and lt1 != lt2, (lt1, lt2)
-print("letters + varied templates OK")
+# a letter is the sender's own words now: no "Name writes:" frame, and no two the same
+assert lt1 and lt2 and lt1 != lt2, (lt1, lt2)
+assert "writes:" not in lt1 and "writes:" not in lt2, (lt1, lt2)
+assert len(lt1) > 40 and len(lt2) > 40
+print("letters in the sender's own voice OK")
 
 # --- projects ---
 random.seed(7)

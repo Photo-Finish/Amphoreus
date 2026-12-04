@@ -23,7 +23,7 @@ def check(label: str, ok: bool, detail: str = "") -> None:
         FAILS.append(label)
 
 
-EVERYONE = ["aglaea", "anaxa", "castorice", "cerydra", "cipher", "cyrene", "dan-heng",
+EVERYONE = ["aglaea", "anaxa", "castorice", "cerydra", "cipher", "cyrene", "dan-heng-permansor-terrae",
             "evernight", "hyacine", "hysilens", "mydei", "phainon", "tribbie"]
 
 
