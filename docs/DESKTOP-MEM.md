@@ -170,3 +170,48 @@ limitation inside `pythonw.exe` (which ships a system-DPI manifest that cannot b
 from Python), not a font problem. The documented fallback is: pixel fonts stay (crisp), the
 card is given a fixed size, and the complete fix needs a launcher with a per-monitor-aware
 manifest. `src/desktop/dpi.py` measures and exposes the scale so that change is contained.
+
+## Update — 2026-12-04, later the same session
+
+**The card is real frosted glass.** It is a layered window with per-pixel alpha
+(`UpdateLayeredWindow`): each render captures the desktop behind it (`BitBlt`), blurs it
+(Gaussian, radius 10), blends it 55/45 with an ambient palette, then draws the text and a rim
+at full opacity. The palette is chosen from the sampled backdrop's luminance, so it is a light
+card with dark text over a white page and a dark card with pale text over the IDE. Acrylic was
+tried first and abandoned: Tk paints an opaque widget background, so DWM could never show
+through it, and the tint turned the card invisible on white.
+
+**What the card shows** — five lines, 16/15 px, no bars:
+
+```
+Membrance · Week 1 Day 2
+Curtain-Fall Hour · next 3h 21m
+CPU   7%   RAM 15.5/31.4G
+GPU   0%  0.4/8.0G  52°C
+● running · gemma4
+```
+
+The iGPU is deliberately absent; the Monitor still lists both adapters.
+
+**Refresh policy.** Animation and card drawing are event-driven: a gesture or a second of
+hardware sampling is what causes a render. The hardware sample (`nvidia-smi` + Ollama's
+`/api/ps`) runs on a worker thread every 1000 ms and is skipped while a drag is in progress,
+because sampling on the UI thread was what made dragging stutter.
+
+**Dragging.** A grab hides the card; motion moves only Mem with `SetWindowPos`; on release she
+is clamped to the screen and the card is placed, repainted and shown at her new position. The
+card is never carried, which is why it can no longer be left behind.
+
+**Placement.** `layout.place()` clamps Mem inside the screen (6 px margin), puts the card on her
+right when it fits, flips it to her left at the right border, and clamps it vertically.
+
+**Priority.** A fullscreen app (per `SHQueryUserNotificationState`) hides Mem *and* the card
+together; both return when it ends. Hiding to tray does the same.
+
+**Interactions** are intentionally minimal: drag, right-click menu, hide to tray, the Monitor.
+The period routine remains (she sleeps at Curtain-Fall), because the calendar says so rather
+than the visitor.
+
+**Known open items.** The generated-expression pipeline is blocked: cu126 PyTorch has no
+SlerAllweiss kernels for Blackwell (sm_120), so `tools/gen_mem_states.py` cannot run until the
+cu128 wheel is installed; `art.py` already prefers `assets/pet/mem_states/*.png` when present.

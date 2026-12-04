@@ -55,3 +55,23 @@ Models (13.16 GB): `gemma4:e4b` (voice, engine, eyes) and `gemma3n` (ears).
 4. **Disk**: D: is the model store; C: holds the user profile. Watch D: before pulls.
 5. **Mem's tray menu** is the only way to stop everything; the Startup VBS restores both at
    logon.
+
+## Later in the same session (dialogue log, part two)
+
+| # | request | outcome | commit |
+|---|---|---|---|
+| 16 | *"More interactive features of Mem … not only love hearts"* | hold-to-pet, double-click hop, greeting, glances, waking, persistent bond — later trimmed again per request 24. | `e27fb69` |
+| 17 | *"Automatically examine the position of Mem … shift the text when near the border"* | `layout.place()`: clamp Mem, card right, **flip left at the right border**, clamp vertically; nine checks. | `82b6430` |
+| 18 | *"Mem should be as the calendar suggests (sleeping at 幕匿时)"* | `PERIOD_BEHAVIOUR`: Entry stretches, Lucid watches, Action hops, Parting watches the road, Curtain-Fall sleeps. | `7f55ea8` |
+| 19 | *"Generate different pictures for different status"* | no local generator existed; SD-Turbo installed (cu126) and **generation failed** on sm_120; CPU fallback hung. Open. | `ed42317` |
+| 20 | *"Textbox backdrop should follow ambient colour"* | `ambience.py`: sample the desktop, pick a light/dark palette, then acrylic → **invisible on white**, so acrylic dropped and a rim added. | `e3a8e31`, `6d37f3e` |
+| 21 | *"Fullscreen browser … Mem still pops up"* | priority via `SHQueryUserNotificationState`, not a foreground-rect compare (which also matched maximised windows). | `e3a8e31` |
+| 22 | *"I need it to be just like frosted glass"* | `frost.py`: layered window, real backdrop blur and tint; this is the version that reads as glass. | `6167c63` |
+| 23 | *"Textbox should be with Mem … stutter, displacement, abrupt absence"* | card re-renders only on change, glass capture throttled, placement against the real window rect. | `556df88` |
+| 24 | *"Delete all user-interactive Mem movements other than dragging, right-click, tray"* | pat, stroke, hold, hop, greeting, glances removed; drag stutter traced to the 1 s sampler on the UI thread. | `62ba5b1` |
+| 25 | *"Stutter still occurs for the chatbox"* | the glass render is skipped while dragging: 0 renders in a 40-step drag, 1 on release. | `b6ed0a8` |
+| 26 | *"Still no good" (card drifted away)* | the card is no longer carried: it hides on grab and is re-attached where Mem lands (verified pet 2407,1235 / card 2180,1249). | `b3fa775` |
+
+**Open items at handoff.** Generated expressions need the cu128 PyTorch wheel (cu126 has no
+sm_120 kernels); the card's line-height and glass quality are accepted; the iGPU is shown only
+in the Monitor.
