@@ -342,37 +342,62 @@ class PetApp:
         self.card.overrideredirect(True)
         self.card.attributes("-topmost", True)
         self.card.configure(bg=BG)
-        pad = tk.Frame(self.card, bg=BG, padx=5, pady=3)
-        pad.pack(fill="both", expand=True)
-        font = dpi.font(7)
-        bold = dpi.font(7, bold=True)
-        self.l_cal = tk.Label(pad, text="—", bg=BG, fg=FG, font=bold, anchor="w")
-        self.l_cal.pack(fill="x")
-        self.l_period = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
-        self.l_period.pack(fill="x")
-        self.l_usage = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
-        self.l_usage.pack(fill="x")
-        self.l_gpu = tk.Label(pad, text="—", bg=BG, fg=DIM, font=font, anchor="w")
-        self.l_gpu.pack(fill="x")
-        self.l_state = tk.Label(pad, text="● —", bg=BG, fg=DIM, font=font, anchor="w",
-                                cursor="hand2")
-        self.l_state.pack(fill="x", anchor="w")
-        self.l_state.bind("<Button-1>", lambda _e: self.toggle_world())
-        self._update_card()          # give it its text before it is sized
+        self.card_img = tk.Label(self.card, bd=0, bg=BG, highlightthickness=0)
+        self.card_img.pack()
+        self._card_photo = None
+        self._card_lines: list = []
+        self._render_card()
         self._place_card()
 
-    def _fit_card(self) -> None:
-        """Size the card to its text. Requests are scaled by the OS (x0.667 here), so the
-        measured content size is multiplied back by the DPI scale to land at the same size."""
+    def _card_fonts(self):
+        from PIL import ImageFont
+
         try:
-            self.card.update_idletasks()
-            w = self.card.winfo_reqwidth()
-            h = self.card.winfo_reqheight()
-            if w <= 1 or h <= 1:
-                return
-            k = dpi.scale() or 1.0
-            self.card.geometry(f"{round(w * k)}x{round(h * k)}+"
-                               f"{int(self.pos[0] + self.pet_w + 2)}+"
+            head = ImageFont.truetype(r"C:\Windows\Fonts\segoeuib.ttf", 15)
+            body = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 14)
+        except Exception:
+            head = body = ImageFont.load_default()
+        return head, body
+
+    def _render_card(self) -> None:
+        """Draw the card as one RGBA image (background, then the lines, then the dot)."""
+        from PIL import Image, ImageDraw
+
+        head, body = self._card_fonts()
+        lines = self._card_lines or [("Membrance", "head"), ("", "body")]
+        pad = dpi.px(6)
+        gap = dpi.px(3)
+        try:
+            probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+            widths = []
+            heights = []
+            for text, kind in lines:
+                font = head if kind == "head" else body
+                box = probe.textbbox((0, 0), text or " ", font=font)
+                widths.append(box[2] - box[0])
+                heights.append(box[3] - box[1])
+            w = max(widths) + pad * 2
+            h = sum(heights) + gap * (len(lines) - 1) + pad * 2
+        except Exception:
+            w, h = dpi.px(180), dpi.px(90)
+        img = Image.new("RGBA", (max(w, dpi.px(120)), max(h, dpi.px(60))), (34, 27, 36, 235))
+        draw = ImageDraw.Draw(img)
+        y = pad
+        for text, kind in lines:
+            font = head if kind == "head" else body
+            colour = FG if kind == "head" else DIM
+            if kind == "state":
+                colour = GOOD if text.startswith("● running") else BAD
+            draw.text((pad, y), text, font=font, fill=colour)
+            box = draw.textbbox((pad, y), text or " ", font=font)
+            y = box[3] + gap
+        self._card_photo = ImageTk.PhotoImage(_keyed(img))
+        self.card_img.configure(image=self._card_photo)
+
+    def _fit_card(self) -> None:
+        """Position the card and let Tk size it to its text (no request, no assumption)."""
+        try:
+            self.card.geometry(f"+{int(self.pos[0] + self.pet_w + 2)}+"
                                f"{int(self.pos[1] + 14)}")
         except Exception:
             pass
@@ -522,23 +547,21 @@ class PetApp:
         if " · " in line:
             parts = line.split(" · ")
             line = f"{parts[1].replace('Month of ', '')} · {parts[2]} {parts[3]}"
-        self.l_cal.configure(text=line)
-        self.l_period.configure(text=f"{s.period_name or "—"} · next {status.hhmmss(s.next_period_s)}")
-        self.l_usage.configure(text=f"CPU {s.cpu_pct:.0f}%   RAM {s.ram_pct:.0f}%")
         gpus = s.gpus or []
         dgpu = next((g for g in gpus if g.kind == "dgpu"), None)
         igpu = next((g for g in gpus if g.kind == "igpu"), None)
-        parts = []
-        if dgpu:
-            parts.append(_fmt_gpu(dgpu))
-        if igpu:
-            parts.append(_fmt_gpu(igpu))
-        self.l_gpu.configure(text=" · ".join(parts) if parts else "GPU n/a")
+        gpu_text = " · ".join(filter(None, [
+            _fmt_gpu(dgpu) if dgpu else "", _fmt_gpu(igpu) if igpu else ""])) or "GPU n/a"
         model = s.resident_model.name.split(":")[0] if s.resident_model else _configured_model(s)
-        if s.engine_alive:
-            self.l_state.configure(text=f"● running · {model}", fg=GOOD)
-        else:
-            self.l_state.configure(text="● stopped · click to start", fg=BAD)
+        state = f"● running · {model}" if s.engine_alive else "● stopped · click to start"
+        self._card_lines = [
+            (line, "head"),
+            (f"{s.period_name or '—'} · next {status.hhmmss(s.next_period_s)}", "body"),
+            (f"CPU {s.cpu_pct:.0f}%   RAM {s.ram_pct:.0f}%", "body"),
+            (gpu_text, "body"),
+            (state, "state"),
+        ]
+        self._render_card()
         self._fit_card()
 
     def _update_monitor(self) -> None:

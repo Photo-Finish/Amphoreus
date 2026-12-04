@@ -1105,3 +1105,12 @@
   at handoff `nGPU 8% 4.8/8.0G` with `gemma4:e4b` resident — and VRAM drops back when the
   model unloads. The near-zero reading at 09:39 was a failed tick: the calls returned empty,
   so almost no GPU work happened, which is what prompted the empty-line guard above.
+- **The card is drawn as an image, not as Tk text widgets.** Tk sized a stack of labels
+  inconsistently across DPI contexts (text clipped when the window manager shrank requests,
+  slack when it did not), which is why the margin kept coming back. The card is now one RGBA
+  image rendered with PIL at exact pixel sizes and shown in a single Label — the same
+  mechanism that sizes Mem herself 1:1 — so an empty margin is no longer possible by
+  construction. Open item: the Segoe UI font lookup falls back to PIL's default in some
+  launches, which makes the card smaller than the 14 px it asks for; the fix is to resolve
+  the font through `PIL.ImageFont.truetype(\"segoeui.ttf\", 14)` and synthesise the bold head
+  with a stroke instead of a separate bold file.
