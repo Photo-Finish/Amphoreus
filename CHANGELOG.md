@@ -1086,3 +1086,7 @@
   DPI conversion turns into the physical size); the text is now left-aligned inside the card
   and no longer clips. Monitor body text 9 → 10 pt, log 8 → 9 pt, menu 8 → 9 pt, and the
   supervisor panel's wrap widened to match.
+- **The card shows the day's period, and its margins are gone.** The countdown line now
+  carries the Light Calendar period ("Action Hour · next 2h 57m"), and the box was trimmed
+  from 400×153 to **227×140 physical** (request 340×210) with padding 5/3, so there is no
+  empty margin and nothing clips.

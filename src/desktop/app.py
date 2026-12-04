@@ -342,7 +342,7 @@ class PetApp:
         self.card.overrideredirect(True)
         self.card.attributes("-topmost", True)
         self.card.configure(bg=BG)
-        pad = tk.Frame(self.card, bg=BG, padx=7, pady=5)
+        pad = tk.Frame(self.card, bg=BG, padx=5, pady=3)
         pad.pack(fill="both", expand=True)
         font = dpi.font(7)
         bold = dpi.font(7, bold=True)
@@ -361,7 +361,7 @@ class PetApp:
         self._place_card()
 
     def _place_card(self) -> None:
-        self.card.geometry(f"600x230+{int(self.pos[0] + self.pet_w + 4)}+"
+        self.card.geometry(f"340x210+{int(self.pos[0] + self.pet_w + 4)}+"
                            f"{int(self.pos[1] + 22)}")
 
     # ---------------------------------------------------------------- menu
@@ -507,7 +507,7 @@ class PetApp:
             parts = line.split(" · ")
             line = f"{parts[1].replace('Month of ', '')} · {parts[2]} {parts[3]}"
         self.l_cal.configure(text=line)
-        self.l_period.configure(text=f"next period {status.hhmmss(s.next_period_s)}")
+        self.l_period.configure(text=f"{s.period_name or "—"} · next {status.hhmmss(s.next_period_s)}")
         self.l_usage.configure(text=f"CPU {s.cpu_pct:.0f}%   RAM {s.ram_pct:.0f}%")
         gpus = s.gpus or []
         dgpu = next((g for g in gpus if g.kind == "dgpu"), None)
