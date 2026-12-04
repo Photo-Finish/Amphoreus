@@ -1184,3 +1184,12 @@
   tint, and draws the text and a rounded rim at full opacity on top. So the "glass" is the
   actual backdrop, blurred and tinted, with crisp text over it — and no opaque plate to go
   white on a white page.
+- **The card no longer lags or drifts.** It used to re-capture and re-blur the whole backdrop
+  on every 2 s refresh, on the Tk thread, which is what produced the stutter; it also placed
+  itself against an *assumed* pet size, so the real window (which Windows has been sizing
+  differently) left a gap. Placement now reads the pet's real window rect from Win32, and the
+  card only re-renders when its text, palette or position actually changes, with the glass
+  capture throttled to once every 10 s.
+- **The iGPU line is honest.** Windows exposes no utilisation percentage for the integrated
+  adapter through the APIs the pet uses; the figure was its 2.0 GB of memory, and now says so
+  (`iGPU 2.0G mem`) instead of looking like a usage reading.

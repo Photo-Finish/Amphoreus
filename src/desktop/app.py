@@ -107,7 +107,7 @@ def _fmt_gpu(g: status.GpuDevice) -> str:
     if g.kind == "dgpu":
         used = f"{g.used_gb:.1f}" if g.used_gb is not None else "—"
         return f"nGPU {g.util if g.util is not None else '—'}% {used}/{g.vram_gb:.1f}G"
-    return f"iGPU {g.vram_gb:.1f}G"
+    return f"iGPU {g.vram_gb:.1f}G mem"
 
 
 class PetApp:
@@ -239,9 +239,20 @@ class PetApp:
     def _place_pet(self) -> None:
         """Clamp Mem to the screen, then put the card on the side that fits."""
         sw, sh = self._screen()
+        import ctypes
+
+        try:
+            hwnd = ctypes.windll.user32.GetAncestor(self.pet.winfo_id(), 2)
+            rect = ctypes.wintypes.RECT()
+            ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            real = (rect.right - rect.left, rect.bottom - rect.top)
+            at = (rect.left, rect.top)
+        except Exception:
+            real, at = (self.pet_w, self.pet_h), (self.pos[0], self.pos[1])
+        if real[0] <= 1 or real[1] <= 1:
+            real = (self.pet_w, self.pet_h)
         (px_, py_), (cx_, cy_), side = layout.place(
-            (self.pos[0], self.pos[1]), (self.pet_w, self.pet_h),
-            self._card_size(), (sw, sh))
+            at, real, self._card_size(), (sw, sh))
         self.pos = [px_, py_]
         self._card_pos = (cx_, cy_)
         self._card_side = side
@@ -665,10 +676,16 @@ class PetApp:
             (gpu_text, "body"),
             (state, "state"),
         ]
-        self._render_card()
-        self._place_pet()
-        self._fit_card()
-        self._apply_glass()
+        signature = (tuple(self._card_lines), getattr(self, "_card_dark", None))
+        now = time.time()
+        moved = getattr(self, "_card_sig_pos", None) != (self.pos[0], self.pos[1])
+        due = now - getattr(self, "_frost_ts", 0.0) > 10.0
+        if signature != getattr(self, "_card_sig", None) or moved or due:
+            self._place_pet()
+            self._render_card()
+            self._card_sig = (tuple(self._card_lines), getattr(self, "_card_dark", None))
+            self._card_sig_pos = (self.pos[0], self.pos[1])
+            self._frost_ts = now
 
     def _update_monitor(self) -> None:
         s = self.snap
