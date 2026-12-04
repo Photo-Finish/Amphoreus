@@ -119,7 +119,7 @@ def _meteor_frame(w: int, h: int, t: float, *, colour=(255, 226, 196),
     alpha = np.zeros((h, w), dtype=np.float32)
     ys = np.arange(h, dtype=np.float32)[:, None]
     xs = np.arange(w, dtype=np.float32)[None, :]
-    base_r = max(1.4, w * 0.0026)
+    base_r = max(3.0, w * 0.007)
     for i in range(steps):
         s_ = head - i * 0.0030
         if not (0.0 <= s_ <= 1.0):
@@ -136,11 +136,11 @@ def _meteor_frame(w: int, h: int, t: float, *, colour=(255, 226, 196),
         hx = x0 + (x1 - x0) * s_head
         hy = y0 + (0.60 * h - y0) * s_head + bend * math.sin(math.pi * s_head)
         d2 = (xs - hx) ** 2 + (ys - hy) ** 2
-        alpha += np.exp(-d2 / (2.0 * (base_r * 1.25) ** 2)) * 1.4
+        alpha += np.exp(-d2 / (2.0 * (base_r * 2.0) ** 2)) * 1.6
     if float(alpha.max()) <= 0.0:
         return Image.new("RGBA", (w, h), (0, 0, 0, 0))
     img = _rgba(np.clip(alpha, 0.0, 1.0), colour)
-    return _bloom(img, max(2, int(w * 0.004)))
+    return _bloom(img, max(3, int(w * 0.008)))
 
 
 def _moon_frame(w: int, h: int, t: float, *, colour=(214, 92, 104),
@@ -218,7 +218,7 @@ def _dawn_frame(w: int, h: int, t: float, *, bright: bool = True) -> Image.Image
 # ------------------------------------------------------------------ the window
 class SkyOverlay:
     def __init__(self, root, top, *, on_log=None, compact: bool = True,
-                 compact_size=(420, 300)):
+                 compact_size=(760, 560)):
         self.root = root
         self.top = top
         self.on_log = on_log
@@ -390,7 +390,7 @@ class SkyOverlay:
             colour = (236, 226, 255) if key == "meteoric-eagle" else (255, 226, 196)
             img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             img = Image.alpha_composite(img, _meteor_frame(
-                w, h, t, colour=colour, period=6.0 if key == "meteoric-eagle" else 4.5,
+                w, h, t, colour=colour, period=9.0 if key == "meteoric-eagle" else 7.0,
                 seed=3 if key == "meteoric-eagle" else 1))
         elif key == "thief-star-crimson":
             img = Image.new("RGBA", (w, h), (0, 0, 0, 0))

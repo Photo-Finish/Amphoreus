@@ -1296,3 +1296,4 @@
   raising.
 - **Wonders are objects, not a takeover.** The sky overlay defaults to a compact 420x300 layered window near the top of the screen (`compact=False` keeps the old full-screen behaviour), so an event shows its own motion and effects without covering the desktop.
 - **Previews no longer depend on the astronomy switch** (a preview now forces `_enabled` for its duration), and the menu gained **Preview Thief Star**, which previews `thief-star-crimson` (falling back to `thief-star`) directly instead of whatever happens to be next in the schedule.
+- **Wonders are larger and slower so they read as movement**: the compact sky window grew from 420x300 to **760x560**, the meteor trail radius from `w*0.0026` to `w*0.007` (minimum 3 px instead of 1.4), the head core doubled, the bloom widened, and the Thief Star period went from 4.5 s to **7.0 s** (9.0 s for the Meteoric Eagle) so the sweep is followed rather than glimpsed.
