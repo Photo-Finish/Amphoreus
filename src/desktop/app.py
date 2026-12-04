@@ -582,6 +582,7 @@ class PetApp:
         self.menu.add_command(label="Astronomy: on", command=self._menu(self.toggle_astronomy))
         self.menu.add_command(label="Preview next wonder", command=self._menu(self.preview_wonder))
         self.menu.add_command(label="Next wonder…", command=self._menu(self.show_next_wonder))
+        self.menu.add_command(label="Preview Thief Star", command=self._menu(self.preview_thief_star))
         self.menu.add_command(label="Astronomy log…", command=self._menu(self.open_astronomy_log))
         self.menu.add_separator()
         self.menu.add_command(label="Hide to tray", command=self._menu(self.hide_all))
@@ -1000,6 +1001,18 @@ class PetApp:
         self.sky.preview(current.key, 15.0)
         astronomy.log_event(current, begin or _dt.now(), "previewed")
         self.root.after(15500, self.sky.clear)      # never leave a full-screen overlay up
+
+    def preview_thief_star(self) -> None:
+        """Preview the Thief Star directly, whatever else is scheduled."""
+        from datetime import datetime as _dt
+
+        entry = next((e for e in astronomy.EVENTS if e.key == "thief-star-crimson"),
+                     None) or next((e for e in astronomy.EVENTS if e.key == "thief-star"), None)
+        if entry is None:
+            return
+        self.sky.preview(entry.key, 15.0)
+        astronomy.log_event(entry, _dt.now(), "previewed")
+        self.root.after(15500, self.sky.clear)
 
     def show_next_wonder(self) -> None:
         from datetime import datetime as _dt

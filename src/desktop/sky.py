@@ -340,6 +340,8 @@ class SkyOverlay:
         event = next((e for e in astronomy.EVENTS if e.key == key), None)
         if event is None:
             return False
+        # a preview is explicit: show it even if the automatic sky is switched off
+        self._enabled = True
         self._preview = (event, time.time() + seconds)
         self._last_key = None
         return True

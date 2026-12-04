@@ -1295,3 +1295,4 @@
   next wonder, astronomy log, low power on/off, auto-heal on/off): every one completed without
   raising.
 - **Wonders are objects, not a takeover.** The sky overlay defaults to a compact 420x300 layered window near the top of the screen (`compact=False` keeps the old full-screen behaviour), so an event shows its own motion and effects without covering the desktop.
+- **Previews no longer depend on the astronomy switch** (a preview now forces `_enabled` for its duration), and the menu gained **Preview Thief Star**, which previews `thief-star-crimson` (falling back to `thief-star`) directly instead of whatever happens to be next in the schedule.
