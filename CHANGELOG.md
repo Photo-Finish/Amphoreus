@@ -1279,3 +1279,9 @@
 - **The Life tab's lines are pre-wrapped in Python** (96 columns, continuation indented under the
   label), because word wrap in the widget still depended on the pane's computed width and that
   kept clipping. Verified: the longest inserted line is 95 characters.
+- **The Life tab was truncating the text itself**, not the display: the anecdotes and messages
+  were sliced with `[:90]` and `[:80]` when read from the logs, so letters ended mid-sentence
+  ("I thought you should"). The slices are gone, anecdote lines that arrive as lists are joined
+  with spaces, and the pre-written wrap does the line breaking. Verified: full sentences now
+  end the entries ("...should know it is still alive, and so am I.", "...you to hear it, so I
+  write.").

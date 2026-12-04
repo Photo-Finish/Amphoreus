@@ -900,7 +900,10 @@ class PetApp:
                 for line in lines:
                     d = json.loads(line)
                     who = str(d.get("heir", "?")).title()
-                    text = str(d.get("lines") or d.get("title") or "")[:90]
+                    raw = d.get("lines") or d.get("title") or ""
+                    if isinstance(raw, (list, tuple)):
+                        raw = " ".join(str(x) for x in raw)
+                    text = str(raw)
                     out.append(f"  {who}: {text}")
                 out.append("")
         except Exception:
@@ -910,10 +913,10 @@ class PetApp:
             out.append("latest messages")
             for msg in letters[-4:]:
                 if isinstance(msg, dict):
-                    body = str(msg.get("text") or msg.get("body") or "")[:80]
+                    body = str(msg.get("text") or msg.get("body") or "")
                     out.append(f"  {msg.get('from', '?')} → {msg.get('to', 'you')}: {body}")
                 else:
-                    out.append(f"  {str(msg)[:90]}")
+                    out.append(f"  {str(msg)}")
         if not out:
             out = ["nothing new yet: no anecdotes, letters or positions recorded."]
         import textwrap
