@@ -217,7 +217,8 @@ def _dawn_frame(w: int, h: int, t: float, *, bright: bool = True) -> Image.Image
 
 # ------------------------------------------------------------------ the window
 class SkyOverlay:
-    def __init__(self, root, top, *, on_log=None):
+    def __init__(self, root, top, *, on_log=None, compact: bool = True,
+                 compact_size=(420, 300)):
         self.root = root
         self.top = top
         self.on_log = on_log
@@ -232,6 +233,8 @@ class SkyOverlay:
         self._size = (0, 0)
         self._frame = 0
         self._started = time.time()
+        self._compact = compact
+        self._compact_size = compact_size
         self._tick()
 
     # -- window plumbing ---------------------------------------------------------
@@ -248,10 +251,16 @@ class SkyOverlay:
             user32.SetWindowLongW(hwnd, GWL_EXSTYLE,
                                   style | WS_EX_LAYERED | WS_EX_TRANSPARENT |
                                   WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW)
-            x = user32.GetSystemMetrics(76)         # SM_XVIRTUALSCREEN
-            y = user32.GetSystemMetrics(77)
-            w = user32.GetSystemMetrics(78) or user32.GetSystemMetrics(0)
-            h = user32.GetSystemMetrics(79) or user32.GetSystemMetrics(1)
+            if self._compact:
+                # a wonder is an object on the desktop, not a takeover of it
+                w, h = self._compact_size
+                x = max(0, (user32.GetSystemMetrics(0) - w) // 2)
+                y = max(0, int(user32.GetSystemMetrics(1) * 0.18))
+            else:
+                x = user32.GetSystemMetrics(76)     # SM_XVIRTUALSCREEN
+                y = user32.GetSystemMetrics(77)
+                w = user32.GetSystemMetrics(78) or user32.GetSystemMetrics(0)
+                h = user32.GetSystemMetrics(79) or user32.GetSystemMetrics(1)
             self._size = (w, h)
             top.geometry(f"{w}x{h}+{x}+{y}")
             top.deiconify()

@@ -1294,3 +1294,4 @@
 - Exercised all eleven items in one run (`show_monitor`, astronomy on/off twice, preview,
   next wonder, astronomy log, low power on/off, auto-heal on/off): every one completed without
   raising.
+- **Wonders are objects, not a takeover.** The sky overlay defaults to a compact 420x300 layered window near the top of the screen (`compact=False` keeps the old full-screen behaviour), so an event shows its own motion and effects without covering the desktop.
