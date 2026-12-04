@@ -608,63 +608,77 @@ class WorldEngine:
         return None
 
     def _run_encounters(self, time_str: str) -> List[str]:
+        """Conversations follow the social web, not co-location alone.
+
+        Two Heirs in the same place do not automatically talk. Pairs are drawn from
+        `social.ties()` — weighted by whether they are close friends, colleagues, or barely
+        acquainted — and the chronicle says which it was.
+        """
+        from src.world import social
+
         lines: List[str] = []
+        ties = social.ties()
         locations = set(self.world.agent_location.values())
         for loc in locations:
             present = self.world.agents_at(loc)
             if len(present) < 2:
                 continue
-            group = [self.agents[cid] for cid in present]
-            # A free exchange: each speaks in turn, spontaneously, a few rounds.
-            transcript: List[str] = []
-            rounds = 2
-            for _ in range(rounds):
-                random.shuffle(group)
-                for agent in group:
-                    if len(transcript) >= 6:
+            for a_id, b_id in ties.pick_pairs(present, random, limit=2):
+                a = self.agents.get(a_id)
+                b = self.agents.get(b_id)
+                if a is None or b is None:
+                    continue
+                tier = ties.tier(a_id, b_id)
+                transcript: List[str] = []
+                for speaker in (a, b, a, b):
+                    if len(transcript) >= 4:
                         break
                     try:
-                        reply = agent.react(transcript[-3:])
-                        name = agent.name
-                        transcript.append(f"{name}: {reply}")
-                        self._witness(agent.character_id, reply)
+                        reply = speaker.react(transcript[-2:])
                     except Exception:
                         continue
-            if len(transcript) >= 2:
-                header = f"{time_str} — At {loc}, words passed between the Heirs:"
+                    if not str(reply).strip():
+                        continue
+                    transcript.append(f"{speaker.name}: {reply}")
+                    self._witness(speaker.character_id, reply)
+                if len(transcript) < 2:
+                    continue
+                if tier == "inner":
+                    header = (f"{time_str} — At {loc}, {a.name} and {b.name} fell into "
+                              f"the easy talk of old friends:")
+                elif tier == "known":
+                    header = (f"{time_str} — At {loc}, {a.name} and {b.name} spoke as "
+                              f"colleagues will:")
+                else:
+                    header = (f"{time_str} — At {loc}, {a.name} and {b.name} exchanged a "
+                              f"few words, near strangers:")
                 lines.append(header)
                 self.chronicle.append({"time": time_str, "text": header, "kind": "encounter"})
-                for turn in transcript[:6]:
+                for turn in transcript[:4]:
                     lines.append(f"    {turn}")
                     self.chronicle.append({"time": time_str, "text": turn, "kind": "encounter"})
-                # They remember the exchange
-                for agent in group:
-                    others = " · ".join(
-                        t for t in transcript if not t.startswith(agent.name + ":")
-                    )
-                    if others:
-                        agent.remember_encounter("the other Heirs", others[:240])
-                # The living web: what they shared becomes rumour between them,
-                # their bonds shift a little, and each keeps a cross-memory of
-                # the others' words.
-                for agent in group:
-                    for other in group:
-                        if other is agent:
-                            continue
+
+                # the bond moves only as far as the relationship allows
+                warmth = {"inner": 2, "known": 1, "passing": 0}.get(tier, 0)
+                for agent, other in ((a, b), (b, a)):
+                    try:
                         wev.spread_rumors(self.world, agent.character_id, other.character_id)
-                        wev.adjust_relationship(self.world, agent.character_id, other.character_id, 1)
-                        # and what one has learned of the world beyond the stars
-                        # passes to the other, half-remembered (the teaching web)
+                        if warmth:
+                            wev.adjust_relationship(self.world, agent.character_id,
+                                                    other.character_id, warmth)
                         for item in wev.learned_items(self.world, agent.character_id, limit=2):
-                            wev.record_learning(
-                                self.world, other.character_id, item["topic"],
-                                source=agent.name, secondhand=True)
-                    cross = [t for t in transcript if not t.startswith(agent.name + ":")]
-                    if cross:
-                        who = ", ".join(t.split(":")[0] for t in cross[:3])
-                        agent.remember(
-                            f"{time_str} — In my meeting with the others, {who} spoke "
-                            f"with me. We exchanged what we know.", importance=2)
+                            wev.record_learning(self.world, other.character_id, item["topic"],
+                                                source=agent.name, secondhand=True)
+                        mine = [t for t in transcript if not t.startswith(agent.name + ":")]
+                        if mine:
+                            agent.remember_encounter(other.name, " | ".join(mine)[:240])
+                            agent.remember(
+                                f"{time_str} — I spoke with {other.name} at {loc}. "
+                                f"{'We are close.' if tier == 'inner' else ''}".strip(),
+                                importance=2 if tier == "inner" else 1,
+                            )
+                    except Exception:
+                        continue
         return lines
 
     # ------------------------------------------------------------------ #

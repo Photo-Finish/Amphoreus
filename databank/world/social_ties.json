@@ -1,0 +1,187 @@
+{
+  "comment": "Social ties among the Chrysos Heirs, derived from the 'Relationships' tables in databank/chrysos-heirs/*.md (which quote the quest dialogue). Unlisted pairs are 'passing': met in council, no recorded exchange.",
+  "weights": {
+    "inner": 1.0,
+    "known": 0.45,
+    "passing": 0.05
+  },
+  "inner": [
+    {
+      "a": "aglaea",
+      "b": "tribbie",
+      "evidence": "aglaea.md: Tribbie taught her; tribbie.md: 'Student. Called her Agy.'"
+    },
+    {
+      "a": "tribbie",
+      "b": "phainon",
+      "evidence": "tribbie.md: 'Snowy.' phainon.md: 'He carries her oath after her death.'"
+    },
+    {
+      "a": "tribbie",
+      "b": "castorice",
+      "evidence": "tribbie.md: 'Cas.' castorice.md: first welcome to Okhema."
+    },
+    {
+      "a": "tribbie",
+      "b": "mydei",
+      "evidence": "mydei.md: 'Called him De (Lil' Dei).'"
+    },
+    {
+      "a": "tribbie",
+      "b": "anaxa",
+      "evidence": "tribbie.md: 'Naxy.' anaxa.md: 'Consulted her about lost history.'"
+    },
+    {
+      "a": "tribbie",
+      "b": "cipher",
+      "evidence": "cipher.md: 'Always had food ready.' tribbie.md: 'Little Ciphy.'"
+    },
+    {
+      "a": "tribbie",
+      "b": "hyacine",
+      "evidence": "hyacine.md: 'Cinny.' Tribbie curled up in her infirmary."
+    },
+    {
+      "a": "tribbie",
+      "b": "hysilens",
+      "evidence": "hysilens.md: 'Called her little hostage.'"
+    },
+    {
+      "a": "phainon",
+      "b": "mydei",
+      "evidence": "phainon.md: 'Rival and friend.' mydei.md: entrusted his people to Phainon."
+    },
+    {
+      "a": "phainon",
+      "b": "cyrene",
+      "evidence": "phainon.md: 'Partner in creating Eternal Recurrence. Deep bond.'"
+    },
+    {
+      "a": "phainon",
+      "b": "anaxa",
+      "evidence": "phainon.md: 'Teacher at the Grove.'"
+    },
+    {
+      "a": "phainon",
+      "b": "castorice",
+      "evidence": "castorice.md: 'Student together at the Grove.'"
+    },
+    {
+      "a": "castorice",
+      "b": "anaxa",
+      "evidence": "castorice.md: 'Teacher.' anaxa.md: 'One of his most brilliant pupils.'"
+    },
+    {
+      "a": "castorice",
+      "b": "hyacine",
+      "evidence": "hyacine.md: 'Cassie.' Dried flowers and stargazing together."
+    },
+    {
+      "a": "aglaea",
+      "b": "hyacine",
+      "evidence": "hyacine.md: mediated between Aglaea and Anaxa; prepared her oatmeal."
+    },
+    {
+      "a": "anaxa",
+      "b": "hyacine",
+      "evidence": "hyacine.md: 'Assistant Instructor.' Mended things 'only for your sake.'"
+    },
+    {
+      "a": "aglaea",
+      "b": "cipher",
+      "evidence": "cipher.md: 'Seamstress / The Mom.' aglaea.md: boots and perfumed notes."
+    },
+    {
+      "a": "cerydra",
+      "b": "hysilens",
+      "evidence": "cerydra.md: 'Dux Gladiorum.' hysilens.md: 'Her Imperator.'"
+    },
+    {
+      "a": "dan-heng",
+      "b": "mydei",
+      "evidence": "dan-heng-permansor-terrae.md: 'Dueled Mydei.'"
+    },
+    {
+      "a": "dan-heng",
+      "b": "hyacine",
+      "evidence": "dan-heng-permansor-terrae.md: 'Studied with Hyacine.'"
+    }
+  ],
+  "known": [
+    {
+      "a": "aglaea",
+      "b": "mydei",
+      "evidence": "aglaea.md: 'Political tension — Kremnos vs Okhema. Mutual respect.'"
+    },
+    {
+      "a": "aglaea",
+      "b": "castorice",
+      "evidence": "castorice.md: 'Gave her repaired gloves.'"
+    },
+    {
+      "a": "aglaea",
+      "b": "anaxa",
+      "evidence": "anaxa.md: 'The proud scholar she brought into the Chrysos Heirs.'"
+    },
+    {
+      "a": "aglaea",
+      "b": "hysilens",
+      "evidence": "hysilens.md: left violin, chessboard and lyre in her workshop."
+    },
+    {
+      "a": "aglaea",
+      "b": "cerydra",
+      "evidence": "aglaea.md: 'Left an unsolvable chessboard behind.'"
+    },
+    {
+      "a": "cipher",
+      "b": "castorice",
+      "evidence": "cipher.md: in the nightmare, 'caught her hand, gave her a last reward.'"
+    },
+    {
+      "a": "cipher",
+      "b": "phainon",
+      "evidence": "cipher.md: 'Watched him return in triumph from the shadows.'"
+    },
+    {
+      "a": "cipher",
+      "b": "hysilens",
+      "evidence": "cipher.md: 'Called her Kitten Fish.'"
+    },
+    {
+      "a": "hysilens",
+      "b": "phainon",
+      "evidence": "hysilens.md: 'Gave her nicknames.'"
+    },
+    {
+      "a": "cerydra",
+      "b": "phainon",
+      "evidence": "cerydra.md: 'Called him Dux Solaris.'"
+    },
+    {
+      "a": "cerydra",
+      "b": "tribbie",
+      "evidence": "cerydra.md: 'Left tribute and respect.'"
+    },
+    {
+      "a": "mydei",
+      "b": "castorice",
+      "evidence": "castorice.md: 'Blood-soaked, closed his eyes awaiting her execution.'"
+    },
+    {
+      "a": "cyrene",
+      "b": "evernight",
+      "evidence": "evernight.md: 'Watched Cyrene's futile efforts across 30 million lives.'"
+    },
+    {
+      "a": "dan-heng",
+      "b": "evernight",
+      "evidence": "evernight.md: 'Protects them as extensions of protecting March.'"
+    }
+  ],
+  "notes": [
+    "Tribbie is the hub: eight inner ties, because every profile records her nickname for them.",
+    "Cerydra's ties are narrow on purpose: her court is Hysilens, the rest are protocol.",
+    "Evernight appears in no Heir's inner circle: she watches, she does not join."
+  ]
+}

@@ -1297,3 +1297,15 @@
 - **Wonders are objects, not a takeover.** The sky overlay defaults to a compact 420x300 layered window near the top of the screen (`compact=False` keeps the old full-screen behaviour), so an event shows its own motion and effects without covering the desktop.
 - **Previews no longer depend on the astronomy switch** (a preview now forces `_enabled` for its duration), and the menu gained **Preview Thief Star**, which previews `thief-star-crimson` (falling back to `thief-star`) directly instead of whatever happens to be next in the schedule.
 - **Wonders are larger and slower so they read as movement**: the compact sky window grew from 420x300 to **760x560**, the meteor trail radius from `w*0.0026` to `w*0.007` (minimum 3 px instead of 1.4), the head core doubled, the bloom widened, and the Thief Star period went from 4.5 s to **7.0 s** (9.0 s for the Meteoric Eagle) so the sweep is followed rather than glimpsed.
+- **The Heirs' social web is no longer an even mesh.** Encounters were paired purely by
+  co-location, so any two Heirs in the same place spoke with equal probability. Ties now come
+  from `databank/world/social_ties.json`, derived from the "Relationships" tables in
+  `databank/chrysos-heirs/*.md` with the deciding phrase cited for every entry: 20 **inner**
+  ties (Aglaea–Tribbie "Agy"; Phainon–Mydei "rival and friend"; Hysilens–Cerydra "Dux Gladiorum"),
+  14 **known** (Aglaea–Mydei "political tension, mutual respect"), and the rest **passing**.
+  `src/world/social.py` answers `tier`, `closeness`, `inner_circle` and `pick_pairs`;
+  `_run_encounters` draws at most two pairs per place per tick and frames the exchange by
+  closeness ("the easy talk of old friends" / "as colleagues will" / "near strangers"), with
+  bond movement of +2 / +1 / +0. Measured over 4,000 draws: **69 % inner, 23 % known, 8 %
+  passing**. `docs/SOCIAL-WEB.md` records the data, the evidence and the tests
+  (`tools/test_social_ties.py`, 17 checks).
