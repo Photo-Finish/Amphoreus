@@ -1264,3 +1264,10 @@
   (`agent_location`), the **latest anecdotes** from `world_runtime/anecdotes.jsonl`, and the
   **latest letters/messages** from the world state — in that order, refreshed with the rest of
   the Monitor.
+- **The Monitor's tab strip (the red box) is larger**: the `TNotebook.Tab` style now uses an
+  11 px font with 8/4 px padding, so *World / Performance / Supervisor / Controls / Life / Sky
+  / Log* are readable.
+- **Long lines now wrap instead of being cut.** The text panes were created with Tk's default
+  80-character requested width, which made the notebook wider than the window; each pane is now
+  `width=1` and grows with `fill/expand`, so word wrap happens at the window edge (verified:
+  Life pane 768 px inside a 788 px window).

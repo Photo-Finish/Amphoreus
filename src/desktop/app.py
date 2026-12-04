@@ -609,6 +609,11 @@ class PetApp:
         self._place_physical(self.mon, self.pos[0] + self.pet_w + 250, self.pos[1], dpi.px(540), dpi.px(430))
         self.mon.configure(bg=BG)
         self.mon.protocol("WM_DELETE_WINDOW", self.hide_monitor)
+        style = ttk.Style(self.mon)
+        try:
+            style.configure("TNotebook.Tab", font=dpi.font(11), padding=(dpi.px(8), dpi.px(4)))
+        except Exception:
+            pass
         nb = ttk.Notebook(self.mon)
         nb.pack(fill="both", expand=True, padx=8, pady=8)
         self.nb = nb
@@ -617,21 +622,21 @@ class PetApp:
         self.tab_sup = self._tab(nb, "Supervisor")
         self.tab_ctrl = self._tab(nb, "Controls")
         self.tab_life = self._tab(nb, "Life")
-        self.life_text = tk.Text(self.tab_life, bg="#2a2230", fg=FG, bd=0,
+        self.life_text = tk.Text(self.tab_life, bg="#2a2230", fg=FG, bd=0, width=1,
                                  font=dpi.font(11, family="Consolas"), height=14,
                                  wrap="word")
         self.life_text.pack(fill="both", expand=True)
         self.tab_sky = self._tab(nb, "Sky")
         self.tab_log = self._tab(nb, "Log")
 
-        self.sky_text = tk.Text(self.tab_sky, bg="#2a2230", fg=FG, bd=0,
+        self.sky_text = tk.Text(self.tab_sky, bg="#2a2230", fg=FG, bd=0, width=1,
                                 font=dpi.font(11, family="Consolas"), height=14, wrap="word")
         self.sky_text.pack(fill="both", expand=True)
 
-        self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0,
+        self.world_text = tk.Text(self.tab_world, bg="#2a2230", fg=FG, bd=0, width=1,
                                   font=dpi.font(12, family="Consolas"), height=12, wrap="word")
         self.world_text.pack(fill="both", expand=True)
-        self.perf_text = tk.Text(self.tab_perf, bg="#2a2230", fg=FG, bd=0,
+        self.perf_text = tk.Text(self.tab_perf, bg="#2a2230", fg=FG, bd=0, width=1,
                                  font=dpi.font(12, family="Consolas"), height=12, wrap="word")
         self.perf_text.pack(fill="both", expand=True)
 
@@ -671,7 +676,7 @@ class PetApp:
         tk.Button(ctrl, text="Open world folder", command=self._open_folder,
                   bg="#3a2f3d", fg=FG, bd=0, padx=8, pady=3).pack(anchor="w", pady=6)
 
-        self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0,
+        self.log_text = tk.Text(self.tab_log, bg="#2a2230", fg=FG, bd=0, width=1,
                                 font=dpi.font(11, family="Consolas"), height=12, wrap="none")
         self.log_text.pack(fill="both", expand=True)
         self.mon.withdraw()
