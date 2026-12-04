@@ -28,7 +28,8 @@ from typing import Optional
 
 from PIL import Image, ImageTk
 
-from src.desktop import art, astronomy, dpi, layout, mood as mood_mod, sky, status, supervisor
+from src.desktop import (ambience, art, astronomy, dpi, layout, mood as mood_mod,
+                         sky, status, supervisor)
 
 # before any Tk object exists: without this Windows stretches the window by 150%
 DPI_AWARE = dpi.enable()
@@ -180,6 +181,7 @@ class PetApp:
                         f"pet={self.pet_w}x{self.pet_h} fonts={dpi.font(7)}")
         threading.Thread(target=self._supervisor_loop, daemon=True).start()
         self.root.after(300, self._refresh)
+        self.root.after(1500, self._watch_foreground)
         self.root.after(ANIM_MS, self._animate)
         self.root.protocol("WM_DELETE_WINDOW", self.hide_all)
 
@@ -408,6 +410,14 @@ class PetApp:
         from PIL import Image, ImageDraw
 
         head, body = self._card_fonts()
+        try:
+            sample_x = self.pos[0] + self.pet_w + dpi.px(120)
+            sample_y = self.pos[1] + dpi.px(60)
+            lum = ambience.luminance_of(ambience.sample_screen(sample_x, sample_y))
+        except Exception:
+            lum = 0.0
+        pal = ambience.palette(lum)
+        self._card_palette = pal
         lines = self._card_lines or [("Membrance", "head"), ("", "body")]
         pad = dpi.px(6)
         gap = dpi.px(3)
@@ -424,14 +434,16 @@ class PetApp:
             h = sum(heights) + gap * (len(lines) - 1) + pad * 2
         except Exception:
             w, h = dpi.px(180), dpi.px(90)
-        img = Image.new("RGBA", (max(w, dpi.px(120)), max(h, dpi.px(60))), (34, 27, 36, 235))
+        card_rgb = pal["card"]
+        img = Image.new("RGBA", (max(w, dpi.px(120)), max(h, dpi.px(60))),
+                        (card_rgb[0], card_rgb[1], card_rgb[2], 200))
         draw = ImageDraw.Draw(img)
         y = pad
         for text, kind in lines:
             font = head if kind == "head" else body
-            colour = FG if kind == "head" else DIM
+            colour = pal["text"] if kind == "head" else pal["dim"]
             if kind == "state":
-                colour = GOOD if text.startswith("● running") else BAD
+                colour = pal["state_ok"] if text.startswith("● running") else pal["state_bad"]
             bold = kind == "head" or kind == "state"
             draw.text((pad, y), text, font=font, fill=colour,
                       stroke_width=1 if bold else 0, stroke_fill=colour)
@@ -442,6 +454,20 @@ class PetApp:
         try:
             self.card.geometry("")          # let Tk take the image's size
             self.card.update_idletasks()
+        except Exception:
+            pass
+
+    def _apply_glass(self) -> None:
+        """Ground glass for the card: DWM blur + tint; translucent alpha if unsupported."""
+        import ctypes
+
+        pal = getattr(self, "_card_palette", None)
+        if not pal:
+            return
+        try:
+            hwnd = ctypes.windll.user32.GetAncestor(self.card.winfo_id(), 2)
+            if not ambience.apply_acrylic(hwnd, pal["tint"], 190):
+                self.card.attributes("-alpha", 0.94)
         except Exception:
             pass
 
@@ -625,6 +651,7 @@ class PetApp:
         self._render_card()
         self._place_pet()
         self._fit_card()
+        self._apply_glass()
 
     def _update_monitor(self) -> None:
         s = self.snap
@@ -880,6 +907,38 @@ class PetApp:
                 supervisor.log(f"supervisor {decision.action}: {detail[-160:]}")
         except Exception as exc:
             self._last_verdict = f"error: {type(exc).__name__}: {exc}"
+
+    def _foreground_is_mine(self) -> bool:
+        import ctypes
+        import os
+
+        try:
+            hwnd = ctypes.windll.user32.GetForegroundWindow()
+            if not hwnd:
+                return False
+            pid = ctypes.c_ulong(0)
+            ctypes.windll.user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            return int(pid.value) == os.getpid()
+        except Exception:
+            return False
+
+    def _watch_foreground(self) -> None:
+        """Step aside for a fullscreen app; come back when it is gone."""
+        try:
+            covered = (not self._foreground_is_mine()) and ambience.fullscreen_app()
+            if covered and not getattr(self, "_hidden_fullscreen", False):
+                self.hide_all()
+                self._hidden_fullscreen = True
+            elif not covered and getattr(self, "_hidden_fullscreen", False):
+                self._hidden_fullscreen = False
+                self.show_all()
+        except Exception:
+            pass
+        finally:
+            try:
+                self.root.after(1500, self._watch_foreground)
+            except Exception:
+                pass
 
     def _supervisor_loop(self) -> None:
         time.sleep(5)

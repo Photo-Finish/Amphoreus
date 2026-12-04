@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.desktop import dpi, layout, mood  # noqa: E402
+from src.desktop import ambience, dpi, layout, mood  # noqa: E402
 
 PASSED: list[str] = []
 FAILED: list[str] = []
@@ -68,6 +68,23 @@ def test_period_behaviour() -> None:
           mood.routine_pose(99999, "Entry Hour") == "" or
           mood.routine_pose(99999, "Entry Hour") == "dangle")
 
+
+
+def test_ambience() -> None:
+    check("white is luminous", abs(ambience.luminance_of((255, 255, 255)) - 1.0) < 0.01)
+    check("black is not", ambience.luminance_of((0, 0, 0)) < 0.01)
+    check("a bright backdrop gets a light card", ambience.palette(0.9)["dark"] is False)
+    check("a dark backdrop gets a dark card", ambience.palette(0.1)["dark"] is True)
+    light = ambience.palette(0.9)
+    check("the light card uses dark text", sum(light["text"]) < 300, str(light["text"]))
+    check("the dark card uses light text", sum(ambience.palette(0.1)["text"]) > 500)
+    check("a fullscreen window covers the monitor",
+          ambience.covered_by_fullscreen((0, 0, 2560, 1600), (0, 0, 2560, 1600)))
+    check("a windowed app does not",
+          not ambience.covered_by_fullscreen((100, 100, 800, 600), (0, 0, 2560, 1600)))
+    check("no foreground window means no cover",
+          not ambience.covered_by_fullscreen(None, (0, 0, 2560, 1600)))
+
 def main() -> int:
     m = mood.Mood()
     check("starts idle", m.state(100.0, "Lucid Hour", True) == "idle")
@@ -101,6 +118,7 @@ def main() -> int:
     check("unknown period has a default", mood.routine_for("nonsense") == "calm")
 
     test_layout()
+    test_ambience()
     test_period_behaviour()
 
     # DPI helpers

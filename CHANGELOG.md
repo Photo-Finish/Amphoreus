@@ -1159,3 +1159,15 @@
   steps, then re-applies the official alpha mask so the result is still her silhouette;
   `art.frames()` now prefers `assets/pet/mem_states/{sleep,happy,annoyed,stretch,glance}.png`
   over any transform of the single still (glance is mirrored for the other side).
+- **The card adapts to what is behind it, as ground glass.** `src/desktop/ambience.py` samples
+  the desktop behind the card (`GetPixel` over a small patch), converts it to relative
+  luminance and picks a palette: dark card with pale text over dark surfaces, **light card with
+  dark text** over a white browser. The card is drawn at alpha 200 and asks DWM for acrylic
+  (`SetWindowCompositionAttribute`, `ACCENT_ENABLE_ACRYLICBLURBEHIND`) so the backdrop shows
+  blurred through a tint; if the API refuses, it falls back to a plain 0.94-alpha window.
+- **Mem steps aside for fullscreen apps.** The pet polled the foreground window rect before;
+  that also matched a merely *maximised* window and could hide her for no reason. It now uses
+  the shell's own signal, `SHQueryUserNotificationState` (busy / D3D fullscreen / presentation
+  mode), ignores our own windows, and restores her when the fullscreen app ends.
+- Checks: **45 passed** (mood, layout, ambience, DPI), including the light/dark palette choice
+  and the fullscreen rule.
