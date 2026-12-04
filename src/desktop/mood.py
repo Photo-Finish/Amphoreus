@@ -13,6 +13,37 @@ from typing import Optional
 # the Light Calendar's five periods, in the order the world lives them
 PERIODS = ("Entry Hour", "Lucid Hour", "Action Hour", "Parting Hour", "Curtain-Fall Hour")
 
+# What the Light Calendar says happens in each period, and what Mem does about it.
+# Source: databank/world/calendar.md (Entry: waking, washing, prayers · Lucid: conversation and
+# scholarship · Action: labour, exercise, bathing, revelry · Parting: work ends, farewells,
+# departures · Curtain-Fall: rest and sleep, the Thief Star marking the day's end).
+PERIOD_BEHAVIOUR = {
+    "Entry Hour":        {"pose": "dangle",     "every": 90,  "hold": 7,  "why": "waking: a stretch and a yawn"},
+    "Lucid Hour":        {"pose": "glance",     "every": 60,  "hold": 8,  "why": "the mind's peak: she watches you"},
+    "Action Hour":       {"pose": "happy",      "every": 75,  "hold": 4,  "why": "labour and revelry: a hop"},
+    "Parting Hour":      {"pose": "look_left",  "every": 120, "hold": 10, "why": "departures: she watches the road"},
+    "Curtain-Fall Hour": {"pose": "sleep",      "every": 0,   "hold": 0,  "why": "rest: the day is over"},
+}
+
+
+def routine_pose(now: float, period_name: str) -> str:
+    """The pose the period itself calls for at this moment, or "" when nothing is due.
+
+    Deterministic from the clock, so two runs agree; a window opens every very seconds and
+    holds the pose for hold seconds.
+    """
+    rule = PERIOD_BEHAVIOUR.get(period_name)
+    if not rule or not rule["every"]:
+        return ""
+    slot = int(now) % rule["every"]
+    if slot >= rule["hold"]:
+        return ""
+    pose = rule["pose"]
+    if pose == "glance":                       # alternate sides while attending
+        return "look_left" if (int(now) // rule["every"]) % 2 else "look_right"
+    return pose
+
+
 # what she feels during each period, absent any interaction
 ROUTINE = {
     "Entry Hour": "waking",       # stretching, slow blinks

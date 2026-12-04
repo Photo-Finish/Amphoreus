@@ -1138,3 +1138,16 @@
   the pet position, the card position and the chosen side; the app re-runs it on every drag,
   refresh and show. Nine checks cover the middle, right edge, bottom, off-screen top-left and a
   tiny 320×240 screen.
+- **Mem now lives by the Light Calendar's periods.** `PERIOD_BEHAVIOUR` in
+  `src/desktop/mood.py` encodes what the databank says each period is for and what she does:
+  * **Entry Hour** — waking, washing, prayers: she stretches and yawns (`dangle`) for a few
+    seconds every 90;
+  * **Lucid Hour** — conversation and scholarship: she watches you, glancing left and right
+    every 60;
+  * **Action Hour** — labour, exercise, bathing, revelry: she hops (`happy`) every 75;
+  * **Parting Hour** — work ends, farewells, departures: she watches the road (`look_left`)
+    every 120;
+  * **Curtain-Fall Hour** — rest and sleep, the Thief Star marking the day's end: she sleeps,
+    and a click only wakes her briefly.
+  The rule is deterministic from the clock (a window every N seconds, held for M), so two
+  runs agree and the behaviour can be tested without waiting hours.

@@ -576,6 +576,10 @@ class PetApp:
         else:
             state = self.mood.state(time.time(), self.snap.period_name,
                                     self.snap.engine_alive)
+        if state == "idle":
+            pose = mood_mod.routine_pose(time.time(), self.snap.period_name)
+            if pose:
+                state = pose
         if state == "idle" and self.mood.glance:
             state = self.mood.glance
         if state == "idle" and self.snap.obstructions():

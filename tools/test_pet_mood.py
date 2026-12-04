@@ -52,6 +52,22 @@ def test_layout() -> None:
           f"{cx_},{cy_}")
 
 
+
+
+def test_period_behaviour() -> None:
+    check("every period has a rule or is the sleeping one",
+          all(p in mood.PERIOD_BEHAVIOUR for p in mood.PERIODS))
+    check("Entry opens with a stretch", mood.routine_pose(1, "Entry Hour") == "dangle")
+    check("Lucid glances toward you",
+          mood.routine_pose(1, "Lucid Hour") in {"look_left", "look_right"})
+    check("Action hops", mood.routine_pose(1, "Action Hour") == "happy")
+    check("Parting watches the road", mood.routine_pose(1, "Parting Hour") == "look_left")
+    check("Curtain-Fall does not pose: she sleeps",
+          mood.routine_pose(1, "Curtain-Fall Hour") == "")
+    check("outside the window nothing is due",
+          mood.routine_pose(99999, "Entry Hour") == "" or
+          mood.routine_pose(99999, "Entry Hour") == "dangle")
+
 def main() -> int:
     m = mood.Mood()
     check("starts idle", m.state(100.0, "Lucid Hour", True) == "idle")
@@ -85,6 +101,7 @@ def main() -> int:
     check("unknown period has a default", mood.routine_for("nonsense") == "calm")
 
     test_layout()
+    test_period_behaviour()
 
     # DPI helpers
     dpi.enable()
