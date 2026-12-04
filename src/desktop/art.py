@@ -22,6 +22,15 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
 OFFICIAL = ROOT / "assets" / "pet" / "mem_official" / "mem.png"
+STATES_DIR = ROOT / "assets" / "pet" / "mem_states"
+
+# a generated picture per mood wins over any transform of the one official still
+STATE_FILES = {
+    "sleep": "sleep.png", "happy": "happy.png", "annoyed": "annoyed.png",
+    "dangle": "stretch.png", "look_left": "glance.png",
+    "look_right": "glance.png",
+}
+
 FRAME_DIR = ROOT / "world_runtime" / "mem_frames"
 
 SIZE = 118                     # the pet's height on the desktop, in pixels
@@ -159,6 +168,27 @@ def _stand_in(size: int) -> Image.Image:
 
 
 # ---------------------------------------------------------------- public
+def _state_override(state: str, size: int):
+    """A generated picture for this mood, if one has been drawn for it."""
+    name = STATE_FILES.get(state)
+    if not name:
+        return None
+    path = STATES_DIR / name
+    if not path.is_file():
+        return None
+    try:
+        img = Image.open(path).convert("RGBA")
+        img = img.crop(img.getbbox() or (0, 0, img.width, img.height))
+        if state == "look_right":
+            img = img.transpose(Image.FLIP_LEFT_RIGHT)
+        fitted = _fit(img, size)
+        canvas = Image.new("RGBA", (fitted.width, fitted.height), (0, 0, 0, 0))
+        canvas.alpha_composite(fitted)
+        return _hard_alpha(canvas)
+    except Exception:
+        return None
+
+
 def frames(size: int = SIZE) -> Dict[str, List[Image.Image]]:
     """Frames per mood, cached on disk and rebuilt if the cache is missing."""
     base = official()
@@ -166,6 +196,10 @@ def frames(size: int = SIZE) -> Dict[str, List[Image.Image]]:
         built = _compose(_fit(_stand_in(size * 3), size), size)
     else:
         built = _compose(base, size)
+    for state in list(built):
+        override = _state_override(state, size)
+        if override is not None:
+            built[state] = [override, override]
     FRAME_DIR.mkdir(parents=True, exist_ok=True)
     out: Dict[str, List[Image.Image]] = {}
     for state, seq in built.items():

@@ -1151,3 +1151,11 @@
     and a click only wakes her briefly.
   The rule is deterministic from the clock (a window every N seconds, held for M), so two
   runs agree and the behaviour can be tested without waiting hours.
+- **A local image generator, because one still cannot express a mood.** No generator existed on
+  this machine, so a dedicated venv (`D:\Workspace\.venv-img`) was built with CUDA PyTorch
+  (`2.14.1+cu126`, CUDA available on the RTX 5070), `diffusers 0.43`, `transformers 5.25` and
+  **SD-Turbo** pulled through `hf-mirror.com` (the Hugging Face host itself is blocked here).
+  `tools/gen_mem_states.py` does img2img from the official render at strength 0.45 and 4
+  steps, then re-applies the official alpha mask so the result is still her silhouette;
+  `art.frames()` now prefers `assets/pet/mem_states/{sleep,happy,annoyed,stretch,glance}.png`
+  over any transform of the single still (glance is mirrored for the other side).
