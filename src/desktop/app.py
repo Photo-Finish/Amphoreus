@@ -180,9 +180,12 @@ class PetApp:
                         f"geom={getattr(self, 'geom', 1.0)} "
                         f"pet={self.pet_w}x{self.pet_h} fonts={dpi.font(7)}")
         threading.Thread(target=self._supervisor_loop, daemon=True).start()
-        self.root.after(300, self._refresh)
-        self.root.after(1500, self._watch_foreground)
-        self.root.after(ANIM_MS, self._animate)
+        self._last_touch = 0.0
+        self._frame_ts = 0.0
+        self.root.after(2000, self._watch_foreground)
+        self.pet_img.bind("<Enter>", self._touch)
+        self.pet_img.bind("<Motion>", self._touch, add="+")
+        self._touch()
         self.root.protocol("WM_DELETE_WINDOW", self.hide_all)
 
     # ---------------------------------------------------------------- pet
@@ -205,6 +208,7 @@ class PetApp:
         self.pet_img.bind("<Motion>", self._hover_move)
         self.pet_img.bind("<Button-3>", self._popup_menu)
         self.pet_img.bind("<Double-Button-1>", self._double_click)
+        self.pet_img.bind("<ButtonPress-1>", self._touch, add="+")
 
     def _geom(self, x: int, y: int, w: int, h: int) -> str:
         g = getattr(self, "geom", 1.0) or 1.0
@@ -252,7 +256,7 @@ class PetApp:
         if real[0] <= 1 or real[1] <= 1:
             real = (self.pet_w, self.pet_h)
         (px_, py_), (cx_, cy_), side = layout.place(
-            at, real, self._card_size(), (sw, sh))
+            (self.pos[0], self.pos[1]), real, self._card_size(), (sw, sh))
         self.pos = [px_, py_]
         self._card_pos = (cx_, cy_)
         self._card_side = side
@@ -399,8 +403,8 @@ class PetApp:
         self._card_photo = None
         self._card_lines: list = []
         self._card_box = (dpi.px(200), dpi.px(90))
-        self.frost = frost.FrostCard(self.root)
-        self.card.withdraw()                 # the solid card is replaced by the frosted one
+        self.USE_FROST = True           # the frosted layer is the card
+        self.frost = frost.FrostCard(self.root)                 # the solid card is replaced by the frosted one
         self._render_card()
         self._place_card()
 
@@ -443,16 +447,16 @@ class PetApp:
             h = sum(heights) + gap * (len(lines) - 1) + pad * 2
         except Exception:
             w, h = dpi.px(180), dpi.px(90)
-        cx, cy = getattr(self, "_card_pos",
-                         (self.pos[0] + self.pet_w + 2, self.pos[1] + 14))
-        try:
-            w_, h_ = self.frost.render(cx, cy, lines, pal,
-                                       head_px=dpi.px(7) + 1, body_px=dpi.px(7))
-            self._card_box = (w_, h_)
-        except Exception:
-            pass
-        return
-
+        if getattr(self, "USE_FROST", False):
+            cx, cy = getattr(self, "_card_pos",
+                             (self.pos[0] + self.pet_w + 2, self.pos[1] + 14))
+            try:
+                w_, h_ = self.frost.render(cx, cy, lines, pal,
+                                           head_px=dpi.px(7) + 1, body_px=dpi.px(7))
+                self._card_box = (w_, h_)
+                return
+            except Exception:
+                pass
         card_rgb = pal["card"]
         img = Image.new("RGBA", (max(w, dpi.px(120)), max(h, dpi.px(60))),
                         (card_rgb[0], card_rgb[1], card_rgb[2], pal["alpha"]))
@@ -621,9 +625,10 @@ class PetApp:
         return frame
 
     # ---------------------------------------------------------------- updates
-    def _animate(self) -> None:
-        if not self._alive:
+    def _advance_frame(self, now: float) -> None:
+        if now - getattr(self, "_frame_ts", 0.0) < 0.25:
             return
+        self._frame_ts = now
         self._frame += 1
         if getattr(self, "_pressed", False) and getattr(self, "_dragged", False):
             state = "dangle"
@@ -642,7 +647,21 @@ class PetApp:
             self._reaction_kind = None
         seq = self.frames.get(state) or self.frames["idle"]
         self.pet_img.configure(image=seq[(self._frame // 2) % len(seq)])
-        self.root.after(ANIM_MS, self._animate)
+
+    def _touch(self, _event=None) -> None:
+        """Everything happens when the user does something: refresh, then one frame."""
+        now = time.time()
+        if now - self._last_touch < 0.25:
+            return
+        self._last_touch = now
+        try:
+            self.snap = status.collect(with_gpu=True, with_ollama=True)
+            self._update_card()
+            if self.mon.winfo_viewable():
+                self._update_monitor()
+        except Exception as exc:
+            supervisor.log(f"touch failed: {type(exc).__name__}: {exc}")
+        self._advance_frame(now)
 
     def _refresh(self) -> None:
         if not self._alive:

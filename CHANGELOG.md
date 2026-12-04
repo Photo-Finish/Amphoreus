@@ -1193,3 +1193,12 @@
 - **The iGPU line is honest.** Windows exposes no utilisation percentage for the integrated
   adapter through the APIs the pet uses; the figure was its 2.0 GB of memory, and now says so
   (`iGPU 2.0G mem`) instead of looking like a usage reading.
+- **Dragging works again, and nothing runs on a clock.** Two regressions fixed: the layout was
+  reading the pet's *current* window rect and feeding it back as the drag target, so she
+  stayed where she was — it now uses the dragged position, taking only the size from the real
+  window. And the display no longer refreshes on a timer: `_touch()` runs on `<Enter>`,
+  `<Motion>`, `<ButtonPress-1>`, menu open and Monitor focus, refreshing the snapshot and
+  advancing **one** frame, capped at 250 ms so animation cannot race. The 2 s refresh loop and
+  the 220 ms animation timer are gone; the only remaining timer is the 2 s fullscreen check,
+  which changes visibility rather than drawing. The frosted card is kept (I had misread the
+  praise and reverted it — corrected).
