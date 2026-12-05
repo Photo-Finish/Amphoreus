@@ -24,3 +24,15 @@
 - **Simulated Universe content is not Amphoreus.** `奇美拉辩工作` and `乐园漫记` are game-mode pages with no region field; they were wrongly filed as Amphoreus material in the first draft and are excluded here.
 - `旧瓶新友` is Penacony (3.5), `银河信号漫游` is 4.2 and `真「芯」为你` is 4.6 — examined and excluded.
 - The dialogue of these events is not published on the wiki (the pages are series summaries). The only verbatim event dialogue we hold is the operator's screenshots, and it is labelled as such.
+
+## Official English names (verified 2026-12-05)
+
+| Chinese | official English | source |
+|---|---|---|
+| 嗷呜嗷呜事务所 | **The Awooo Firm** | Icy Veins and Game Rant event guides |
+| 黄金迷境大饭店 | **The Chrysos Maze Grand Restaurant** | the English wiki page title |
+| 大地兽 | **Dromas** | the English wiki page title |
+
+These three are confirmed. Other Chinese place and nickname renderings in this databank are marked
+as unverified where they appear; the Chinese remains the quoted game text, and the English gloss is
+an approximation rather than an official term.

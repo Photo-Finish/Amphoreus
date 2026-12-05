@@ -4,7 +4,7 @@
 > screenshots, and the first draft of this file was not careful enough about it.
 >
 > * **Amphoreus, verified from the wiki fields** (`任务地区=翁法罗斯`): `嗷呜嗷呜事务所` (3.1,
->   the chimera staffing event), `「黄金迷境大饭店」` (3.5, the restaurant), and the Cipher/Anaxa
+>   the chimera staffing event), `「黄金迷境大饭店」` — **The Chrysos Maze Grand Restaurant** (3.5), and the Cipher/Anaxa
 >   trial scene, which is set at the Grove (树庭) and involves 多洛斯 — Amphoreus, though the
 >   exact quest is not identified on the wiki.
 > * **Not Amphoreus**: `奇美拉辩工作` and `乐园漫记` are Simulated Universe game-mode pages with no
@@ -58,7 +58,7 @@ Notes for voice work:
 
 ## Event outlines (wiki, retrieved 2026-12-05)
 
-### 黄金迷境大饭店 — "Golden Realm Grand Restaurant" (verified 3.5, region 翁法罗斯)
+### 「黄金迷境大饭店」 — **The Chrysos Maze Grand Restaurant** (verified 3.5, region 翁法罗斯)
 The restaurant management event, told as a bedtime story Cyrene tells: the player falls into the
 Fairy Tree Hollow (妖精树洞) and wakes in the Lost Realm (迷路迷境), where the Heirs run a
 restaurant together and aim for the Michelin-like **迷其林 four-star medal**. Sub-stories:
@@ -71,7 +71,7 @@ restaurant together and aim for the Michelin-like **迷其林 four-star medal**.
 | 农作物与神奇的炼金术 | crop shortage; the party asks Anaxa for a way to raise yields; giant crops result |
 | 最盛大的宴会 | the grand banquet; fairies and companions celebrate, and nobody wants it to end |
 
-### 嗷呜嗷呜事务所 — "Awoo Awoo Agency" (verified 3.1, region 翁法罗斯)
+### 嗷呜嗷呜事务所 — **The Awooo Firm** (verified 3.1, region 翁法罗斯)
 The chimera placement agency (3.1): chimeras bred in the Garden of Life become helpers to the
 people of Okhema, and the player is their administrator, solving residents' problems.
 

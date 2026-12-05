@@ -125,8 +125,9 @@ def style_guidance(cid: str, medium: str = "encounter") -> str:
 
         addr = ADDRESS.get(cid)
         if addr and medium in ("message", "chat"):
-            lines.append(f"When you write to the Trailblazer you call them {addr['form']} "
-                         f"({addr['note']}).")
+            caveat = "" if addr.get("verified") else " — approximate English rendering"
+            lines.append(f"When you write to the Trailblazer you call them {addr['form_en']} "
+                         f"({addr['note']}){caveat}.")
         tells = MESSAGE_TELLS.get(cid)
         if tells and medium in ("message", "chat"):
             lines.append("Your messages have these habits: " + "; ".join(tells) + ".")
@@ -371,7 +372,8 @@ def contact_block(cid: str) -> str:
     addr = ADDRESS.get(cid)
     if not addr:
         return ""
-    lines = [f"You address the Trailblazer as {addr['form']} ({addr['note']})."]
+    caveat = "" if addr.get("verified") else " (approximate English rendering)"
+    lines = [f"You address the Trailblazer as {addr['form_en']} ({addr['note']}){caveat}."]
     tells = MESSAGE_TELLS.get(cid)
     if tells:
         lines.append("When you write a message, you: " + "; ".join(tells) + ".")

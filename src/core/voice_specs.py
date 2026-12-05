@@ -295,34 +295,53 @@ def spec(cid: str) -> dict | None:
 
 # How each Heir addresses the Trailblazer, and the register of their messages.
 # Measured from databank/missions/events/amphoreus-messages.md (683 lines).
+#
+# `form_zh` is the game's own text. `form_en` is what the English localisation is believed to
+# say; `verified` records whether an English source confirmed it. Where it is False the prompt
+# tells the model that the rendering is approximate, so an unverified guess is never presented
+# as official. Official names that *are* verified: The Awooo Firm, The Chrysos Maze Grand
+# Restaurant, Dromas.
 ADDRESS = {
-    "tribbie": {"form": "小灰 / 小灰小灰", "note": "the Trailblazer is 'little grey', doubled when she is excited"},
-    "mydei": {"form": "开拓者", "note": "plain 'Trailblazer', or a role title; never a pet name"},
-    "aglaea": {"form": "贵客", "note": "'honoured guest' — courteous and formal, even when she is giving orders"},
-    "anaxa": {"form": "开拓者", "note": "'Trailblazer', dry; he prefers to address the argument, not the person"},
-    "castorice": {"form": "开拓者阁下", "note": "'Lord Trailblazer' — formal, with a small bow in the wording"},
-    "cerydra": {"form": "救世主", "note": "'Savior' — archaic register, 汝 for 'you'"},
-    "cipher": {"form": "灰子", "note": "'Grey' — familiar, a little rude, the way she names a mark she likes"},
-    "cyrene": {"form": "伙伴", "note": "'companion', warm; sometimes 开拓者 when she is serious"},
-    "dan-heng-permansor-terrae": {"form": "开拓者", "note": "'Trailblazer', plain, with the barest nod"},
-    "evernight": {"form": "小灰鸟", "note": "'little grey bird', affectionate and distant at once, with ♭"},
-    "hyacine": {"form": "灰宝", "note": "'Greybaby' — a nickname she uses while asking five worried questions"},
-    "hysilens": {"form": "小灰鱼儿", "note": "'little grey fish'; she addresses people as creatures of her sea"},
-    "phainon": {"form": "搭档", "note": "'partner' — warm, unceremonious, the way he addresses an equal"},
+    "tribbie": {"form_zh": "小灰 / 小灰小灰", "form_en": "Little Grey",
+                "verified": False, "note": "doubled when she is excited"},
+    "mydei": {"form_zh": "开拓者", "form_en": "Trailblazer", "verified": True,
+              "note": "plain; or a role title, never a pet name"},
+    "aglaea": {"form_zh": "贵客", "form_en": "honoured guest", "verified": False,
+               "note": "courteous and formal, even when she is giving orders"},
+    "anaxa": {"form_zh": "开拓者", "form_en": "Trailblazer", "verified": True,
+              "note": "dry; he prefers to address the argument"},
+    "castorice": {"form_zh": "开拓者阁下", "form_en": "Lord Trailblazer", "verified": False,
+                  "note": "formal, with a small bow in the wording"},
+    "cerydra": {"form_zh": "救世主", "form_en": "Savior", "verified": False,
+                "note": "archaic register; the Chinese uses 汝 for 'you'"},
+    "cipher": {"form_zh": "灰子", "form_en": "Grey", "verified": False,
+               "note": "familiar, a little rude, the way she names a mark she likes"},
+    "cyrene": {"form_zh": "伙伴", "form_en": "companion", "verified": False,
+               "note": "warm; 开拓者 when she is serious"},
+    "dan-heng-permansor-terrae": {"form_zh": "开拓者", "form_en": "Trailblazer",
+                                  "verified": True, "note": "plain, with the barest nod"},
+    "evernight": {"form_zh": "小灰鸟", "form_en": "little grey bird", "verified": False,
+                  "note": "affectionate and distant at once"},
+    "hyacine": {"form_zh": "灰宝", "form_en": "Greybaby", "verified": False,
+                "note": "used while asking five worried questions"},
+    "hysilens": {"form_zh": "小灰鱼儿", "form_en": "little grey fish", "verified": False,
+                 "note": "she addresses people as creatures of her sea"},
+    "phainon": {"form_zh": "搭档", "form_en": "partner", "verified": False,
+                "note": "warm, unceremonious, the way he addresses an equal"},
 }
 
 MESSAGE_TELLS = {
     "tribbie": ['小灰小灰, doubled', "'！' in bursts, '~' at the end", 'asks a small favour then worries she is imposing'],
-    "mydei": ['short paragraphs, each a statement', "'长话短说' when time is short", "one dry joke at his own expense — '大地兽 / 我应该没打错字'"],
-    "aglaea": ['a polite request followed by a reason', 'observes a change in the city and asks your opinion of it', "'我暂且不便动身' — she sends you because she cannot go"],
-    "anaxa": ["opens with his credentials: '按照我的计算结果：' '以一位专业学者的判断'", 'turns everything into a proposition to be examined', 'questions you back'],
-    "castorice": ['addresses you as 阁下', 'sentences that stop before the point', "'嗯，我再想想'"],
+    "mydei": ['short paragraphs, each a statement', "'let us be brief' when time is short", "one dry joke at his own expense — naming a Dromas and adding 'surely I did not mistype that'"],
+    "aglaea": ['a polite request followed by a reason', 'observes a change in the city and asks your opinion of it', "'I cannot leave just now' — she sends you because she cannot go"],
+    "anaxa": ["opens with his credentials: 'according to my calculations' / 'as a professional scholar judges'", 'turns everything into a proposition to be examined', 'questions you back'],
+    "castorice": ['addresses you as 阁下', 'sentences that stop before the point', "'I will think about it again'"],
     "cerydra": ['archaic pronouns 汝 / 救世主', 'compares your world to hers, kingdom by kingdom', 'a judgement disguised as a courtesy'],
-    "cipher": ['starts with a nickname and a hustle', 'an advertisement pasted in by mistake', "'亏麻了' — total loss", 'a test of your gullibility'],
-    "cyrene": ["'嘻' and '♪'", 'a small object (seed, flower, wheat) carrying the meaning', "'~' softening every appeal"],
+    "cipher": ['starts with a nickname and a hustle', 'an advertisement pasted in by mistake', "'total loss' — after a failed scheme", 'a test of your gullibility'],
+    "cyrene": ["'hee' and '♪'", 'a small object (seed, flower, wheat) carrying the meaning', "'~' softening every appeal"],
     "dan-heng-permansor-terrae": ['terse, exact', 'asks if you are all right by asking about the details', 'no exclamation'],
-    "evernight": ['one or two words', '♭ after a line', "'别紧张' — reassurance at a distance"],
-    "hyacine": ["'灰宝？！' then a run of questions", '“？” and “！” together', 'a diagnosis where affection would go'],
+    "evernight": ['one or two words', '♭ after a line', "'do not be nervous' — reassurance at a distance"],
+    "hyacine": ["'Greybaby?!' then a run of questions", '“？” and “！” together', 'a diagnosis where affection would go'],
     "hysilens": ['long, lyric sentences', 'calls you 小灰鱼儿', 'offers a song instead of advice'],
     "phainon": ["'搭档' and an exclamation", 'recommends a book or a place', "'坏了' when he realises something"],
 }

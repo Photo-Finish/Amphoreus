@@ -95,3 +95,31 @@ The 683 in-game messages gave the one thing the profiles could not: what each He
 (`CharacterLoader.build_system_prompt`), so the Heir addresses the user correctly in conversation.
 It is deliberately *not* added to Heir-to-Heir letters — an address meant for the Trailblazer would
 be wrong on a letter to Tribbie — and a test enforces that separation.
+
+
+# Localisation — English as the standard
+
+Three names were checked against English sources (2026-12-05) and **corrected**:
+
+| Chinese | official English | replaces |
+|---|---|---|
+| 嗷呜嗷呜事务所 | **The Awooo Firm** | "Awoo Awoo Agency" |
+| 黄金迷境大饭店 | **The Chrysos Maze Grand Restaurant** | "Golden Realm Grand Restaurant" |
+| 大地兽 | **Dromas** | "Earth-beast" |
+
+Sources: Icy Veins and Game Rant event guides for The Awooo Firm; the English wiki page titles for
+the restaurant and for Dromas (the fandom wiki itself is unreachable from this machine, so the
+titles were confirmed through search results rather than a fetch).
+
+The Heirs' nicknames for the Trailblazer have **no verified English rendering**. Rather than invent
+one and present it as official, each ADDRESS entry now carries:
+
+- orm_zh — the game's own text (灰宝, 灰子, 小灰鱼儿, 小灰鸟, 小灰, 开拓者阁下, 救世主);
+- orm_en — an English gloss (Greybaby, Grey, little grey fish, little grey bird, Little Grey,
+  Lord Trailblazer, Savior);
+- erified — False for those seven, True only where the English is the official term
+  (Trailblazer, for Mydei, Anaxa and Dan Heng).
+
+The prompt therefore says *"you call them Greybaby (… ) — approximate English rendering"* rather
+than asserting a term the game may not use. If you can supply the English localisation of those
+screenshots, the seven flagged entries are one-line changes.

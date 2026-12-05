@@ -63,10 +63,17 @@ def test_contact() -> None:
           str([c for c in CIDS if c not in voice_specs.ADDRESS]))
     check("every Heir has message habits", all(c in voice_specs.MESSAGE_TELLS for c in CIDS),
           str([c for c in CIDS if c not in voice_specs.MESSAGE_TELLS]))
-    check("Hyacine calls the Trailblazer 灰宝",
-          voice_specs.ADDRESS["hyacine"]["form"] == "灰宝")
-    check("Cerydra uses the archaic 救世主",
-          voice_specs.ADDRESS["cerydra"]["form"] == "救世主")
+    check("Hyacine's address is recorded in Chinese and English",
+          voice_specs.ADDRESS["hyacine"]["form_zh"] == "灰宝"
+          and voice_specs.ADDRESS["hyacine"]["form_en"] == "Greybaby")
+    check("Cerydra's archaic address is recorded",
+          voice_specs.ADDRESS["cerydra"]["form_zh"] == "救世主"
+          and voice_specs.ADDRESS["cerydra"]["form_en"] == "Savior")
+    check("an unverified English rendering is marked",
+          voice_specs.ADDRESS["hyacine"]["verified"] is False)
+    check("a verified one is marked",
+          voice_specs.ADDRESS["mydei"]["verified"] is True
+          and voice_specs.ADDRESS["mydei"]["form_en"] == "Trailblazer")
     for cid in CIDS:
         block = voice.contact_block(cid)
         check(f"contact block for {cid}", bool(block) and "Trailblazer" in block)
@@ -75,15 +82,33 @@ def test_contact() -> None:
 
     loader = CharacterLoader(str(ROOT / "src" / "characters"))
     prompt = loader.build_system_prompt("hyacine")
-    check("the chat prompt carries the address", "Trailblazer as 灰宝" in prompt)
+    check("the chat prompt carries the address", "Trailblazer as Greybaby" in prompt)
+    check("the chat prompt marks the rendering as approximate",
+          "approximate English rendering" in prompt)
     check("the chat prompt carries the message habits", "questions" in prompt)
 
 
 def test_letters_do_not_leak_the_address() -> None:
     g = voice.style_guidance("hyacine", "letter")
-    check("an Heir-to-Heir letter does not address the Trailblazer", "灰宝" not in g)
+    check("an Heir-to-Heir letter does not address the Trailblazer", "Greybaby" not in g)
     g_msg = voice.style_guidance("hyacine", "message")
-    check("a message to the Trailblazer does", "灰宝" in g_msg)
+    check("a message to the Trailblazer does", "Greybaby" in g_msg)
+
+
+def test_official_english() -> None:
+    events = ROOT / "databank" / "missions" / "events"
+    catalogue = (events / "amphoreus-events-pre-4.0.md").read_text(encoding="utf-8")
+    check("the Awooo Firm is the official name", "The Awooo Firm" in catalogue)
+    check("the restaurant's official name is used",
+          "The Chrysos Maze Grand Restaurant" in catalogue)
+    check("Dromas is the official name for the beast", "Dromas" in catalogue)
+    check("the old guesses are gone from the catalogue",
+          "Awoo Awoo Agency" not in catalogue and "Golden Realm" not in catalogue)
+
+    lore = (ROOT / "src" / "world" / "place_lore.py").read_text(encoding="utf-8")
+    check("place lore uses Dromas, not Earth-beast",
+          "Dromas" in lore and "Earth-beast" not in lore)
+    check("unverified English names are marked in the lore", "unverified" in lore)
 
 
 def main() -> int:
@@ -91,6 +116,7 @@ def main() -> int:
     test_place_lore()
     test_perception()
     test_contact()
+    test_official_english()
     test_letters_do_not_leak_the_address()
     print(f"\n{len(FAILS)} failure(s)")
     return 1 if FAILS else 0

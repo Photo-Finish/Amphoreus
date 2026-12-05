@@ -1437,3 +1437,12 @@
   Phainon's "坏了", Hyacine's run of questions). `voice.contact_block()` is appended to the chat
   system prompt, and deliberately not to Heir-to-Heir letters (tested).
 - Docs: `docs/ENVIRONMENT-DETAIL.md`; tests: `tools/test_place_refinement.py` (32 checks).
+- **English localisation standardised, with unverified renderings flagged.** Checked against
+  English sources: 嗷呜嗷呜事务所 = **The Awooo Firm** (was "Awoo Awoo Agency"); 黄金迷境大饭店 =
+  **The Chrysos Maze Grand Restaurant** (was "Golden Realm Grand Restaurant"); 大地兽 = **Dromas**
+  (was "Earth-beast"). `voice_specs.ADDRESS` now carries `form_zh` (the game's text), `form_en`
+  (gloss) and `verified`; only Trailblazer (Mydei, Anaxa, Dan Heng) is verified, while 灰宝, 灰子,
+  小灰鱼儿, 小灰鸟, 小灰, 开拓者阁下 and 救世主 are marked as approximate English renderings —
+  the prompt says so instead of passing a guess off as official. Chinese quotes inside the English
+  message-tell list were glossed, and the catalogue gained an official-English-names table.
+  Tests updated and extended (`tools/test_place_refinement.py`).
