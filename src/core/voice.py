@@ -121,6 +121,15 @@ def style_guidance(cid: str, medium: str = "encounter") -> str:
         lines.append("Words they reach for: " + "; ".join(measured["lexicon"]) + ".")
         lines.append("Tells that make it them: " + "; ".join(measured["tells"]) + ".")
         lines.append("Never let them sound like this: " + "; ".join(measured["anti"]) + ".")
+        from src.core.voice_specs import ADDRESS, MESSAGE_TELLS
+
+        addr = ADDRESS.get(cid)
+        if addr and medium in ("message", "chat"):
+            lines.append(f"When you write to the Trailblazer you call them {addr['form']} "
+                         f"({addr['note']}).")
+        tells = MESSAGE_TELLS.get(cid)
+        if tells and medium in ("message", "chat"):
+            lines.append("Your messages have these habits: " + "; ".join(tells) + ".")
     else:
         lines.append(f"Characteristic move: {reg['tells']}.")
     lines.append(
@@ -353,3 +362,17 @@ _ACTION_SHAPES = (
 def action_line(name: str, place: str, action: str, rng: random.Random) -> str:
     shape = _ACTION_SHAPES[rng.randrange(len(_ACTION_SHAPES))]
     return shape.format(name=name, place=place, action=action.strip())
+
+
+def contact_block(cid: str) -> str:
+    """How this Heir addresses the Trailblazer, and the habits of their messages."""
+    from src.core.voice_specs import ADDRESS, MESSAGE_TELLS
+
+    addr = ADDRESS.get(cid)
+    if not addr:
+        return ""
+    lines = [f"You address the Trailblazer as {addr['form']} ({addr['note']})."]
+    tells = MESSAGE_TELLS.get(cid)
+    if tells:
+        lines.append("When you write a message, you: " + "; ".join(tells) + ".")
+    return "\n".join(lines)

@@ -50,12 +50,20 @@ class HeirAgent:
             f"You can see {', '.join(here_names)} here." if here_names
             else "You are alone here for now."
         )
+        try:
+            from .place_lore import detail_for
+
+            details = detail_for(loc)
+        except Exception:
+            details = []
+        place_text = ("\nWhat is around you here: " + " ".join(details)) if details else ""
 
         # The Heir's weekly routine at this hour — their usual occupation.
         sched_loc, sched_act = scheduled_entry(
             self.character_id, self.world.clock.day, self.world.clock.period
         )
         routine = f"\nYour usual routine at this hour: {sched_act}, in {sched_loc}."
+        routine += place_text
 
         # Travel status
         tinfo = self.world.travel_info(self.character_id)

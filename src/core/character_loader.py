@@ -72,6 +72,15 @@ class CharacterLoader:
                 for name, rel in relationships.items():
                     system_prompt += f"- {name}: {rel.get('type', 'acquaintance')}. {rel.get('description', '')}\n"
 
+        # How they address the Trailblazer, from the measured message corpus.
+        try:
+            from src.core.voice import contact_block
+            _contact = contact_block(character_id)
+            if _contact:
+                system_prompt += "\n\n" + _contact
+        except Exception:
+            pass
+
         # Append speech pattern reminders
         speech = card.get("speech", {})
         if speech:

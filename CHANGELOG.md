@@ -1419,3 +1419,21 @@
   `voice.letter_prompt()` now carries `MESSAGE_EXAMPLES` from that corpus. Excluded by region:
   旧瓶新友 (Penacony 3.5), 银河信号漫游 (4.2), 真「芯」为你 (4.6).
   Tests: `tools/test_event_material.py` rewritten (24 checks).
+- **Environment detail from the game's own readable text.** `src/world/place_lore.py` adds
+  concrete place detail drawn from the 339 logged interactive-text lines (Okhema's Cloudstone
+  Market, the Earth-beast bell-line, the bath library, the private bath palace with Fagina's cup
+  and Janus's gateway; Dawncloud's Titan Cliff; Janusopolis's Gate of All Paths; Castrum Kremnos's
+  arena and quarry; the Grove's sacred tree and votive arch), plus single-line entries for the
+  other locations where the corpus is silent. Places named only in events and messages (Life
+  Garden, Lost Realm, Three-Season Sea Court, Dolos Entertainment City, Earth-beast Workshop,
+  Pearl Star Building) are recorded as `MENTIONED_PLACES` rather than added to the travel graph.
+  `HeirAgent._perceive()` now appends "What is around you here: …", so a decision knows whether
+  the Heir stands in a loud market or beside Styxia's still water.
+- **Personalities refined with the message corpus.** `voice_specs.ADDRESS` records what each Heir
+  calls the Trailblazer — 灰宝 (Hyacine), 灰子 (Cipher), 小灰鱼儿 (Hysilens), 小灰鸟 (Evernight),
+  搭档 (Phainon), 救世主 (Cerydra, with archaic 汝), 贵客 (Aglaea), 开拓者阁下 (Castorice), 小灰
+  (Tribbie), 伙伴 (Cyrene), 开拓者 (Mydei, Anaxa, Dan Heng) — and `MESSAGE_TELLS` their habits
+  (Cipher's pasted scam advert and 亏麻了, Anaxa's "按照我的计算结果", Aglaea's "我暂且不便动身",
+  Phainon's "坏了", Hyacine's run of questions). `voice.contact_block()` is appended to the chat
+  system prompt, and deliberately not to Heir-to-Heir letters (tested).
+- Docs: `docs/ENVIRONMENT-DETAIL.md`; tests: `tools/test_place_refinement.py` (32 checks).
