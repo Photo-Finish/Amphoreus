@@ -1446,3 +1446,18 @@
   the prompt says so instead of passing a guess off as official. Chinese quotes inside the English
   message-tell list were glossed, and the catalogue gained an official-English-names table.
   Tests updated and extended (`tools/test_place_refinement.py`).
+- **English nicknames verified from the quest transcripts.** The chapters gave the official forms,
+  which correct my earlier guesses: Tribbie's 小灰 = **newbie Little Gray**, Hyacine's 灰宝 =
+  **Grayie** (not "Greybaby"), Cipher's 灰子 = **Gray Mystery**, Hysilens's 小灰鱼儿 =
+  **Little Gray Fry**, Castorice's 开拓者阁下 = **Mr./Miss Trailblazer**, Phainon's 搭档 =
+  **Partner**, Aglaea's 贵客 = **distinguished guest**. Each `ADDRESS` entry now carries the
+  proving line. Cerydra's English is **formal, not archaic** — the Chinese 汝 is not rendered as
+  "thou", and her spec forbids it. Only Cyrene and Evernight remain marked unverified.
+- **Nicknames between Heirs**, now in `voice_specs.NICKNAMES` and emitted in the prompt: Tribbie —
+  Snowy / De / Agy / Cas / Ciphy / Cinny; Hyacine — Cassie / Trianne; Cipher — Seamstress /
+  Princess Homebody.
+- **Personalities refined further** with the message and quest evidence: Hyacine's five-question
+  runs and "Hehe", Cipher naming people by what she can tease ("Gray Mystery", "Princess
+  Homebody"), Mydei's "Deliverer" taunt, Hysilens's sea-creature address, Cerydra's declarative
+  formality. Message tells rewritten in English instead of Chinese quotes.
+- Docs: `docs/ENVIRONMENT-DETAIL.md` localisation and nickname sections; tests extended.

@@ -128,6 +128,10 @@ def style_guidance(cid: str, medium: str = "encounter") -> str:
             caveat = "" if addr.get("verified") else " — approximate English rendering"
             lines.append(f"When you write to the Trailblazer you call them {addr['form_en']} "
                          f"({addr['note']}){caveat}.")
+        _nick = __import__("src.core.voice_specs", fromlist=["NICKNAMES"]).NICKNAMES.get(cid)
+        if _nick:
+            lines.append("In your mouth the others are: " + "; ".join(
+                f"{other} is '{name}'" for other, name in _nick.items()) + ".")
         tells = MESSAGE_TELLS.get(cid)
         if tells and medium in ("message", "chat"):
             lines.append("Your messages have these habits: " + "; ".join(tells) + ".")

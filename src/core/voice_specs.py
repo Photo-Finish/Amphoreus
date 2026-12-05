@@ -133,8 +133,8 @@ VOICE_SPECS: dict[str, dict] = {
             "law and empire as the frame of every judgement",
         ],
         "lexicon": ["law, laws, empire, dux, gladiorum, loyalty, subject, conquest, value"],
-        "stance": "imperious, exacting, certain; affection expressed as expectation of loyalty; "
-                  "does not explain herself twice",
+        "stance": "imperious, exacting, certain; formal rather than archaic in English; affection "
+                  "expressed as expectation of loyalty; does not explain herself twice",
         "tells": ["a judgement in the first clause", "no hedging", "a pause before a rare "
                   "concession"],
         "anti": ["apology", "uncertainty", "chattiness"],
@@ -154,7 +154,8 @@ VOICE_SPECS: dict[str, dict] = {
         ],
         "lexicon": ["Seamstress, thief, treasures, stuff, petty, owe, business, tsk, "
                     "she'll, Dolos"],
-        "stance": "sly, mercurial, allergic to being sincere for more than one sentence; loyal "
+        "stance": "sly, mercurial, allergic to being sincere for more than one sentence; names people "
+                  "by what she can tease out of them ('Gray Mystery', 'Princess Homebody'); loyal "
                   "in ways she would deny; frightened of water and of being known",
         "tells": ["'tsk'", "a joke that turns into a confession", "a price named where a feeling "
                   "would go"],
@@ -228,13 +229,13 @@ VOICE_SPECS: dict[str, dict] = {
         "cadence": "9.0 words, 29% fragments, 9% exclamations, 32% ellipses",
         "syntax": [
             "protocol and diagnosis in the same sentence as affection",
-            "calls people by nickname: 'Dannie', 'Grayie', 'Cassie', 'Cinny'",
+            "calls people by nickname: 'Dannie', 'Cassie', 'Cinny' — the Trailblazer's own nickname is handled by your address",
             "urgent courtesy: '...Excuse me! Coming through!'",
             "offers a treatment where another would offer comfort",
         ],
         "lexicon": ["heal, healer, ancestors, grandmother, garden, herbs, protocols"],
-        "stance": "warm and brisk; practical care; hides worry in work; scolds gently and then "
-                  "feeds you",
+        "stance": "warm and brisk; practical care; hides worry in work; asks five questions before "
+                  "you can answer one; scolds gently and then feeds you",
         "tells": ["a nickname", "a practical instruction", "an exclamation of urgency"],
         "anti": ["coldness", "abstract philosophy", "long silence"],
         "metrics": {"words_per_sentence": 9.0, "fragments": 0.29, "questions": 0.12,
@@ -293,55 +294,101 @@ VOICE_SPECS: dict[str, dict] = {
 def spec(cid: str) -> dict | None:
     return VOICE_SPECS.get(cid)
 
-# How each Heir addresses the Trailblazer, and the register of their messages.
-# Measured from databank/missions/events/amphoreus-messages.md (683 lines).
-#
-# `form_zh` is the game's own text. `form_en` is what the English localisation is believed to
-# say; `verified` records whether an English source confirmed it. Where it is False the prompt
-# tells the model that the rendering is approximate, so an unverified guess is never presented
-# as official. Official names that *are* verified: The Awooo Firm, The Chrysos Maze Grand
-# Restaurant, Dromas.
+# How each Heir addresses the Trailblazer. `form_en` is now the official English, taken from the
+# chapter transcripts in databank/missions/chapter-*.md; `source` quotes the line that proves it.
+# Measured message register: databank/missions/events/amphoreus-messages.md (683 lines).
 ADDRESS = {
-    "tribbie": {"form_zh": "小灰 / 小灰小灰", "form_en": "Little Grey",
-                "verified": False, "note": "doubled when she is excited"},
-    "mydei": {"form_zh": "开拓者", "form_en": "Trailblazer", "verified": True,
-              "note": "plain; or a role title, never a pet name"},
-    "aglaea": {"form_zh": "贵客", "form_en": "honoured guest", "verified": False,
+    "tribbie": {"form_zh": "小灰 / 小灰小灰", "form_en": "Little Gray", "verified": True,
+                "source": "'Snowy, De, and newbie Little Gray, are you all ready?' (ch. 3)",
+                "note": "doubled and prefixed with 'newbie' when she is excited"},
+    "mydei": {"form_zh": "开拓者 / 救世主(讽)", "form_en": "Trailblazer", "verified": True,
+              "source": "'Carelessness will be your downfall, Deliverer!' (ch. 1) — the title "
+                        "is a taunt; otherwise plain Trailblazer",
+              "note": "plain, or 'Deliverer' when he means to needle"},
+    "aglaea": {"form_zh": "贵客", "form_en": "Distinguished guest", "verified": True,
+               "source": "'Distinguished guests, since you have spared no effort...' (ch. 1)",
                "note": "courteous and formal, even when she is giving orders"},
     "anaxa": {"form_zh": "开拓者", "form_en": "Trailblazer", "verified": True,
-              "note": "dry; he prefers to address the argument"},
-    "castorice": {"form_zh": "开拓者阁下", "form_en": "Lord Trailblazer", "verified": False,
+              "source": "he addresses the argument, not the person; 'Trailblazer' when he must",
+              "note": "dry"},
+    "castorice": {"form_zh": "开拓者阁下", "form_en": "Mr./Miss Trailblazer", "verified": True,
+                  "source": "'Mr./Miss (Trailblazer), you're awake.' (ch. 3)",
                   "note": "formal, with a small bow in the wording"},
-    "cerydra": {"form_zh": "救世主", "form_en": "Savior", "verified": False,
-                "note": "archaic register; the Chinese uses 汝 for 'you'"},
-    "cipher": {"form_zh": "灰子", "form_en": "Grey", "verified": False,
+    "cerydra": {"form_zh": "救世主", "form_en": "Trailblazer", "verified": True,
+                "source": "'The Deliverer revealed in the prophecy, (Trailblazer), has "
+                          "descended...' (ch. 4)",
+                "note": "formal and declarative in English; the Chinese 汝 archaism is not "
+                        "carried over — do not write 'thou'"},
+    "cipher": {"form_zh": "灰子", "form_en": "Gray Mystery", "verified": True,
+               "source": "'...So long, Princess Homebody! So long, Gray Mystery!' (ch. 4)",
                "note": "familiar, a little rude, the way she names a mark she likes"},
     "cyrene": {"form_zh": "伙伴", "form_en": "companion", "verified": False,
-               "note": "warm; 开拓者 when she is serious"},
+               "source": "no direct vocative in the chapters; she speaks of 'companions'",
+               "note": "warm; Trailblazer when she is serious"},
     "dan-heng-permansor-terrae": {"form_zh": "开拓者", "form_en": "Trailblazer",
-                                  "verified": True, "note": "plain, with the barest nod"},
-    "evernight": {"form_zh": "小灰鸟", "form_en": "little grey bird", "verified": False,
+                                  "verified": True,
+                                  "source": "plain address throughout the chapters",
+                                  "note": "plain, with the barest nod"},
+    "evernight": {"form_zh": "小灰鸟", "form_en": "little gray bird", "verified": False,
+                  "source": "no English vocative found; five tagged lines in the chapters",
                   "note": "affectionate and distant at once"},
-    "hyacine": {"form_zh": "灰宝", "form_en": "Greybaby", "verified": False,
+    "hyacine": {"form_zh": "灰宝", "form_en": "Grayie", "verified": True,
+                "source": "'Wow, Grayie and Dannie have sharp eyes indeed!' (ch. 3)",
                 "note": "used while asking five worried questions"},
-    "hysilens": {"form_zh": "小灰鱼儿", "form_en": "little grey fish", "verified": False,
+    "hysilens": {"form_zh": "小灰鱼儿", "form_en": "Little Gray Fry", "verified": True,
+                 "source": "'Little Gray Fry... Please, accept my thanks.' (ch. 4)",
                  "note": "she addresses people as creatures of her sea"},
-    "phainon": {"form_zh": "搭档", "form_en": "partner", "verified": False,
+    "phainon": {"form_zh": "搭档", "form_en": "Partner", "verified": True,
+                "source": "'Let's go, partner!' (ch. 3)",
                 "note": "warm, unceremonious, the way he addresses an equal"},
 }
 
+# What each Heir calls the other Heirs, where the English text gives a nickname. Used so a letter
+# or a line can say "Snowy" rather than "Phainon" when Tribbie is speaking.
+NICKNAMES = {
+    "tribbie": {"phainon": "Snowy", "mydei": "De", "aglaea": "Agy", "castorice": "Cas",
+                "cipher": "Ciphy", "hyacine": "Cinny"},
+    "hyacine": {"castorice": "Cassie", "tribbie": "Trianne"},
+    "cipher": {"aglaea": "Seamstress", "castorice": "Princess Homebody"},
+}
+
 MESSAGE_TELLS = {
-    "tribbie": ['小灰小灰, doubled', "'！' in bursts, '~' at the end", 'asks a small favour then worries she is imposing'],
-    "mydei": ['short paragraphs, each a statement', "'let us be brief' when time is short", "one dry joke at his own expense — naming a Dromas and adding 'surely I did not mistype that'"],
-    "aglaea": ['a polite request followed by a reason', 'observes a change in the city and asks your opinion of it', "'I cannot leave just now' — she sends you because she cannot go"],
-    "anaxa": ["opens with his credentials: 'according to my calculations' / 'as a professional scholar judges'", 'turns everything into a proposition to be examined', 'questions you back'],
-    "castorice": ['addresses you as 阁下', 'sentences that stop before the point', "'I will think about it again'"],
-    "cerydra": ['archaic pronouns 汝 / 救世主', 'compares your world to hers, kingdom by kingdom', 'a judgement disguised as a courtesy'],
-    "cipher": ['starts with a nickname and a hustle', 'an advertisement pasted in by mistake', "'total loss' — after a failed scheme", 'a test of your gullibility'],
-    "cyrene": ["'hee' and '♪'", 'a small object (seed, flower, wheat) carrying the meaning', "'~' softening every appeal"],
-    "dan-heng-permansor-terrae": ['terse, exact', 'asks if you are all right by asking about the details', 'no exclamation'],
-    "evernight": ['one or two words', '♭ after a line', "'do not be nervous' — reassurance at a distance"],
-    "hyacine": ["'Greybaby?!' then a run of questions", '“？” and “！” together', 'a diagnosis where affection would go'],
-    "hysilens": ['long, lyric sentences', 'calls you 小灰鱼儿', 'offers a song instead of advice'],
-    "phainon": ["'搭档' and an exclamation", 'recommends a book or a place', "'坏了' when he realises something"],
+    "tribbie": ["calls the Trailblazer 'newbie Little Gray', doubled when excited",
+                "bursts of exclamation and a trailing '~'",
+                "asks a small favour, then worries she is imposing"],
+    "mydei": ["short paragraphs, each a statement",
+              "'let us be brief' when time is short",
+              "one dry joke at his own expense — naming a Dromas and adding 'surely I did not "
+              "mistype that'",
+              "calls the Trailblazer 'Deliverer' when he means to needle"],
+    "aglaea": ["a polite request followed by a reason",
+               "observes a change in the city and asks your opinion of it",
+               "'I cannot leave just now' — she sends you because she cannot go",
+               "calls the Trailblazer 'distinguished guest'"],
+    "anaxa": ["opens with his credentials: 'according to my calculations' / 'as a professional "
+              "scholar judges'",
+              "turns everything into a proposition to be examined", "questions you back"],
+    "castorice": ["addresses the Trailblazer as 'Mr./Miss Trailblazer'",
+                  "sentences that stop before the point", "'I will think about it again'"],
+    "cerydra": ["formal, declarative English — no archaism; 'thou' would be wrong",
+                "compares your world to hers, kingdom by kingdom",
+                "a judgement disguised as a courtesy"],
+    "cipher": ["calls the Trailblazer 'Gray Mystery' and Castorice 'Princess Homebody'",
+               "an advertisement pasted in by mistake", "'total loss' — after a failed scheme",
+               "a test of your gullibility"],
+    "cyrene": ["'hee' and '♪'", "a small object (seed, flower, wheat) carrying the meaning",
+               "'~' softening every appeal"],
+    "dan-heng-permansor-terrae": ["terse, exact",
+                                  "asks if you are all right by asking about the details",
+                                  "no exclamation"],
+    "evernight": ["one or two words", "♭ after a line",
+                  "'do not be nervous' — reassurance at a distance"],
+    "hyacine": ["'Grayie?!' then a run of questions",
+                "'Hehe' and an exclamation in the same breath",
+                "a diagnosis where affection would go", "calls Castorice 'Cassie'"],
+    "hysilens": ["long, lyric sentences",
+                 "calls the Trailblazer 'Little Gray Fry' and her companions sea creatures",
+                 "offers a song instead of advice"],
+    "phainon": ["'Partner' and an exclamation", "recommends a book or a place",
+                "'uh-oh' when he realises something"],
 }

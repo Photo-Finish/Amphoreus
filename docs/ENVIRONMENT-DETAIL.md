@@ -99,7 +99,29 @@ be wrong on a letter to Tribbie — and a test enforces that separation.
 
 # Localisation — English as the standard
 
-Three names were checked against English sources (2026-12-05) and **corrected**:
+## Verified from the English quest transcripts
+
+The chapter text in databank/missions/chapter-*.md is the official English dialogue, so the
+nicknames were settled there rather than guessed:
+
+| Chinese | official English | the line that proves it |
+|---|---|---|
+| 小灰 (Tribbie) | **newbie Little Gray** | "Snowy, De, and newbie Little Gray, are you all ready?" |
+| 灰宝 (Hyacine) | **Grayie** | "Wow, Grayie and Dannie have sharp eyes indeed!" |
+| 灰子 (Cipher) | **Gray Mystery** | "...So long, Princess Homebody! So long, Gray Mystery!" |
+| 小灰鱼儿 (Hysilens) | **Little Gray Fry** | "Little Gray Fry... Please, accept my thanks." |
+| 开拓者阁下 (Castorice) | **Mr./Miss Trailblazer** | "Mr./Miss (Trailblazer), you're awake." |
+| 搭档 (Phainon) | **Partner** | "Let's go, partner!" |
+| 贵客 (Aglaea) | **distinguished guest** | "Distinguished guests, since you have spared no effort..." |
+
+Two corrections to my earlier guesses: **Grayie**, not "Greybaby"; and **Cerydra's English is
+formal, not archaic** — the Chinese uses 汝, but the English never says "thou", so her spec now
+explicitly forbids it.
+
+Only two entries remain unverified — **Cyrene** (no direct vocative in the chapters) and
+**Evernight** (five tagged lines). Their prompts say "approximate English rendering".
+
+## Official English event and place names
 
 | Chinese | official English | replaces |
 |---|---|---|
@@ -107,19 +129,16 @@ Three names were checked against English sources (2026-12-05) and **corrected**:
 | 黄金迷境大饭店 | **The Chrysos Maze Grand Restaurant** | "Golden Realm Grand Restaurant" |
 | 大地兽 | **Dromas** | "Earth-beast" |
 
-Sources: Icy Veins and Game Rant event guides for The Awooo Firm; the English wiki page titles for
-the restaurant and for Dromas (the fandom wiki itself is unreachable from this machine, so the
-titles were confirmed through search results rather than a fetch).
+# Nicknames — how the Heirs name each other
 
-The Heirs' nicknames for the Trailblazer have **no verified English rendering**. Rather than invent
-one and present it as official, each ADDRESS entry now carries:
+Verified from the same transcripts and now in oice_specs.NICKNAMES, so a letter or a line can
+say "Snowy" rather than "Phainon" when Tribbie is speaking:
 
-- orm_zh — the game's own text (灰宝, 灰子, 小灰鱼儿, 小灰鸟, 小灰, 开拓者阁下, 救世主);
-- orm_en — an English gloss (Greybaby, Grey, little grey fish, little grey bird, Little Grey,
-  Lord Trailblazer, Savior);
-- erified — False for those seven, True only where the English is the official term
-  (Trailblazer, for Mydei, Anaxa and Dan Heng).
+| speaker | the others |
+|---|---|
+| **Tribbie** | Phainon = **Snowy**, Mydei = **De**, Aglaea = **Agy**, Castorice = **Cas**, Cipher = **Ciphy**, Hyacine = **Cinny** |
+| **Hyacine** | Castorice = **Cassie**, Tribbie = **Trianne** |
+| **Cipher** | Aglaea = **Seamstress**, Castorice = **Princess Homebody** |
 
-The prompt therefore says *"you call them Greybaby (… ) — approximate English rendering"* rather
-than asserting a term the game may not use. If you can supply the English localisation of those
-screenshots, the seven flagged entries are one-line changes.
+style_guidance() emits these as "In your mouth the others are: …", and the address plus the
+message habits are appended to the chat prompt by oice.contact_block().

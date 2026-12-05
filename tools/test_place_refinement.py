@@ -63,17 +63,23 @@ def test_contact() -> None:
           str([c for c in CIDS if c not in voice_specs.ADDRESS]))
     check("every Heir has message habits", all(c in voice_specs.MESSAGE_TELLS for c in CIDS),
           str([c for c in CIDS if c not in voice_specs.MESSAGE_TELLS]))
-    check("Hyacine's address is recorded in Chinese and English",
-          voice_specs.ADDRESS["hyacine"]["form_zh"] == "灰宝"
-          and voice_specs.ADDRESS["hyacine"]["form_en"] == "Greybaby")
-    check("Cerydra's archaic address is recorded",
-          voice_specs.ADDRESS["cerydra"]["form_zh"] == "救世主"
-          and voice_specs.ADDRESS["cerydra"]["form_en"] == "Savior")
-    check("an unverified English rendering is marked",
-          voice_specs.ADDRESS["hyacine"]["verified"] is False)
-    check("a verified one is marked",
-          voice_specs.ADDRESS["mydei"]["verified"] is True
-          and voice_specs.ADDRESS["mydei"]["form_en"] == "Trailblazer")
+    check("Hyacine's address is the official 'Grayie'",
+          voice_specs.ADDRESS["hyacine"]["form_en"] == "Grayie"
+          and voice_specs.ADDRESS["hyacine"]["verified"] is True)
+    check("Cipher's is 'Gray Mystery'",
+          voice_specs.ADDRESS["cipher"]["form_en"] == "Gray Mystery"
+          and voice_specs.ADDRESS["cipher"]["verified"] is True)
+    check("Hysilens's is 'Little Gray Fry'",
+          voice_specs.ADDRESS["hysilens"]["form_en"] == "Little Gray Fry")
+    check("Tribbie's is 'Little Gray'",
+          voice_specs.ADDRESS["tribbie"]["form_en"] == "Little Gray")
+    check("Castorice's is 'Mr./Miss Trailblazer'",
+          voice_specs.ADDRESS["castorice"]["form_en"] == "Mr./Miss Trailblazer")
+    check("each verified form cites the line that proves it",
+          all(voice_specs.ADDRESS[c].get("source") for c in CIDS))
+    check("the ones with no English source are still marked unverified",
+          voice_specs.ADDRESS["cyrene"]["verified"] is False
+          and voice_specs.ADDRESS["evernight"]["verified"] is False)
     for cid in CIDS:
         block = voice.contact_block(cid)
         check(f"contact block for {cid}", bool(block) and "Trailblazer" in block)
@@ -82,17 +88,19 @@ def test_contact() -> None:
 
     loader = CharacterLoader(str(ROOT / "src" / "characters"))
     prompt = loader.build_system_prompt("hyacine")
-    check("the chat prompt carries the address", "Trailblazer as Greybaby" in prompt)
-    check("the chat prompt marks the rendering as approximate",
-          "approximate English rendering" in prompt)
+    check("the chat prompt carries the verified address", "Trailblazer as Grayie" in prompt)
+    check("a verified address is not hedged", "approximate English rendering" not in prompt)
+    unverified = loader.build_system_prompt("cyrene")
+    check("an unverified address is hedged", "approximate English rendering" in unverified)
     check("the chat prompt carries the message habits", "questions" in prompt)
 
 
 def test_letters_do_not_leak_the_address() -> None:
     g = voice.style_guidance("hyacine", "letter")
-    check("an Heir-to-Heir letter does not address the Trailblazer", "Greybaby" not in g)
+    check("an Heir-to-Heir letter does not address the Trailblazer",
+          "you call them Grayie" not in g and "Trailblazer as Grayie" not in g)
     g_msg = voice.style_guidance("hyacine", "message")
-    check("a message to the Trailblazer does", "Greybaby" in g_msg)
+    check("a message to the Trailblazer does", "Grayie" in g_msg)
 
 
 def test_official_english() -> None:
@@ -109,6 +117,15 @@ def test_official_english() -> None:
     check("place lore uses Dromas, not Earth-beast",
           "Dromas" in lore and "Earth-beast" not in lore)
     check("unverified English names are marked in the lore", "unverified" in lore)
+    nick = voice_specs.NICKNAMES
+    check("Tribbie's nicknames are recorded",
+          nick["tribbie"]["phainon"] == "Snowy" and nick["tribbie"]["aglaea"] == "Agy")
+    check("Cipher's teasing names are recorded",
+          nick["cipher"]["castorice"] == "Princess Homebody")
+    guidance = voice.style_guidance("tribbie", "message")
+    check("the nicknames reach the prompt", "Snowy" in guidance and "Agy" in guidance)
+    cerydra = voice.style_guidance("cerydra", "message")
+    check("Cerydra is warned against archaism", "no archaism" in cerydra or "thou" in cerydra)
 
 
 def main() -> int:
