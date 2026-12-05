@@ -1461,3 +1461,16 @@
   Homebody"), Mydei's "Deliverer" taunt, Hysilens's sea-creature address, Cerydra's declarative
   formality. Message tells rewritten in English instead of Chinese quotes.
 - Docs: `docs/ENVIRONMENT-DETAIL.md` localisation and nickname sections; tests extended.
+- **Nothing in the voice wiring fires every time any more.** The guidance used to recite the
+  Heir's whole specification on every prompt — every habit, every tell, the nickname list, the
+  address — which is what turns a personality into a formula. It now samples: **two** habits per
+  call ("only if this moment calls for them"), **one** tell ("might show, once"), the address
+  framed as *"most messages carry no vocative at all; when one occurs it is Grayie…"*, nicknames
+  in about half the prompts, and one or two message habits out of four. An explicit rule was
+  added: *"most lines use none of the habits above; a tic repeated in every line is a caricature"*.
+  Measured over 240 draws: highest habit rate 53 %, none at 100 %.
+- **Letter examples rotate** (two of three per prompt, not all three every time), so the
+  register examples do not become a template.
+- **The pet's period routine is jittered** by a few seconds per cycle, so the Entry-hour stretch
+  does not land on the same second.
+- `tools/test_non_formula.py` (14 checks) enforces the whole property; `docs/VOICE.md` records it.

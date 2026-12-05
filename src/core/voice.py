@@ -95,15 +95,31 @@ def register_of(cid: str) -> dict:
     return REGISTER.get(cid, {"voice": "plain, unadorned", "tells": "one concrete detail"})
 
 
-def style_guidance(cid: str, medium: str = "encounter") -> str:
-    """The prompt block that gives this Heir their own cadence, not a generic 'be in character'."""
-    from src.core.voice_specs import spec
+def _sample(pool, count: int, rng=None):
+    """Take `count` items from `pool` at random. Never all of them."""
+    import random as _random
+
+    pool = list(pool)
+    if not pool:
+        return []
+    count = max(1, min(count, len(pool) - 1 if len(pool) > 2 else len(pool)))
+    return _random.Random(rng).sample(pool, count) if rng is not None else _random.sample(pool, count)
+
+
+def style_guidance(cid: str, medium: str = "encounter", rng=None) -> str:
+    """The prompt block for this Heir.
+
+    Deliberately partial: two of their habits and one or two tells per call, chosen at random,
+    with an explicit licence to use none of them. A voice that performs its whole specification
+    every time is a caricature, not a person.
+    """
+    from src.core.voice_specs import ADDRESS, MESSAGE_TELLS, NICKNAMES, spec
 
     reg = register_of(cid)
     measured = spec(cid)
     lines = [f"\n\nHOW THIS PERSON SPEAKS — {reg['voice']}."]
     if measured:
-        target = measured['metrics']['words_per_sentence']
+        target = measured["metrics"]["words_per_sentence"]
         low, high = max(3, round(target * 0.7)), round(target * 1.3)
         lines.append(f"Cadence (measured from their own lines): {measured['cadence']}.")
         if target >= 8:
@@ -114,33 +130,39 @@ def style_guidance(cid: str, medium: str = "encounter") -> str:
             count = "one or two sentences"
         lines.append(f"Aim for about {low}-{high} words per sentence, in {count} total. "
                      f"That is a target, not a style to exaggerate.")
-        lines.append("Habits of their speech:")
-        for rule in measured["syntax"]:
-            lines.append(f"- {rule}")
+        chosen = _sample(measured["syntax"], 2, rng)
+        if chosen:
+            lines.append("Two of their habits — and only if this moment calls for them:")
+            lines.extend(f"- {rule}" for rule in chosen)
         lines.append("Their stance: " + measured["stance"] + ".")
         lines.append("Words they reach for: " + "; ".join(measured["lexicon"]) + ".")
-        lines.append("Tells that make it them: " + "; ".join(measured["tells"]) + ".")
+        tell = _sample(measured["tells"], 1, rng)
+        if tell:
+            lines.append("A tell that might show, once: " + tell[0] + ".")
         lines.append("Never let them sound like this: " + "; ".join(measured["anti"]) + ".")
-        from src.core.voice_specs import ADDRESS, MESSAGE_TELLS
 
         addr = ADDRESS.get(cid)
         if addr and medium in ("message", "chat"):
             caveat = "" if addr.get("verified") else " — approximate English rendering"
-            lines.append(f"When you write to the Trailblazer you call them {addr['form_en']} "
-                         f"({addr['note']}){caveat}.")
-        _nick = __import__("src.core.voice_specs", fromlist=["NICKNAMES"]).NICKNAMES.get(cid)
-        if _nick:
-            lines.append("In your mouth the others are: " + "; ".join(
-                f"{other} is '{name}'" for other, name in _nick.items()) + ".")
+            lines.append(f"Most messages carry no vocative at all. When one occurs, it is "
+                         f"{addr['form_en']} ({addr['note']}){caveat}.")
+        nick = NICKNAMES.get(cid)
+        if nick and _sample([True, False], 1, rng) == [True]:
+            lines.append("You sometimes call the others by their nicknames: " + "; ".join(
+                f"{other} is '{name}'" for other, name in nick.items())
+                + " — not in every line.")
         tells = MESSAGE_TELLS.get(cid)
         if tells and medium in ("message", "chat"):
-            lines.append("Your messages have these habits: " + "; ".join(tells) + ".")
+            picked = _sample(tells, 2, rng)
+            lines.append("Of your message habits, one or two may appear: "
+                         + "; ".join(picked) + ".")
     else:
         lines.append(f"Characteristic move: {reg['tells']}.")
     lines.append(
         "Write like a person, not a narrator of yourself:\n"
         "- vary the length. One short sentence is allowed. A fragment is allowed. "
         "Silence is allowed.\n"
+        "- most lines use none of the habits above. At most one, unless it would be strange.\n"
         "- never open with 'I think', 'I feel', or by restating what was just said.\n"
         "- no lists, no summaries, no moral, no closing line that explains the scene.\n"
         "- use a concrete thing (an object, a smell, a name, a small action) instead of an "
@@ -148,10 +170,8 @@ def style_guidance(cid: str, medium: str = "encounter") -> str:
         "- do not announce your emotions; let the sentence carry them.\n"
         f"- {medium_advice(medium)}\n"
         "- never write in the shape of a form letter or an announcement.\n"
-        "- the measured cadence is a target, not a floor: write one to three sentences.\n"
-        "- use at most one characteristic tic per reply, and only where it fits. Repeating "
-        "an interjection or trailing off in every clause reads as parody.\n"
-        "- a tic is a seasoning. If every clause trails off, the voice is gone."
+        "- a tic repeated in every line is a caricature. If this line would need two habits to "
+        "sound like them, drop one."
     )
     return "\n".join(lines)
 
@@ -210,8 +230,9 @@ def letter_prompt(cid: str, from_name: str, to_name: str, tier: str, place: str,
         f"Something of your own life at the moment: {detail}. "
         f"Your work: {project}.\n"
         f"{style_guidance(cid, 'letter')}\n\n"
-        "The register of the messages these people actually send (match the shape, not the words):\n"
-        + "\n".join(f"- {line}" for line in MESSAGE_EXAMPLES) + "\n\n"
+        "The register of the messages these people actually send — one or two of them, not a "
+        "template (match the shape, not the words):\n"
+        + "\n".join(f"- {line}" for line in _sample(MESSAGE_EXAMPLES, 2)) + "\n\n"
         "Write the letter itself — 2 to 5 sentences, no greeting, no signature, no date, "
         "no explanation of what the letter is. Begin in the middle of a thought."
     )
@@ -377,8 +398,10 @@ def contact_block(cid: str) -> str:
     if not addr:
         return ""
     caveat = "" if addr.get("verified") else " (approximate English rendering)"
-    lines = [f"You address the Trailblazer as {addr['form_en']} ({addr['note']}){caveat}."]
+    lines = [f"When you address the Trailblazer — which is not in every line — you call them "
+             f"{addr['form_en']} ({addr['note']}){caveat}."]
     tells = MESSAGE_TELLS.get(cid)
     if tells:
-        lines.append("When you write a message, you: " + "; ".join(tells) + ".")
+        lines.append("Your messages have a few habits, but none of them every time: "
+                     + "; ".join(tells[:2]) + ".")
     return "\n".join(lines)

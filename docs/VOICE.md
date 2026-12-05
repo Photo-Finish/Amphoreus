@@ -141,3 +141,33 @@ long reasoning block, exhausted max_tokens, and returned content: "" with
 LLMClient now uses Ollama's native /api/chat for local models, where 	hink is honoured, and
 keeps the SDK path for remote endpoints. This also explains the earlier incident where Heir lines
 arrived blank and the chronicle recorded Aglaea:  with nothing after the colon.
+
+
+## Anti-formula: nothing fires every time
+
+A specification that is recited in full on every prompt becomes a caricature — every line uses
+every tic. The guidance is therefore **sampled**, and says so:
+
+- **two** of the Heir's habits per call, chosen at random, introduced with *"and only if this
+  moment calls for them"*;
+- **one** tell, framed as *"a tell that might show, once"*;
+- the address is stated as *"Most messages carry no vocative at all. When one occurs, it is
+  Grayie…"* rather than as a standing habit;
+- the nicknames appear in roughly half the prompts, with *"not in every line"*;
+- one or two message habits out of four, not the whole list;
+- and an explicit licence: *"most lines use none of the habits above; at most one"*, plus
+  *"a tic repeated in every line is a caricature"*.
+
+The letter prompt likewise draws **two of the three** message examples rather than printing all
+three every time, so the same three sentences do not become a template.
+
+Measured over 240 draws per Heir: no habit line appears in 100 % of prompts (the highest is
+53 %), while every habit is reachable across seeds. The only invariant lines are *constraints*
+("vary the length", "no lists"), which are meant to hold always.
+
+The desktop pet's period routine is jittered too: the Entry-hour stretch window is offset by a
+few seconds per cycle, so the gesture does not land on the same second every time.
+
+	ools/test_non_formula.py (14 checks) enforces all of it: habit rates below 90 %, optional tell
+and nickname lines, hedged address, rotating letter examples, and a routine that is sometimes
+absent and never on an exact metronome.

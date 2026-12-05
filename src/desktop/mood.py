@@ -35,7 +35,9 @@ def routine_pose(now: float, period_name: str) -> str:
     rule = PERIOD_BEHAVIOUR.get(period_name)
     if not rule or not rule["every"]:
         return ""
-    slot = int(now) % rule["every"]
+    # jitter the window so the same gesture does not land on the same second every cycle
+    offset = (hash((period_name, int(now) // max(1, rule["every"]))) % 17) - 8
+    slot = (int(now) + offset) % rule["every"]
     if slot >= rule["hold"]:
         return ""
     pose = rule["pose"]

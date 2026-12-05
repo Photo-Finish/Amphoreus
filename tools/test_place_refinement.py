@@ -88,7 +88,8 @@ def test_contact() -> None:
 
     loader = CharacterLoader(str(ROOT / "src" / "characters"))
     prompt = loader.build_system_prompt("hyacine")
-    check("the chat prompt carries the verified address", "Trailblazer as Grayie" in prompt)
+    check("the chat prompt carries the verified address",
+          "you call them Grayie" in prompt)
     check("a verified address is not hedged", "approximate English rendering" not in prompt)
     unverified = loader.build_system_prompt("cyrene")
     check("an unverified address is hedged", "approximate English rendering" in unverified)

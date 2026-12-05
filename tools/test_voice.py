@@ -101,11 +101,18 @@ def test_specs() -> None:
     g_trib = voice.style_guidance("tribbie", "encounter")
     g_mydei = voice.style_guidance("mydei", "encounter")
     check("guidance is per-Heir", g_trib != g_mydei)
-    check("Tribbie's guidance carries her stutter rule", "stutter" in g_trib.lower())
+    trib_spec = voice_specs.VOICE_SPECS["tribbie"]["syntax"]
+    seen_stutter = any(
+        "stutter" in voice.style_guidance("tribbie", "encounter", rng=seed).lower()
+        for seed in range(40)
+    )
+    check("Tribbie's stutter rule is reachable in her guidance",
+          seen_stutter and any("stutter" in rule.lower() for rule in trib_spec))
     check("Mydei's guidance forbids diplomatic clauses", "diplomatic" in g_mydei)
     check("guidance gives a numeric sentence target",
           "words per sentence" in g_mydei.lower())
-    check("guidance warns against over-imitation", "parody" in g_mydei.lower())
+    check("guidance warns against over-imitation",
+          any(word in g_mydei.lower() for word in ("parody", "caricature")))
 
 def main() -> int:
     print("voice")
