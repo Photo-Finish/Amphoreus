@@ -1,70 +1,73 @@
-# In-game event material — what was logged, and how it feeds the anecdotes
+# In-game event material — verified provenance, and what was missing
 
-> The Heirs' dialogues were mined from the main story. The game also has a **comedy register** —
-> limited-time events, mini-games, a restaurant, a chimera staffing agency — which the world
-> engine had no access to. This records what was obtained, what was not, and how it is used.
+> Second pass, 2026-12-05. The first pass mixed a Simulated Universe event into the Amphoreus
+> material and left two empty files behind. This records the correction and the verification
+> method, and what the databank now holds.
 
-## What was logged
+## The verification method
 
-| file | contents | provenance |
+`tools/verify_amphoreus_sources.py` reads each candidate page's **wikitext** (`action=raw`) and
+prints the fields that decide provenance:
+
+- `任务地区` — the region. Only `翁法罗斯` (Amphoreus) qualifies.
+- `任务类型` / `活动信息` — event vs. main story vs. adventure vignette vs. game mode.
+- `所属版本` — the version, so pre-4.0 (3.x) can be separated from 4.x.
+
+`tools/build_amphoreus_catalogue.py` then writes the catalogue from those fields, with no
+hand-typed version numbers. Pages examined and excluded are listed with the reason.
+
+## What was wrong in the first pass
+
+| item | mistake | correction |
 |---|---|---|
-| `databank/missions/events/chimera-and-restaurant-2026-12-05.md` | 5 chimera personality lines, 4 Cipher/Anaxa banter lines, the restaurant event's five sub-stories, the Awoo Awoo Agency and the "Chimera Argues About Work" event | **operator-provided in-game screenshots** (verbatim Chinese, transcribed) + public wiki outline pages |
-| `databank/missions/events/golden-realm-restaurant.md` | the restaurant event's mission outline as published by `wiki.biligame.com` | wiki, retrieved 2026-12-05 |
-| `databank/missions/events/chimera-events.md` | the Simulated Universe "Paradise Notes" (乐园漫记) event page skeleton | wiki, retrieved 2026-12-05 |
+| `奇美拉辩工作` (3.8) | filed as an Amphoreus event | **Simulated Universe**, no region field, not Amphoreus — moved to `non-amphoreus-simulated-universe.md` |
+| `乐园漫记` (3.8) | included as Amphoreus event material | same — Simulated Universe game mode |
+| chimera personality lines | attributed to no event | source is the **operator's screenshots**; the attribution to `嗷呜嗷呜事务所` (3.1) is **inference**, and is now labelled as such |
+| `chimera-work-virtues.md`, `restaurant-pie-dialogue.md` | BBS pages saved as 400-byte shells (client-rendered, no content) | deleted |
+| restaurant outline | version unstated | verified as a **3.5 版本活动**, requirement text names 翁法罗斯 |
 
-`tools/fetch_event_text.py` is the fetch-and-clean tool used for the wiki pages: it strips
-navigation and scripts, keeps prose lines, and writes the source URL and retrieval date into the
-file, so provenance travels with the text.
+## What the databank now holds
 
-## What could not be obtained
+| file | contents |
+|---|---|
+| `amphoreus-events-pre-4.0.md` | **10 verified Amphoreus entries, all 3.x**: 3.0 地宫迷踪, 我曾在阿卡迪亚, 翁法罗斯纪事, 落木逐火英雄纪 (main story); 3.1 嗷呜嗷呜事务所, 常有别离时; 3.2 豹豹碰碰大作战; 3.5 「黄金迷境大饭店」; 3.7 《如我所书》; 3.8 余晖残卷. Each with region, type, version, description and source. |
+| `amphoreus-messages.md` | **683 text messages from 11 Heirs** (万敌 69, 缇宝 102, 昔涟 54, 风堇 66, 白厄 113, 遐蝶 79, 赛飞儿 76, 那刻夏 58, 海瑟音 55, 刻律德菈 68, 阿格莱雅 88, 长夜月 14, 小昔涟 12), verbatim, with provenance. The register the world's letters should imitate. |
+| `amphoreus-interactive-texts.md` | 101 lines of readable inscriptions, notices and place descriptions (Okhema's 启目集, the marriage tree, the Cloudstone palace…). |
+| `chimera-and-restaurant-2026-12-05.md` | the screenshot lines (5 chimera personalities, 4 Cipher/Anaxa banter), with corrected attribution and the restaurant's five sub-stories. |
+| `golden-realm-restaurant.md` | the restaurant's mission outline, annotated with its verified version. |
+| `non-amphoreus-simulated-universe.md` | the Simulated Universe material, clearly labelled **NOT Amphoreus** and kept only as a register reference. |
 
-- **The official BBS wiki pages render their dialogue client-side** (`bbs.mihoyo.com/sr/wiki/content/5837`
-  is an 8 KB shell; the content arrives from an API that is not publicly documented). Three
-  candidate endpoints returned 404.
-- The biligame mirrors of the *individual* restaurant missions (`命路歧图/谁做的馅饼最好吃` and
-  similar) do not exist as separate pages — only the event outline does.
-- Fandom and HoYoLAB are unreachable from this machine (established earlier).
+## What was omitted before and is now present
 
-So the corpus of event *dialogue* is the operator's screenshots; the event *structure* is the
-wiki. Nothing was invented to fill the gap, and the file says which is which.
+- **The Heirs' actual text messages** — the single most relevant material for the world's letters,
+  and it was absent. 683 messages, now logged.
+- **The world's interactive text** — inscriptions and place descriptions, absent, now logged.
+- **Four Amphoreus events** beyond the chimera event and the restaurant: 地宫迷踪 (3.0),
+  豹豹碰碰大作战 (3.2), 余晖残卷 (3.8), and the 3.0/3.1 adventure vignettes (翁法罗斯纪事,
+  我曾在阿卡迪亚, 常有别离时) plus 《如我所书》 (3.7).
 
-## How it feeds anecdote generation
+## How it is wired
 
-`src/world/anecdotes.py` now carries:
+- **Letters**: `voice.letter_prompt()` now includes `MESSAGE_EXAMPLES` — three lines in the
+  measured message register (short, unfinished, no greeting, sent at a bad hour), drawn from the
+  logged corpus rather than invented.
+- **Anecdotes**: the `tone: "light"` path keeps the comedy rules and the chimera/Cipher examples
+  for light scenes only; ordinary scenes are unaffected by test.
+- The event catalogue does not generate anything; it is reference and provenance.
 
-- **`COMEDY_EXAMPLES`** — the chimera lines and the Cipher/Anaxa banter, translated, attributed to
-  the logged file;
-- **`COMEDY_RULES`** — the register in words: full short sentences (6–14 words, *not* fragments
-  like the phone register), a straight-faced claim, a self-serving proof or one concrete
-  grievance, no moral, no self-pity;
-- a **`tone: "light"`** field honoured by `compose()`: a light scene gets the comedy rules and
-  examples *instead of* the phone-conversation rules, and its deterministic fallback is deadpan
-  too ("That is not laziness. That is method.");
-- three authored light entries — Aglaea's two contradictory wool inventories, Mydei's squad
-  asleep standing in perfect formation, Cipher's debtor who insists on paying twice.
+## Limits
 
-The register is deliberately kept out of the ordinary decks: a solemn scene must not be turned
-into a joke by contamination.
-
-## Observed output
-
-With the live model, a light scene now reads:
-
-> Two clerks counted this wool incorrectly, clearly. Clerk Theron insists the total is exactly
-> twelve hundred bales. — *Aglaea*
-
-> This formation requires unwavering wakefulness, obviously. They are still perfectly rigid, not
-> one muscle twitches. Unit Three did not slump near the pastry display. — *Mydei*
-
-> This double payment constitutes a clear financial error. The ledger shows your initial
-> settlement totaling four silver pieces. — *Cipher*
-
-That is the event register: absurd content, bureaucratic form, complete sincerity.
+- The wiki publishes event **summaries**, not event dialogue, for the gameplay events (the pages
+  are series templates). Verbatim event dialogue exists only in the operator's screenshots.
+- Two message pages (万敌, 缇宝) and the interactive-text page needed retries because the wiki
+  throttles bursts with HTTP 567; they were retrieved on the retry, so the corpus is complete for
+  the thirteen listed Heirs.
+- Post-4.0 events (银河信号漫游 4.2, 真「芯」为你 4.6) and Penacony's 旧瓶新友 (3.5) were examined
+  and excluded by region, as instructed.
 
 ## Tests
 
-`tools/test_event_material.py` (17 checks): the logged files exist and contain the persona lines
-and the Cipher/Anaxa banter with provenance; light entries exist across several Heirs; a light
-scene's prompt carries the comedy rules and examples while an ordinary scene does not; the light
-fallback is deadpan and the ordinary fallback is unchanged; the examples are marked as
-translations from the game's own text rather than presented as our writing.
+`tools/test_event_material.py` (24 checks): the catalogue is Amphoreus-only and 3.x; the
+Simulated Universe material is filed apart and labelled; the screenshots' source and the
+inference are stated; the message and interactive-text corpora exist with provenance; letters are
+taught the message register; light scenes carry the comedy rules and ordinary scenes do not.

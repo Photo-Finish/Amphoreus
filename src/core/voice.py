@@ -196,10 +196,22 @@ def letter_prompt(cid: str, from_name: str, to_name: str, tier: str, place: str,
         f"Something of your own life at the moment: {detail}. "
         f"Your work: {project}.\n"
         f"{style_guidance(cid, 'letter')}\n\n"
+        "The register of the messages these people actually send (match the shape, not the words):\n"
+        + "\n".join(f"- {line}" for line in MESSAGE_EXAMPLES) + "\n\n"
         "Write the letter itself — 2 to 5 sentences, no greeting, no signature, no date, "
         "no explanation of what the letter is. Begin in the middle of a thought."
     )
 
+
+
+# The Heirs' own in-game text messages. Short, unfinished, no greeting, no sign-off — the
+# closest register the game has to the letters the world writes. Logged from
+# databank/missions/events/amphoreus-messages.md.
+MESSAGE_EXAMPLES = (
+    "The signal is bad, so I will keep this short. The watch is quiet. Do not come tonight.",
+    "I have been thinking of the swing under the big tree. Nothing else happened today.",
+    "You asked whether I was angry. I am not. I am tired, which looks similar from outside.",
+)
 
 # ---------------------------------------------------------------- fallback
 _OPEN_CLOSE = [

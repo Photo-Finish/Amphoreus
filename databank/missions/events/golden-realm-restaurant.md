@@ -1,10 +1,9 @@
-# Event — Golden Realm Grand Restaurant (黄金迷境大饭店)
-> Retrieved 2026-12-05 from:
-> - https://wiki.biligame.com/sr/%E5%91%BD%E8%B7%AF%E6%AD%A7%E5%9B%BE/%E9%BB%84%E9%87%91%E8%BF%B7%E5%A2%83%E5%A4%A7%E9%A5%AD%E5%BA%97
+# Event — Golden Realm Grand Restaurant (黄金迷境大饭店), version 3.5
 
-> Verbatim in-game text as published by the source; navigation and scripts removed. Used as a voice and event reference for anecdotes.
+> Verified: `「黄金迷境大饭店」` is a 3.5 版本活动 whose requirement text names 翁法罗斯;
+> see `amphoreus-events-pre-4.0.md`. Outline from the wiki 命路歧图 page, retrieved
+> 2026-12-05. Verbatim in-game text as published; navigation removed.
 
----
 
 ## Source: https://wiki.biligame.com/sr/%E5%91%BD%E8%B7%AF%E6%AD%A7%E5%9B%BE/%E9%BB%84%E9%87%91%E8%BF%B7%E5%A2%83%E5%A4%A7%E9%A5%AD%E5%BA%97
 

@@ -1,3 +1,13 @@
+# Simulated Universe material — NOT Amphoreus
+
+> Kept only as a register reference. The pages below are the Simulated Universe's own
+> game-mode content (`乐园漫记`, `奇美拉辩工作`, both version 3.8). They carry **no region
+> field**, are not set in Amphoreus, and must not be cited as Amphoreus events. The
+> chimera-work debate is a comedic aside in a game mode; its voice is useful evidence of
+> how the game writes work-life absurdity, nothing more.
+
+---
+
 # Events — Awoo Awoo Agency & Paradise Notes (chimera work mini-game)
 > Retrieved 2026-12-05 from:
 > - https://wiki.biligame.com/sr/%E5%91%BD%E8%B7%AF%E6%AD%A7%E5%9B%BE/%E5%82%B2%E5%91%9C%E5%82%B2%E5%91%9C%E4%BA%8B%E5%8A%A1%E6%89%80

@@ -1,17 +1,24 @@
 # In-game events — Chimera work, the Golden Realm restaurant, Cipher's trial
 
-> Two sources are recorded here.
-> 1. **Operator-provided screenshots** (2026-12-05) — verbatim Chinese, transcribed from the
->    images; the event screenshots show the Chimera personality lines and a Cipher/Anaxa scene.
-> 2. **Public wiki summaries** of the events themselves, retrieved 2026-12-05 from
->    `wiki.biligame.com/sr` (event outline pages), which are official-text reproductions.
+> **Provenance, corrected 2026-12-05.** Two different kinds of source are mixed in these
+> screenshots, and the first draft of this file was not careful enough about it.
 >
-> These are the game's *comedy* register: short, self-aware, work-weary lines written for a
-> mini-game. They are useful to the world engine as an example of how Amphoreus sounds when it is
-> being funny rather than mythic — the Heirs' chronicle should be able to carry that register
-> without turning every day into an epic.
+> * **Amphoreus, verified from the wiki fields** (`任务地区=翁法罗斯`): `嗷呜嗷呜事务所` (3.1,
+>   the chimera staffing event), `「黄金迷境大饭店」` (3.5, the restaurant), and the Cipher/Anaxa
+>   trial scene, which is set at the Grove (树庭) and involves 多洛斯 — Amphoreus, though the
+>   exact quest is not identified on the wiki.
+> * **Not Amphoreus**: `奇美拉辩工作` and `乐园漫记` are Simulated Universe game-mode pages with no
+>   region field. They have been moved to `non-amphoreus-simulated-universe.md` and are not
+>   cited here as Amphoreus events.
+>
+> The chimera personality lines themselves come from the **operator's screenshots**; their
+> attribution to `嗷呜嗷呜事务所` is inference from the subject matter (the event that gives
+> chimeras jobs and personalities), and is marked as inference, not as a wiki-verified fact.
+>
+> Everything below is verbatim from the screenshots except the event outlines, which are the
+> public wiki summaries cited inline.
 
-## Chimera personality lines (screenshots)
+## Chimera personality lines (screenshots — event attribution inferred: 嗷呜嗷呜事务所, 3.1)
 
 The chimera work mini-game gives each creature a one-line personality title and a spoken line.
 The humour is deadpan, self-deprecating, and built on work-life absurdity.
@@ -51,7 +58,7 @@ Notes for voice work:
 
 ## Event outlines (wiki, retrieved 2026-12-05)
 
-### 黄金迷境大饭店 — "Golden Realm Grand Restaurant"
+### 黄金迷境大饭店 — "Golden Realm Grand Restaurant" (verified 3.5, region 翁法罗斯)
 The restaurant management event, told as a bedtime story Cyrene tells: the player falls into the
 Fairy Tree Hollow (妖精树洞) and wakes in the Lost Realm (迷路迷境), where the Heirs run a
 restaurant together and aim for the Michelin-like **迷其林 four-star medal**. Sub-stories:
@@ -64,21 +71,9 @@ restaurant together and aim for the Michelin-like **迷其林 four-star medal**.
 | 农作物与神奇的炼金术 | crop shortage; the party asks Anaxa for a way to raise yields; giant crops result |
 | 最盛大的宴会 | the grand banquet; fairies and companions celebrate, and nobody wants it to end |
 
-### 嗷呜嗷呜事务所 — "Awoo Awoo Agency"
+### 嗷呜嗷呜事务所 — "Awoo Awoo Agency" (verified 3.1, region 翁法罗斯)
 The chimera placement agency (3.1): chimeras bred in the Garden of Life become helpers to the
 people of Okhema, and the player is their administrator, solving residents' problems.
-
-### 奇美拉辩工作 — "The Chimera Argues About Work"
-A Simulated Universe event (3.8, 千面英雄 / 乐园漫记): a small chimera defends its poor
-performance with a paradox —
-
-> 「可是…领导，追赶进度是不可能的事情！因为若要追赶其他同事的进度，就先要追上现在的进度。
-> 可是追上了现在的进度后，其他同事的进度就又往前推进了！如此反复下去，我永远也不可能追得上
-> 其他同事的进度！」
-
-The player answers with one of: *好有道理！* (approve — the chimera gets holiday), *给我回去工作！*
-(back to work — a fight), or *你这是诡辩！* (sophistry — buffs). This is the same voice as the
-"lazy chimera" line above: bureaucratic absurdity argued in perfect logical form.
 
 ## How the world engine uses this
 

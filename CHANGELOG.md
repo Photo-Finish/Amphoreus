@@ -1401,3 +1401,21 @@
   was invented to fill the gap.
 - Tests: `tools/test_event_material.py` (17 checks). Anecdote suite still 187 passed, vivid-world
   suite still green.
+- **Event material, second pass: provenance corrected and omissions filled.**
+  `tools/verify_amphoreus_sources.py` reads each candidate page's wikitext fields
+  (`任务地区`, `任务类型`, `所属版本`) and `tools/build_amphoreus_catalogue.py` builds the
+  catalogue from them: **10 verified Amphoreus entries, all 3.x** — 地宫迷踪, 我曾在阿卡迪亚,
+  翁法罗斯纪事, 落木逐火英雄纪 (3.0), 嗷呜嗷呜事务所, 常有别离时 (3.1), 豹豹碰碰大作战 (3.2),
+  「黄金迷境大饭店」 (3.5), 《如我所书》 (3.7), 余晖残卷 (3.8).
+  **Corrections**: `奇美拉辩工作` and `乐园漫记` are Simulated Universe game-mode pages with no
+  region field and were wrongly filed as Amphoreus — they now live in
+  `non-amphoreus-simulated-universe.md`, labelled NOT Amphoreus. The chimera personality lines are
+  from the operator's screenshots; their attribution to 嗷呜嗷呜事务所 (3.1) is now marked as
+  inference. Two 400-byte BBS shells were deleted. The restaurant outline is annotated as verified
+  3.5.
+  **Omissions filled**: `amphoreus-messages.md` — **683 verbatim in-game text messages from 11
+  Heirs** (the register the world's letters should imitate, previously absent);
+  `amphoreus-interactive-texts.md` — 101 lines of inscriptions, notices and place descriptions.
+  `voice.letter_prompt()` now carries `MESSAGE_EXAMPLES` from that corpus. Excluded by region:
+  旧瓶新友 (Penacony 3.5), 银河信号漫游 (4.2), 真「芯」为你 (4.6).
+  Tests: `tools/test_event_material.py` rewritten (24 checks).
