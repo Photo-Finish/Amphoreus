@@ -1474,3 +1474,14 @@
 - **The pet's period routine is jittered** by a few seconds per cycle, so the Entry-hour stretch
   does not land on the same second.
 - `tools/test_non_formula.py` (14 checks) enforces the whole property; `docs/VOICE.md` records it.
+- **Letters now have a subject, and old template letters are hidden.** The persisted state held
+  30 letters from the removed template system ("Mydei writes: They say the distance between us is
+  only a road…"), which the Monitor's Life tab still displayed. `is_legacy_letter()` recognises the
+  "Name writes:" frame and stock openings; the Life tab filters them and reports how many it hid.
+  The composed fallback was rebuilt around `letter_anchors()` — the sender's project, place and
+  last chronicled act — in three coherent shapes (report + question, memory + offer, answer), and
+  the model path is told it must name one concrete thing; output naming nothing is rejected. The
+  engine refuses the same pair within its recent letters and refuses duplicate text (the
+  screenshot showed Cipher→Castorice twice verbatim). The anecdote fallback now names the obstacle
+  and answers it instead of "Ask me again after I have had a look at it".
+- Tests: `tools/test_meaningful_text.py` (22 checks).

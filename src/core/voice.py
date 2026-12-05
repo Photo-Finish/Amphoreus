@@ -338,12 +338,21 @@ _CLOSE_PASSING = [
 
 
 def letter_fallback(world, from_cid: str, to_cid: str, tier: str,
-                    seed: Optional[int] = None) -> str:
-    """A composed letter with no fixed frame: bond, place, hour and project vary the shape."""
-    rng = random.Random(seed if seed is not None else
-                        (hash((from_cid, to_cid, world.clock.day)) & 0xFFFF))
+                    seed=None) -> str:
+    """A composed letter with a subject.
+
+    It is built from the sender's own life — their project, their place, the last thing they were
+    seen doing — and it says something to the recipient: a report and a question, a memory and an
+    offer, or an answer. Bond tier decides how much is assumed; the Heir's own detail supplies the
+    concrete object.
+    """
+    import random as _random
+
+    nonce = len(getattr(world, "letters", []) or [])
+    rng = _random.Random(seed if seed is not None else
+                         (hash((from_cid, to_cid, world.clock.day, nonce)) & 0xFFFF))
     place = world.location_name(from_cid) or "the city"
-    period = getattr(world.clock, "period_name", "") or "hour"
+    period = (getattr(world.clock, "period_name", "") or "hour").lower()
     project = ""
     try:
         from src.world.world_events import PROJECTS
@@ -351,26 +360,55 @@ def letter_fallback(world, from_cid: str, to_cid: str, tier: str,
         project = (PROJECTS.get(from_cid) or {}).get("title", "")
     except Exception:
         project = ""
-    detail = rng.choice(_DETAIL).format(place=place)
-    opens = {"inner": _OPEN_CLOSE, "known": _OPEN_KNOWN, "passing": _OPEN_PASSING}[tier]
-    closes = {"inner": _CLOSE, "known": _CLOSE_KNOWN, "passing": _CLOSE_PASSING}[tier]
-    own = _OWN_DETAIL.get(from_cid)
-    if own and rng.random() < 0.65:
-        detail = rng.choice(own).format(place=place, period=period.lower())
-    parts = [rng.choice(opens), detail]
-    if project and rng.random() < 0.8:
-        work = project[0].lower() + project[1:]
-        for article in ("the ", "a ", "an "):
-            if work.startswith(article):
-                work = work[len(article):]
-                break
-        parts.append(rng.choice([
-            f"The {work} goes on. Slowly, but it goes.",
-            f"I have been at the {work} most of the {period.lower()}.",
-            f"If the {work} fails, I will have only myself to blame, which is restful.",
+    work = project[0].lower() + project[1:] if project else ""
+    for article in ("the ", "a ", "an "):
+        if work.startswith(article):
+            work = work[len(article):]
+            break
+
+    own = _OWN_DETAIL.get(from_cid) or ["The day went as days go."]
+    detail = rng.choice(own).format(place=place, period=period)
+    detail = detail.rstrip(".")
+    try:
+        their_place = world.location_name(to_cid) or "wherever you are"
+    except Exception:
+        their_place = "wherever you are"
+
+    if tier == "passing":
+        body = (f"{detail}. I do not know whether this reaches you in {their_place}, and I have "
+                f"no claim to make of you. If it does: the roads near {place} are passable.")
+        return body
+
+    opener = rng.choice([
+        f"{detail}.",
+        f"{detail}, and it made me think of you.",
+        f"You asked how things stand here. {detail}.",
+    ])
+
+    middle = []
+    if work:
+        middle.append(rng.choice([
+            f"What I am at is {work}; it is still unfinished, and I will not pretend otherwise.",
+            f"I have made a little progress on my work, which is more than last week.",
+            f"My work has taken the whole of the {period}, and I have only myself to blame.",
         ]))
-    parts.append(rng.choice(closes))
-    return " ".join(parts)
+    if rng.random() < 0.6:
+        middle.append(f"Whether you are still in {their_place} I cannot tell from here.")
+
+    if tier == "inner":
+        closing = rng.choice([
+            "Write when you can. Do not write if you cannot.",
+            "I would rather hear one dull fact from you than nothing.",
+            "If you come this way, the door is unlatched.",
+            "Tell me one true thing, even a small one.",
+        ])
+    else:
+        closing = rng.choice([
+            "I will not keep you.",
+            "There is nothing you owe me in reply.",
+            "Send word if the road changes.",
+        ])
+    return " ".join([opener] + middle + [closing])
 
 
 # ---------------------------------------------------------------- chronicle lines

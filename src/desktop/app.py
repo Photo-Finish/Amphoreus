@@ -925,8 +925,21 @@ class PetApp:
         except Exception:
             pass
         letters = state.get("letters") or state.get("mailbox") or []
+        # letters written by the removed template system are not the engine's voice; hide them
+        try:
+            from src.world.world_events import is_legacy_letter
+
+            hidden = sum(1 for m in letters if isinstance(m, dict)
+                         and is_legacy_letter(str(m.get("text") or "")))
+            letters = [m for m in letters if isinstance(m, dict)
+                       and not is_legacy_letter(str(m.get("text") or ""))]
+        except Exception:
+            hidden = 0
         if letters:
             out.append("latest messages")
+            if not letters and hidden:
+                out.append(f"  ({hidden} older template letter{'s' if hidden != 1 else ''} "
+                           f"hidden — written before the voice rework)")
             for msg in letters[-4:]:
                 if isinstance(msg, dict):
                     body = str(msg.get("text") or msg.get("body") or "")

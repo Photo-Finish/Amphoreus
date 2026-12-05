@@ -607,10 +607,17 @@ class WorldEngine:
                 if wev.relationship_delta_of(self.world, a, b) == 0 and \
                         not wev.canon_bond(self.world, a, b):
                     continue  # no bond worth a letter yet
+                # do not write the same pair twice in a short span, and never repeat a text
+                recent = [l for l in self.world.letters[-12:]
+                          if {l.get("from"), l.get("to")} == {a, b}]
+                if recent:
+                    continue
                 text = wev.letter_text(
                     self.world, a, b,
                     llm=self.llm if self._heir_voice_ready() else None,
                 )
+                if any(l.get("text") == text for l in self.world.letters[-12:]):
+                    continue
                 entry = wev.compose_letter(self.world, a, b, text)
                 # both remember it
                 self.agents[a].remember(

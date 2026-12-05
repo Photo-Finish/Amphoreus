@@ -349,14 +349,19 @@ def _fallback_lines(entry: dict, heir_name: str) -> List[str]:
             f"{obstacle[0].upper() + obstacle[1:]}.",
             "That is not laziness. That is method.",
         ]
-    lines = [
-        f"{obstacle[0].upper() + obstacle[1:]}.",
-        "Ask me again after I have had a look at it.",
-    ]
-    if len(lines[0].split()) > 16:
-        # keep at least the first line inside the register
-        lines[0] = obstacle.split(",")[0].strip().capitalize() + "."
-    return lines
+    # answer the obstacle itself: name the thing, then say what will be done about it
+    thing = obstacle.split(",")[0].strip()
+    first = f"{thing[0].upper() + thing[1:]}."
+    if len(first.split()) > 18:
+        first = f"{thing.split(' ')[0].capitalize()} — yes, I see it."
+    return [first, f"Leave it with me; I will deal with {'it' if len(thing.split()) < 4 else 'this'} first."]
+    thing = obstacle.split(",")[0].strip()
+    first = f"{thing[0].upper() + thing[1:]}."
+    if len(first.split()) > 16:
+        first = thing.split(",")[0].strip().capitalize() + "."
+    answer = ("I will deal with it before noon." if "noon" in obstacle
+              else "Leave it with me; I will see to it.")
+    return [first, answer]
 
 
 def compose(entry: dict, heir_name: str, place: str, hour: str,

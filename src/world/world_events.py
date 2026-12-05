@@ -263,6 +263,16 @@ def canon_bond(world, a: str, b: str) -> bool:
     return False
 
 
+def is_legacy_letter(text: str) -> bool:
+    """True for a letter produced by the removed template system.
+
+    Those five templates all began "`Name writes: …`" with a stock aphorism. They are still in
+    the persisted state; the Monitor must not present them as the current engine's voice.
+    """
+    low = (text or "").lower()
+    return " writes: " in low or low.startswith(("i think of you often", "there is a quiet i have been keeping"))
+
+
 def letter_text(world, from_cid: str, to_cid: str, llm=None) -> str:
     """A letter in the sender's own voice.
 
@@ -281,19 +291,73 @@ def letter_text(world, from_cid: str, to_cid: str, llm=None) -> str:
     if llm is not None:
         try:
             detail = _voice_detail(world, from_cid)
+            anchors = letter_anchors(world, from_cid, to_cid)
             prompt = _voice.letter_prompt(
                 from_cid, world.name_of(from_cid), world.name_of(to_cid), tier,
                 place, period, project or "work I cannot put down", detail)
+            prompt += (
+                "\n\nThe letter must be *about* something: name one concrete thing from the "
+                "sender's life — " + "; ".join(anchors[:3]) + " — and say what you think or ask "
+                "about the recipient. No aphorisms, no generic comfort, no sentence that could be "
+                "sent to anyone.")
             text = llm.chat(
                 [{"role": "system", "content": "You write as one person to another."},
                  {"role": "user", "content": prompt}],
                 temperature=0.95, max_tokens=220).strip()
             text = " ".join(text.split())
-            if _voice.accept_letter(text):
+            if _voice.accept_letter(text) and _meaningful(text, anchors):
                 return text
         except Exception:
             pass
-    return _voice.letter_fallback(world, from_cid, to_cid, tier)
+    fallback = _voice.letter_fallback(world, from_cid, to_cid, tier)
+    anchors = letter_anchors(world, from_cid, to_cid)
+    if not _meaningful(fallback, anchors):
+        # a composed letter that names nothing is not a letter; anchor it in the real situation
+        anchor = anchors[0] if anchors else "the work on my table"
+        fallback = (f"{fallback.rstrip()} I keep coming back to {anchor.lower()} — that is where "
+                    f"my days have gone.")
+    return fallback
+
+
+def letter_anchors(world, from_cid: str, to_cid: str) -> list[str]:
+    """Concrete things a real letter would be about: the sender's work, place and last act."""
+    anchors = []
+    project = (PROJECTS.get(from_cid) or {}).get("title", "")
+    if project:
+        anchors.append(project)
+    place = world.location_name(from_cid)
+    if place:
+        anchors.append(place)
+    try:
+        rows = world.recent_events_text(limit=6).splitlines()
+    except Exception:
+        rows = []
+    for row in reversed(rows):
+        name = world.name_of(from_cid)
+        if name and name in row and len(row) > 20:
+            anchors.append(row.split("—")[-1].strip()[:90])
+            break
+    seen, ordered = set(), []
+    for a in anchors:
+        if a.lower() not in seen:
+            seen.add(a.lower())
+            ordered.append(a)
+    return ordered
+
+
+def _meaningful(text: str, anchors: list[str]) -> bool:
+    """A letter must touch a concrete thing from its own situation."""
+    low = (text or "").lower()
+    if len(low.split()) < 12:
+        return False
+    if any(anchor.lower() in low for anchor in anchors if len(anchor) > 3):
+        return True
+    # or a named person / place the world knows
+    try:
+        names = [n.lower() for n in anchors if n]
+    except Exception:
+        names = []
+    return any(n in low for n in names)
 
 
 def _voice_detail(world, cid: str) -> str:

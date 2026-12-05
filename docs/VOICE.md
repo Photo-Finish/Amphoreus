@@ -171,3 +171,38 @@ few seconds per cycle, so the gesture does not land on the same second every tim
 	ools/test_non_formula.py (14 checks) enforces all of it: habit rates below 90 %, optional tell
 and nickname lines, hedged address, rotating letter examples, and a routine that is sometimes
 absent and never on an exact metronome.
+
+
+## Letters must be about something
+
+The screenshot that prompted this showed two faults at once.
+
+**Old letters were still on display.** Thirty letters in world_runtime/world_state.json were
+written by the removed template system ("Mydei writes: They say the distance between us is only a
+road…"). The Monitor's Life tab now hides them — world_events.is_legacy_letter() recognises the
+"Name writes:" frame and the stock openings — and says how many it hid, so old output is never
+mistaken for the current engine's voice.
+
+**New letters had no subject.** The composed fallback strung a stock opener, a random detail, a
+project line and a closing together: each sentence grammatical, the whole meaningless. It is now
+built from the sender's real situation — letter_anchors() collects their project, their place
+and the last thing the chronicle saw them doing — in one of three coherent shapes:
+
+- a report and a question ("The wall drill ran long and I am still filthy. … Tell me one true
+  thing, even a small one.");
+- a memory and an offer;
+- an answer to something the recipient asked.
+
+The model path gets the same anchors and is told the letter must name one concrete thing and ask
+or say something to the recipient; output that names nothing is rejected and the anchored
+fallback is used instead. The engine also refuses to write the same pair twice within its recent
+letters, or to store a duplicate text — the screenshot showed Cipher→Castorice twice with
+identical wording.
+
+The anecdote fallback got the same treatment: instead of "Ask me again after I have had a look at
+it", it names the obstacle and answers it ("The gold leaf on the seal is flaking." / "Leave it
+with me; I will deal with this first.").
+
+	ools/test_meaningful_text.py (22 checks) enforces: legacy detection and Monitor filtering, every
+letter naming a concrete anchor, no templates, several sentences, different pairs producing
+different letters, and the anecdote fallback answering the obstacle.
