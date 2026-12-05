@@ -36,6 +36,11 @@ DECKS: Dict[str, List[dict]] = {
         {"title": "Gold leaf", "task": "weaving a thread for a merchant's petition",
          "obstacle": "the gold leaf on the seal is flaking, and the petition is due at noon",
          "trace": "a re-sealed petition on the council table", "weight": 4},
+        {"title": "The inspection that was not", "task": "inspecting a warehouse of wool that "
+         "nobody has counted since the war",
+         "obstacle": "the wool has been counted twice, by two clerks, with two different answers",
+         "trace": "two contradictory inventories, both sealed", "weight": 3,
+         "tone": "light"},
         {"title": "A thread that will not take", "task": "dyeing a length of thread for a wedding",
          "obstacle": "the dye will not hold, and the bride is waiting in the next room",
          "trace": "a wedding thread in the wrong shade, kept in a drawer", "weight": 7},
@@ -50,6 +55,9 @@ DECKS: Dict[str, List[dict]] = {
          "trace": "a name chalked on the loom frame", "weight": 6},
     ],
     "mydei": [
+        {"title": "The drill that did not start", "task": "drilling a squad that has not slept",
+         "obstacle": "the squad is asleep standing up, in perfect formation",
+         "trace": "a squad sleeping upright, in ranks", "weight": 3, "tone": "light"},
         {"title": "A recruit who flinches", "task": "drilling the Kremnos guard",
          "obstacle": "the youngest flinches from every raised blade",
          "trace": "a training yard with one post pulled from the ground", "weight": 5},
@@ -118,6 +126,9 @@ DECKS: Dict[str, List[dict]] = {
          "trace": "a bell rope tied off short", "weight": 5},
     ],
     "cipher": [
+        {"title": "The honest errand", "task": "collecting a debt the debtor has already paid",
+         "obstacle": "the debtor insists on paying again, cheerfully, to prove a point",
+         "trace": "a debt paid twice, recorded once", "weight": 3, "tone": "light"},
         {"title": "The wrong pocket", "task": "making change for a customer",
          "obstacle": "the change is short, and she is sure the customer knows",
          "trace": "a coin left on the counter", "weight": 5},
@@ -263,6 +274,30 @@ STYLE_RULES = (
 )
 
 
+COMEDY_EXAMPLES = """\
+Examples of this register, from the game's own event text (translated):
+
+  "There is no hard work, only brave chimeras. Go on! You can do it!"
+  "I have great perseverance — I slack off every single day."
+  "Even a chimera flat on its face lifts its head at the thought of Okhema's prosperity!"
+  "The early gardener gets a meal; the early chimera only gets grief."
+  "By Sesius — do none of these chimeras work?"
+  "Tch — do you Dolosians have no greeting other than theft?"
+  "Listen, Grove boy — when did you get the idea you could beat me? Heh."
+
+The shape: a straight-faced claim, a self-serving proof, one concrete grievance, no self-pity,
+no moral. The joke is that the speaker believes every word.
+Source: databank/missions/events/chimera-and-restaurant-2026-12-05.md
+"""
+
+COMEDY_RULES = (
+    "This scene is light, not mythic. Write it deadpan in 2 to 4 FULL short sentences of 6 to 14 "
+    "words each — not fragments, not a list of phrases. The speaker treats a small absurdity as "
+    "a serious matter: state the claim, then defend it with a self-serving proof or one concrete "
+    "grievance (a number, an object, a name). No moral, no epigram, no self-pity. The joke is "
+    "that they believe every word."
+)
+
 def day_key(clock) -> str:
     """Stable in-world date key: Y-M-W-D."""
     return f"{clock.year}-{clock.month}-{clock.week}-{clock.day}"
@@ -309,6 +344,11 @@ def _fallback_lines(entry: dict, heir_name: str) -> List[str]:
     """Deterministic text when no model is available. Still follows the register rules."""
     task = entry["task"]
     obstacle = entry["obstacle"]
+    if entry.get("tone") == "light":
+        return [
+            f"{obstacle[0].upper() + obstacle[1:]}.",
+            "That is not laziness. That is method.",
+        ]
     lines = [
         f"{obstacle[0].upper() + obstacle[1:]}.",
         "Ask me again after I have had a look at it.",
@@ -323,9 +363,10 @@ def compose(entry: dict, heir_name: str, place: str, hour: str,
             chat_fn=None) -> List[str]:
     """Generate the scene's lines. `chat_fn(prompt) -> str` is optional (the model)."""
     if chat_fn is not None:
+        light = entry.get("tone") == "light"
         prompt = (
-            f"{STYLE_RULES}\n\n"
-            f"Who: {heir_name}, in {place}, during the {hour}.\n"
+            (f"{COMEDY_RULES}\n\n{COMEDY_EXAMPLES}\n\n" if light else f"{STYLE_RULES}\n\n")
+            + f"Who: {heir_name}, in {place}, during the {hour}.\n"
             f"What they were doing: {entry['task']}.\n"
             f"What is wrong: {entry['obstacle']}.\n"
             f"You are the visitor who has just walked up. Reply only as {heir_name}, "

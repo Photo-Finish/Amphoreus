@@ -1381,3 +1381,23 @@
 - `voice.style_guidance()` now scales its sentence-count instruction to the measured cadence
   (two or three sentences for the long-voiced Heirs); the audit's token budget rose to 150 so long
   lines are not truncated by the probe itself.
+- **In-game event material logged and wired into anecdotes.** New folder
+  `databank/missions/events/` now holds: the five Chimera personality lines and the Cipher/Anaxa
+  banter (verbatim, transcribed from operator screenshots, 2026-12-05); the Golden Realm Grand
+  Restaurant event outline with its five sub-stories; the Awoo Awoo Agency chimera-staffing event;
+  and the "Chimera Argues About Work" Simulated Universe event. `tools/fetch_event_text.py`
+  fetches wiki pages, strips navigation, and writes the source URL and retrieval date with the
+  text, so provenance travels with it.
+- **The comedy register reaches anecdote generation.** `anecdotes.py` gained `COMEDY_EXAMPLES`
+  (the logged lines, translated and attributed), `COMEDY_RULES` (full short sentences, a
+  straight-faced claim, a self-serving proof, no moral), a `tone: "light"` field honoured by
+  `compose()` — light scenes get those rules *instead of* the phone register, and a deadpan
+  fallback — plus three authored light entries (Aglaea's two contradictory wool inventories,
+  Mydei's squad asleep standing in formation, Cipher's debtor who insists on paying twice).
+  Ordinary scenes are unaffected, by test.
+- **Could not obtain**: the official BBS wiki renders its dialogue client-side (an 8 KB shell; the
+  content API is undocumented and three candidate endpoints 404'd), and biligame has only the event
+  outlines, not the per-mission dialogue. Recorded honestly in `docs/EVENT-MATERIAL.md`; nothing
+  was invented to fill the gap.
+- Tests: `tools/test_event_material.py` (17 checks). Anecdote suite still 187 passed, vivid-world
+  suite still green.
