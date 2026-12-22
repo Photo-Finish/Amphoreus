@@ -1577,3 +1577,14 @@
   children printing en dashes/arrows could fail the same way. `run_all_tests.py` now reconfigures
   its own stdout/stderr to UTF-8 and passes `PYTHONIOENCODING=utf-8` / `PYTHONUTF8=1` to every
   child, so `python tools/run_all_tests.py` works without any pre-set environment.
+- **Verification after the fixes.** `python tools/run_all_tests.py` on a plain Windows console
+  (no `PYTHONIOENCODING`): **2688 passed, 0 failed across 49 suites**, exit 0; the 7 older narrative
+  suites still print no `passed, failed` line but all exit 0 — no suite exits non-zero. Dialogue
+  gate, same configuration as the examiner's run, after wiring the specs into the chat: all
+  thirteen **26/52 (50 %)** vs 22/52 before (Castorice 2→3, Dan Heng 2→4, Evernight 2→3); the five
+  weakest **11/20** vs 6/20 (Aglaea 0→2, Hysilens 1→3). Still below the style ≥ 85 bar — the specs
+  are in the prompt now, so the remaining gap is the model and the judge (the judge is the
+  generator); the best-of-N profile filter from `EVIDENCE-VOICE-LARGE.md` is the next honest step.
+  `test_activity_spontaneity` still reads `spontaneous 4.1` (now a `NEEDS_BACKEND` measurement).
+  `docs/EXAMINER-REPORT-2026-12-22.md` has an addendum with the defect → fix → evidence table; the
+  before/after gate reports are `world_runtime/examiner-gate*2026-12-23*`.

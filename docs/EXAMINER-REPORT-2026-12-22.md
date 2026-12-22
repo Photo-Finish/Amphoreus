@@ -343,3 +343,42 @@ So the fixes above are for the working session; it should be told to read this f
 | auto-heal evidence | `world_runtime/pet.log` (`start_world -> ok` 0, `failed` 10), `world_runtime/autostart.log` |
 | astronomy log pollution | `world_runtime/astronomy_log.jsonl` (6 `note: test` rows) |
 | live letters | `world_runtime/world_state.json` → `letters` (30 = 16 legacy + 14 new; 11 fallback) |
+
+---
+
+## Addendum — 2026-12-23: what was enacted
+
+After the operator's instruction to enact the refinements, the defects above were fixed with
+minimal changes to existing assets (no art or asset file was touched; historical reports and the
+archive were not rewritten). Commits: `bd1a72c` (letters + harness), `d0dab18` (voice wiring +
+gate), `1ac5db3` (auto-heal), `7ac3f73` (astronomy, heir_voice, docstrings), `cef2028` (model
+lists), `48df2f7` (working-session leftovers), `31a5768` (runner UTF-8); the license and dialogue
+record are in `fabb205` and `34da25c`.
+
+| § | Defect | What changed | Evidence after |
+|---|---|---|---|
+| 2 | letters: model path rejected; fallback grammar/repetition; Monitor note unreachable | `_meaningful()` matches anchors by content words; the fallback keeps the article, normalises punctuation, puts the project in every non-passing shape, and varies the "where are you" line (35 %, three forms); the audit's well-behaved model names the prompt's project; the Monitor note is reachable; tests grew to 36 checks | 156/156 fallback letters pass `_meaningful` without the safety net; audit B1 9/9 model text; `test_social_voice_wiring` 5/5; stub-reproduced model letters accepted |
+| 1 | runner hides failures; summaries; cp1252 crashes; `test_pet_mood` flake; `test_activity_spontaneity` in the offline suite | exit-1-no-summary counts as a failure; failing checks are printed; six suites print `X passed, Y failed`; activity moved to `NEEDS_BACKEND`; pet-mood test searches the jittered cycle; runner sets UTF-8 for itself and children (a second crash it exposed: `U+FFFD` on cp1252) | `python tools/run_all_tests.py` on a plain console: **2688 passed, 0 failed across 49 suites**; pet mood 46/0 across 5 hash seeds; desktop status 76/0 |
+| 4 | gate prompt not production; specs not in chat; gate date; gate failing | `build_system_prompt` appends `style_guidance(cid, "chat")`; gate Rule 1 aligned; report dated; A/B baseline preserved via `include_style=False` | scoped five Heirs 6/20 → **11/20**; full 13-Heir 22/52 (42 %) → **26/52 (50 %)**; still below the style ≥ 85 bar |
+| 5 | auto-heal never started the world | `_run` captures by temp file (the engine inherited the pipe and blocked a 97 s "start"); `start_world()` → `autostart_world.ps1`; `start_world.ps1` wrapper; start lock | engine stopped, Mem restarted: `pet.log` 00:52:56 `start_world -> ok: engine start requested`, `autostart.log` 00:52:56 engine started, guard `engine` |
+| 7 | astronomy test wrote the live log | test points `astronomy.LOG` at a temp file; six `"note":"test"` rows removed | `test_astronomy` 30/0; production log 36 real rows |
+| 6 | stale `heir_voice` | cleared; `AgentManager` forgets an uninstalled saved voice; Control Panel shows the effective voice | `world_state.json` `heir_voice: null`, loaded by the restarted engine |
+| 8 | docs/encoding; uncommitted files | control chars removed (scan clean); counts updated; README/ATTRIBUTIONS name only the installed models; working-session fixes and dated reports committed | `py_compile` clean; `test_power_mode` 38/0; `test_place_refinement` 49/0 |
+| 9 | evidence staleness; README models | postscript added to `EVIDENCE-VOICE-LARGE.md`; model lists refreshed | — |
+
+### Still open (honest)
+
+- **The voice gate is still below its bar** — 26/52 (50 %), 11/20 on the five weakest — even with
+  the measured specs now in the prompt. The judge is the generator itself (`gemma4:e4b`), and the
+  remaining failures cluster on the same `75/65/35` scores; the next honest step is the best-of-N
+  profile filter recommended in `EVIDENCE-VOICE-LARGE.md`, not more card rules.
+- **`test_activity_spontaneity` still reports `spontaneous 4.1`** (`in-character 9.0`,
+  `hour-aware 9.1`) — "they do not yet decide convincingly" by its own bar. It is now a
+  `NEEDS_BACKEND` measurement, not an offline regression suite; the request behind it (T050) is
+  the one the judge says is not yet met.
+- The 14 letters already in `world_state.json` (11 old-style fallback) remain as history; only new
+  letters use the fixed path. Legacy template letters stay hidden in the Monitor.
+- `CHANGELOG`'s `2026-10-28 — the world kept running` section still groups Oct 29 / Nov 1 / Dec 1
+  work under one date heading (a dated split would rewrite the record; not done).
+- `test_desktop_status` failed once under load on 2026-12-22 and passed 76/0 today; the runner now
+  prints failing checks, so a recurrence will name the check.

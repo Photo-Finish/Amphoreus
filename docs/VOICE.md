@@ -213,3 +213,17 @@ with me; I will deal with this first.").
 	tools/test_meaningful_text.py (36 checks) enforces: legacy detection and Monitor filtering, every
 letter naming a concrete anchor, no templates, several sentences, different pairs producing
 different letters, and the anecdote fallback answering the obstacle.
+
+## Measured after wiring — 2026-12-23
+
+Same gate configuration as the examiner's run (limit 4, best-of 1, temp 0.4; `gemma4:e4b` as
+generator and judge):
+
+- the five weakest Heirs: **6/20 → 11/20** (Aglaea 0→2, Castorice 1→2, Cyrene 2→2, Evernight 2→2,
+  Hysilens 1→3);
+- all thirteen: **22/52 (42 %) → 26/52 (50 %)** (Castorice 2→3, Dan Heng 2→4, Evernight 2→3;
+  Mydei 3→1 on the sample).
+
+Still below the style ≥ 85 bar. With the specs in the prompt, the remaining gap is the model and
+the judge (the judge is the generator), plus the length bias measured above — the best-of-N
+profile filter is the next honest step, not more card rules.
