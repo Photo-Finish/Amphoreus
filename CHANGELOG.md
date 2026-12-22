@@ -1572,3 +1572,8 @@
   `tools/gen_mem_states.py` falls back to CPU when the installed torch has no sm_120 kernel for the
   RTX 5070 (so the SD-Turbo expression generator no longer aborts). The six dated gate reports from
   2026-10-29 and 2026-12-03 are committed with them.
+- **The suite runner survives a plain Windows console.** On cp1252 (no `PYTHONIOENCODING`) the
+  runner crashed printing a child's replaced character (`UnicodeEncodeError: '\ufffd'`), and
+  children printing en dashes/arrows could fail the same way. `run_all_tests.py` now reconfigures
+  its own stdout/stderr to UTF-8 and passes `PYTHONIOENCODING=utf-8` / `PYTHONUTF8=1` to every
+  child, so `python tools/run_all_tests.py` works without any pre-set environment.

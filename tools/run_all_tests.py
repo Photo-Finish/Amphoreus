@@ -11,12 +11,22 @@ minutes of GPU time.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# The suites print UTF-8 (arrows, dashes, emoji); a cp1252 console must not crash the run or
+# the children. Reconfigure ourselves and hand every child a UTF-8 pipe.
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+CHILD_ENV = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
 
 NEEDS_BACKEND = {
     "test_dialogue_style",       # gemma4:e4b + a judge, ~40 minutes
@@ -41,7 +51,7 @@ def main() -> int:
     for path in suites:
         # 2026-12-04: test_sanctuary_live needs ~22 min with gemma4:e4b (model loads are
         # slower than with the old qwen2.5), so a 15-minute cap killed a passing suite.
-        proc = subprocess.run([sys.executable, str(path)], cwd=ROOT,
+        proc = subprocess.run([sys.executable, str(path)], cwd=ROOT, env=CHILD_ENV,
                               capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=1800)
         out = proc.stdout + proc.stderr
