@@ -1567,3 +1567,8 @@
   `faster-whisper-base` — with the earlier models noted as removed on 2026-12-04; the senses
   paragraph and the `ollama list` line match `.env`, and the ATTRIBUTIONS model table carries the
   two installed models and the removal note.
+- **The working session's last uncommitted fixes are carried in.** `tools/fetch_amphoreus_texts.py`
+  accepts any `:`-prefixed interactive line (the stricter `:*`/`: ` test was dropping entries) and
+  `tools/gen_mem_states.py` falls back to CPU when the installed torch has no sm_120 kernel for the
+  RTX 5070 (so the SD-Turbo expression generator no longer aborts). The six dated gate reports from
+  2026-10-29 and 2026-12-03 are committed with them.

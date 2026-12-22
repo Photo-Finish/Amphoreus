@@ -62,7 +62,7 @@ def parse_interactive(raw: str) -> list[str]:
             if heading:
                 lines.append(f"\n### {heading}")
             continue
-        if stripped.startswith(":*") or stripped.startswith(": "):
+        if stripped.startswith(":"):
             text = clean_inline(stripped.lstrip(":* "))
             if len(text) > 3:
                 lines.append(text)

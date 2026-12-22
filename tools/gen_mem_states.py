@@ -49,10 +49,21 @@ def main() -> int:
     rgb = Image.new("RGB", src.size, (250, 245, 250))
     rgb.paste(src, (0, 0), src)
 
+    # cu126 wheels carry no sm_120 kernels for the RTX 5070, so CUDA aborts with
+    # "no kernel image is available"; CPU is slower but works, and 4 steps at 512 is fine.
+    device = "cpu"
+    dtype = torch.float32
+    try:
+        if torch.cuda.is_available():
+            torch.zeros(1, device="cuda")          # probe the kernel image
+            device, dtype = "cuda", torch.float16
+    except Exception:
+        device, dtype = "cpu", torch.float32
+    print("device:", device)
     pipe = AutoPipelineForImage2Image.from_pretrained(
-        "stabilityai/sd-turbo", torch_dtype=torch.float16, variant="fp16",
+        "stabilityai/sd-turbo", torch_dtype=dtype, variant=None if device == "cpu" else "fp16",
         safety_checker=None, requires_safety_checker=False,
-    ).to("cuda")
+    ).to(device)
     pipe.set_progress_bar_config(disable=True)
     print("pipeline ready:", pipe.__class__.__name__)
 
