@@ -1562,3 +1562,8 @@
   tab-eaten "tools"/"think"/"finish_reason" text (and stale check counts: test_voice 32,
   test_non_formula 16, test_meaningful_text 36). A scan of `docs/*.md`, root `*.md`, `src/**/*.py`
   and `tools/*.py` is now clean of control characters.
+- **The README and ATTRIBUTIONS stopped naming models that no longer exist.** Requirements now
+  lists the current set — `gemma4:e4b` (voice, Keeper, eyes) and `gemma3n` (ears), plus
+  `faster-whisper-base` — with the earlier models noted as removed on 2026-12-04; the senses
+  paragraph and the `ollama list` line match `.env`, and the ATTRIBUTIONS model table carries the
+  two installed models and the removal note.

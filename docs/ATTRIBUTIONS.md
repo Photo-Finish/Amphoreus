@@ -17,10 +17,13 @@ with or endorsed by HoYoverse. This page credits every third-party source used.
 
 | Model | Owner / upstream |
 |---|---|
-| `gemma3:27b`, `gemma3n` | Google (Gemma, `ollama pull`) |
-| `deepseek-r1-distill:32b/:14b` | DeepSeek / LM Studio community GGUF |
-| `qwen2.5:14b-instruct`, `qwen2.5-omni`, `qwen2.5vl:7b`, `qwen3-vl:8b` | Alibaba (Qwen) |
+| `gemma4:e4b` | Google (Gemma, `ollama pull`) — voice, Keeper, eyes |
+| `gemma3n` | Google (Gemma 3n, `ollama pull`) — ears |
 | `faster-whisper-base` | Systran (Whisper, OpenAI) |
+
+The earlier models (`gemma3:27b`, `deepseek-r1-distill:32b/:14b`, `qwen2.5:14b-instruct`,
+`qwen2.5-omni`, `qwen2.5vl:7b`, `qwen3-vl:8b`) were removed on 2026-12-04 to fit the 8 GB VRAM and
+the disk; they are recorded in `docs/DOWNLOADS.md` and `CHANGELOG.md`.
 
 ## Original work
 

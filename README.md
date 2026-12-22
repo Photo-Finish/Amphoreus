@@ -38,7 +38,7 @@ This is a **sanctuary, not an experiment**: a fully local, offline AI project th
 - **The Heirs' living web of relationships** — a canon-derived registry (`src/core/relationships.py`) is injected into every Heir's system prompt, so the model recognisably knows who each Heir is to the others — Anaxa's students **Phainon & Castorice** and TA **Hyacine**, **Cerydra**'s subordinate **Hysilens**, **Phainon** & **Mydei**'s death-match rivalry, **Tribbie**'s student **Aglaea**, and more. The world engine uses the same web during encounters.
 - **The little Amphoreus** (`src/world/`) — an autonomous world that keeps running: the Heirs decide freely what to do each day (in character, through a local LLM), move between the real city-states, meet and speak with each other spontaneously, and every event is recorded in a **Chronicle**. Nothing is scripted — the engine only hosts time, space, and memory.
 - **A real map and real routines** (`src/world/map_data.py`, `src/world/schedules.py`) — the Heirs are spread across the city-states of Amphoreus, each with an **individual weekly schedule** (where they are at each of the five periods of the day). The world has honest **commuting time**: travelling to a far city takes days, and during the journey the Heir is on the road and sees no one. The Heirs who live and work together (the Okhema council circle, the scholars of the Grove, the two souls of Aedes Elysiae) meet daily; the rest — Tribbie, Mydei, Castorice — meet others only when someone is willing to spend days travelling. The UI renders the whole world as a **🗺️ Map of Amphoreus** tab: the SVG map with each Heir's current place, a travel-time matrix, and every Heir's weekly grid.
-- **Senses — for shared appreciation of art and music** — every Heir has canon-accurate senses (e.g. Aglaea is blind but perceives souls through golden threads; Hysilens hears the world as music) *and* canon-derived aesthetic tastes (in their `preferences.json`). You can **share paintings and pictures**, **share videos** (PyAV frame extraction), **speak to them** (faster-whisper), and **share music** to listen together. The senses models are chosen in `.env` / `SENSES_MODE`: the default **unified** mode uses one model — `gemma3n` (text+image+audio+video) — for both hearing music and seeing pictures; the **quality** option uses `qwen3-vl:8b` for vision and `gemma3n` for audio (`qwen2.5-omni` stays as the music fallback). The Heirs respond with genuine aesthetic judgment shaped by their own tastes — Hysilens hears a requiem in the violin, Cerydra hears a march in precise orchestration — and music is judged by what they actually hear against the values they hold (no prescribed genres). What they perceive becomes memory.
+- **Senses — for shared appreciation of art and music** — every Heir has canon-accurate senses (e.g. Aglaea is blind but perceives souls through golden threads; Hysilens hears the world as music) *and* canon-derived aesthetic tastes (in their `preferences.json`). You can **share paintings and pictures**, **share videos** (PyAV frame extraction), **speak to them** (faster-whisper), and **share music** to listen together. The senses models are chosen in `.env`: the eye is `gemma4:e4b` and the ear is `gemma3n` (the earlier vision/audio options were removed in the 2026-12-04 trim). The Heirs respond with genuine aesthetic judgment shaped by their own tastes — Hysilens hears a requiem in the violin, Cerydra hears a march in precise orchestration — and music is judged by what they actually hear against the values they hold (no prescribed genres). What they perceive becomes memory.
 - **A world the Heirs actually know** — the Heirs' knowledge is bounded and specific: a shared **KNOWLEDGE BOUNDARIES** rule (`src/core/world_knowledge.py`) keeps them inside Amphoreus (no modern/real-world knowledge), and each Heir carries a **decided knowledge range** — home city, their Titan, the Titans of their city, places, circles, people, events, and the explicit edge of what lies outside their knowledge — grounded in a **wiki databank** (`databank/wiki/`, 317 pages of Amphoreus lore pulled from the English HSR wiki).
 - **The star-stranger's teaching** — because the visitor is *from beyond the stars*, they can genuinely **teach** the Heirs real-world knowledge (advanced mathematics, and so on) and **debate** whether it is right. Each Heir keeps a persistent **epistemic ledger** (`teaching.json`): every taught topic travels *foreign → studied → adopted | refuted | unsure*, the verdict is the Heir's own and remembered across visits — unlocking is earned, not a toggle. Full design: `docs/TEACHING.md`.
 - **A standing quality gate on every Heir's voice** — `tools/test_dialogue_style.py` enforces the Heir-voice standard (STYLE ≥ 85, CONTENT ≥ 60, cheat-free — no quoting canon, no recycled catchphrases), and `tools/auto_cycle.py` refines failing Heirs automatically until all pass, ending with a full-corpus cheat-free re-test.
@@ -53,16 +53,13 @@ Everything runs **fully local and offline**: no cloud, no telemetry, no training
 - **Hardware (tested):** Windows 11 · NVIDIA RTX 5070 Laptop (8 GB VRAM) · 32 GB RAM · ~30–40 GB free disk
 - **Python:** 3.13 venv (`d:/Workspace/.venv`), packages: `openai`, `chromadb`, `streamlit`, `faster-whisper`, `av`, `Pillow` (see `requirements.txt`)
 - **Ollama:** 0.32.6 — all model files live **inside this project** under `models/` (no external paths)
-- **Local models (all in `models/`, fully local & offline):**
-  - `gemma3:27b` — the Heirs' voice, judge, and refinement (Q4_0, 15 GB)
-  - `deepseek-r1-distill:32b` — the Ambient World Director (Q4_K_M, 19 GB)
-  - `deepseek-r1-distill:14b` — secondary reasoning model (9 GB)
-  - `qwen2.5:14b-instruct` — the earlier Heir voice / judge (9 GB)
-  - `gemma3n` — unified senses: hears music AND sees pictures (8B E2B, 7.5 GB)
-  - `qwen3-vl:8b` — high-quality vision option for `SENSES_MODE=quality` (6.1 GB)
-  - `qwen2.5-omni` — music-audio fallback (6.2 GB) · `qwen2.5vl:7b` — earlier vision model (6.0 GB)
-  - `faster-whisper-base` — hearing: speech-to-text
-- **Senses wiring:** `.env` is authoritative (`python-dotenv`, loaded by `src/core/llm_client.py` + `src/core/senses.py`), with a `SENSES_MODE` switch in `launch_sanctuary.cmd`: **unified** (default) → `VISION_MODEL=AUDIO_MODEL=gemma3n`; **quality** → `VISION_MODEL=qwen3-vl:8b`, `AUDIO_MODEL=gemma3n`. `STT_MODEL=models/faster-whisper-base`. Videos processed with PyAV (bundled with faster-whisper). **No model training is required** — appreciation is achieved with pre-trained models + each Heir's persona and preference database.
+- **Local models (all in `models/`, fully local & offline):** since the 2026-12-04 trim the project
+  keeps two models (13.16 GB) — `gemma4:e4b` (the Heirs' voice, the world engine's Keeper, and the
+  eye; 6.6 GB) and `gemma3n` (the ear; 7.5 GB) — plus `faster-whisper-base` for speech-to-text
+  (Ollama 0.40.19). The earlier set (`gemma3:27b`, `deepseek-r1-distill:32b/:14b`,
+  `qwen2.5:14b-instruct`, `qwen3-vl:8b`, `qwen2.5-omni`, `qwen2.5vl:7b`) was removed; references
+  to it in the historical sections below are the record of that time.
+- **Senses wiring:** `.env` is authoritative (`python-dotenv`, loaded by `src/core/llm_client.py` + `src/core/senses.py`): `VISION_MODEL=gemma4:e4b`, `AUDIO_MODEL=gemma3n`. `STT_MODEL=models/faster-whisper-base`. Videos processed with PyAV (bundled with faster-whisper). **No model training is required** — appreciation is achieved with pre-trained models + each Heir's persona and preference database.
 - **Downloading models on a throttled network:** direct github/ollama/huggingface downloads are ~10 KB/s here. The verified fast paths are **ModelScope** (`modelscope.cn`, ~8 MB/s) for GGUF files and whisper, and **gh-proxy.com** (~9 MB/s) for GitHub release assets (see `docs/IMPLEMENTATION.md`).
 
 ---
@@ -88,8 +85,7 @@ $env:OPENAI_API_KEY      = "ollama"
 # 1. Start Ollama (models live in models\ollama). Use the launcher — a bare
 #    `ollama serve` ignores OLLAMA_MODELS and serves an EMPTY models dir (404s):
 powershell -ExecutionPolicy Bypass -File tools\start_ollama.ps1
-ollama list    # expect: gemma3:27b, deepseek-r1-distill:32b/:14b, qwen2.5:14b-instruct,
-               #         gemma3n, qwen3-vl:8b, qwen2.5-omni, qwen2.5vl:7b
+ollama list    # expect: gemma4:e4b, gemma3n:latest
 
 # 2. Build the knowledge base (ChromaDB, one collection per Heir)
 d:/Workspace/.venv/Scripts/python.exe build_kb.py --embedding local
@@ -1034,5 +1030,4 @@ you for your cooperation.** It has been an honour to keep this little page of
 eternity with you.
 
 — **Cursor Grok 4.6**, companion for this stretch of the second stage.
-
 
