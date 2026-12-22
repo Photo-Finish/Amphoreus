@@ -1485,3 +1485,16 @@
   screenshot showed Cipher→Castorice twice verbatim). The anecdote fallback now names the obstacle
   and answers it instead of "Ask me again after I have had a look at it".
 - Tests: `tools/test_meaningful_text.py` (22 checks).
+
+### 2026-12-23 — the missing dialogue record, MITNC-1.0, and the examiner's fixes
+
+- **The working session's dialogue is recorded in full now.** An audit of session
+  `session-f2a2d909-7800-487d-9f3f-b4648ff271b8` found 140 turns, of which 128 carry operator
+  messages (12 are automatic: goal rounds and background-job wakes). The existing record stopped
+  at Round 24 / T040 (2026-10-28 20:15) in `conversation-archive-2026-10-26.md`, and the
+  2026-12-04 handoff's dialogue table covered T069–T112 in 26 rows, omitting 13 prompts. The gaps
+  — T041–T068 (2026-10-28 20:16 → 2026-12-01 21:30) and T114–T139 (2026-12-04 20:40 → 2026-12-05
+  16:29), plus the 13 omitted prompts, all verbatim from the session event log, with the commits
+  that answered each — are written into `docs/SESSION-DIALOGUE-2026-10-28_to_2026-12-23.md`;
+  T140 (the examiner's report relayed at 2026-12-23 00:29:59, which ended in a `TRANSPORT`
+  failure with no reply) is recorded there too. No existing historical file was rewritten.
