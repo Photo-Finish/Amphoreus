@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.core import voice, voice_specs  # noqa: E402
 
+PASSED = []
 FAILS = []
 DRAWS = 240
 
@@ -23,6 +24,7 @@ DRAWS = 240
 def check(label: str, ok: bool, detail: str = "") -> None:
     if ok:
         print(f"  ok   {label}")
+        PASSED.append(label)
     else:
         print(f"  FAIL {label}  {detail}")
         FAILS.append(label)
@@ -112,7 +114,7 @@ def main() -> int:
     test_address_is_hedged()
     test_letter_examples_rotate()
     test_routines_are_jittered()
-    print(f"\n{len(FAILS)} failure(s)")
+    print(f"\n{len(PASSED)} passed, {len(FAILS)} failed")
     return 1 if FAILS else 0
 
 

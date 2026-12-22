@@ -1505,3 +1505,21 @@
   and the reservation of text-and-data-mining rights. It is source-available, not OSI Open
   Source, and the file says so. The bundled canon content stays under its own HoYoverse /
   CC BY-SA terms; `README.md` and `docs/ATTRIBUTIONS.md` were updated to match.
+- **Letters mean what they say again — the model path and the fallback both.** `_meaningful()`
+  now matches an anchor by its distinctive content words as well as verbatim, so a reply that
+  says "the loom" or "the spear that guards" is accepted instead of being thrown away: the
+  audit's well-behaved model now names the prompt's project and `test_social_voice_wiring` is
+  green again. `letter_fallback()` keeps the title's article ("What I am at is the spear that
+  guards", not "is spear that guards"), normalises the sentence end so no "bad!, and" joins can
+  happen, puts the project in every non-passing shape, and varies the "where are you" line
+  (35 %, three forms instead of one at 60 %). Across all 156 ordered pairs the fallback now
+  passes `_meaningful()` without the safety-net clause. The Monitor's "older template letters
+  hidden" note is reachable again (it was nested under `if letters:`). `test_meaningful_text`
+  grew to 36 checks (core-anchor acceptance, fallback grammar, no safety net) and no longer
+  crashes on a cp1252 console.
+- **The suite runner no longer hides failures.** A suite that exits non-zero without a summary
+  now counts as a failure and the runner returns 1 (it used to be left out of the total);
+  failing suites print their failing checks; the six suites that printed "N failure(s)" now
+  print "X passed, Y failed"; `test_activity_spontaneity` (an LLM judge measurement) moved to
+  `NEEDS_BACKEND`. `test_pet_mood` searches the jittered cycle for a due pose instead of
+  asserting at epoch 1 — stable across five hash seeds (46 checks).

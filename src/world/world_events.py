@@ -23,6 +23,7 @@ All of this is pure data + logic. Nothing here authors an Heir's action.
 """
 
 import random
+import re
 from typing import Dict, List, Optional
 
 # --------------------------------------------------------------------- #
@@ -345,19 +346,47 @@ def letter_anchors(world, from_cid: str, to_cid: str) -> list[str]:
     return ordered
 
 
+# Words that do not make a letter "about" anything on their own. Used when matching an anchor
+# by its content words instead of requiring the whole title verbatim.
+_ANCHOR_STOP = frozenset("""
+a an and are as at be been but by did do does for from had has have he her him his how i if in
+into is it its me my no nor not of on or our ours out over she so some such than that the their
+theirs them then there these they this those to too under up us was we were what when where which
+while who whom why will with would you your yours still just also only more most very much many
+any all each every other another own same both few one last
+""".split())
+
+
+def _anchor_tokens(anchor: str) -> set:
+    """The distinctive content words of one anchor (a project title, place or last act)."""
+    toks = set()
+    for word in re.findall(r"[a-z][a-z'\-]{2,}", (anchor or "").lower()):
+        word = word.strip("'-")
+        if word.endswith("'s"):
+            word = word[:-2]
+        if len(word) >= 3 and word not in _ANCHOR_STOP:
+            toks.add(word)
+    return toks
+
+
 def _meaningful(text: str, anchors: list[str]) -> bool:
-    """A letter must touch a concrete thing from its own situation."""
+    """A letter must touch a concrete thing from its own situation.
+
+    An anchor matches verbatim or by its distinctive content words: a letter that says "I keep
+    returning to the loom" is about *The unbroken loom* even though it does not repeat the title,
+    and the audit's well-behaved model is allowed to paraphrase instead of quoting.
+    """
     low = (text or "").lower()
     if len(low.split()) < 12:
         return False
-    if any(anchor.lower() in low for anchor in anchors if len(anchor) > 3):
-        return True
-    # or a named person / place the world knows
-    try:
-        names = [n.lower() for n in anchors if n]
-    except Exception:
-        names = []
-    return any(n in low for n in names)
+    for anchor in anchors or []:
+        a = (anchor or "").lower().strip()
+        if len(a) > 3 and a in low:
+            return True
+        toks = _anchor_tokens(anchor)
+        if toks and any(t in low for t in toks):
+            return True
+    return False
 
 
 def _voice_detail(world, cid: str) -> str:

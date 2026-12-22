@@ -937,15 +937,15 @@ class PetApp:
             hidden = 0
         if letters:
             out.append("latest messages")
-            if not letters and hidden:
-                out.append(f"  ({hidden} older template letter{'s' if hidden != 1 else ''} "
-                           f"hidden — written before the voice rework)")
             for msg in letters[-4:]:
                 if isinstance(msg, dict):
                     body = str(msg.get("text") or msg.get("body") or "")
                     out.append(f"  {msg.get('from', '?')} → {msg.get('to', 'you')}: {body}")
                 else:
                     out.append(f"  {str(msg)}")
+        if hidden:
+            out.append(f"  ({hidden} older template letter{'s' if hidden != 1 else ''} "
+                       f"hidden — written before the voice rework)")
         if not out:
             out = ["nothing new yet: no anecdotes, letters or positions recorded."]
         import textwrap

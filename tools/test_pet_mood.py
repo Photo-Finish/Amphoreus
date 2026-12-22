@@ -57,16 +57,30 @@ def test_layout() -> None:
 def test_period_behaviour() -> None:
     check("every period has a rule or is the sleeping one",
           all(p in mood.PERIOD_BEHAVIOUR for p in mood.PERIODS))
-    check("Entry opens with a stretch", mood.routine_pose(1, "Entry Hour") == "dangle")
-    check("Lucid glances toward you",
-          mood.routine_pose(1, "Lucid Hour") in {"look_left", "look_right"})
-    check("Action hops", mood.routine_pose(1, "Action Hour") == "happy")
-    check("Parting watches the road", mood.routine_pose(1, "Parting Hour") == "look_left")
+
+    # The window is jittered and the offset depends on the process's hash seed, so testing at
+    # epoch 1 is a coin flip. Search the cycle for a time where the pose is due instead.
+    def first(period: str, want) -> int | None:
+        for t in range(0, 4000):
+            got = mood.routine_pose(t, period)
+            if (want(got) if callable(want) else got == want):
+                return t
+        return None
+
+    check("Entry opens with a stretch in its cycle",
+          first("Entry Hour", "dangle") is not None)
+    check("Lucid glances toward you in its cycle",
+          first("Lucid Hour", lambda p: p in {"look_left", "look_right"}) is not None)
+    check("Action hops in its cycle", first("Action Hour", "happy") is not None)
+    check("Parting watches the road in its cycle",
+          first("Parting Hour", "look_left") is not None)
     check("Curtain-Fall does not pose: she sleeps",
           mood.routine_pose(1, "Curtain-Fall Hour") == "")
-    check("outside the window nothing is due",
-          mood.routine_pose(99999, "Entry Hour") == "" or
-          mood.routine_pose(99999, "Entry Hour") == "dangle")
+    check("the window is not always open",
+          any(mood.routine_pose(t, "Entry Hour") == "" for t in range(0, 200)))
+    check("Lucid alternates sides",
+          {"look_left", "look_right"}
+          <= {mood.routine_pose(t, "Lucid Hour") for t in range(0, 4000)})
 
 
 

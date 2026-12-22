@@ -130,8 +130,9 @@ def gini(counts: list[int]) -> float:
 class ScriptedLLM:
     """A stand-in model: deterministic text, and a count of how often it was consulted."""
 
-    def __init__(self, reply: str = "I stay where I am."):
+    def __init__(self, reply: str = "I stay where I am.", anchor_aware: bool = False):
         self.reply = reply
+        self.anchor_aware = anchor_aware
         self.calls = 0
         self.prompts: list[str] = []
 
@@ -139,6 +140,16 @@ class ScriptedLLM:
         self.calls += 1
         joined = " ".join(str(m.get("content", "")) for m in messages)
         self.prompts.append(joined)
+        # A well-behaved model names a concrete thing from its prompt. The letter prompt carries
+        # the sender's project ("Your work: …"), so a well-behaved reply leans on it — that is
+        # what `_meaningful()` is allowed to accept without quoting the whole title.
+        if self.anchor_aware and "writing a short letter" in joined.lower():
+            m = re.search(r"Your work: (.+?)\.(?:\n|$)", joined)
+            if m:
+                work = m.group(1).strip()
+                work = (work[0].lower() + work[1:]) if work else work
+                return (f"The hour is late. I keep returning to {work}; it is not finished. "
+                        f"I will not ask you to come.")
         if "letter" in joined.lower() or "writing a short letter" in joined.lower():
             return self.reply
         return self.reply
@@ -254,7 +265,7 @@ def audit_letters_model(engine, good: bool, count: int) -> dict:
              "keeps breaking. I will not ask you to come.") if good else (
              "Dear friend, I hope this letter finds you well. I am writing to you because I "
              "value our correspondence. Warm regards.")
-    stub = ScriptedLLM(reply)
+    stub = ScriptedLLM(reply, anchor_aware=good)
     engine.llm = stub
     for agent in engine.agents.values():
         agent.llm = stub

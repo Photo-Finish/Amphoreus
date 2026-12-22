@@ -16,12 +16,14 @@ sys.path.insert(0, str(ROOT))
 from src.core import ids  # noqa: E402
 from src.world.world_state import WorldState  # noqa: E402
 
+PASSED = []
 FAILS = []
 
 
 def check(label: str, ok: bool, detail: str = "") -> None:
     if ok:
         print(f"  ok   {label}")
+        PASSED.append(label)
     else:
         print(f"  FAIL {label}  {detail}")
         FAILS.append(label)
@@ -88,7 +90,7 @@ def main() -> int:
     test_cards()
     test_world_state()
     test_social()
-    print(f"\n{len(FAILS)} failure(s)")
+    print(f"\n{len(PASSED)} passed, {len(FAILS)} failed")
     return 1 if FAILS else 0
 
 

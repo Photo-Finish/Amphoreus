@@ -360,40 +360,46 @@ def letter_fallback(world, from_cid: str, to_cid: str, tier: str,
         project = (PROJECTS.get(from_cid) or {}).get("title", "")
     except Exception:
         project = ""
+    # Keep the title's article. Stripping it turned "What I am at is the spear that guards"
+    # into "What I am at is spear that guards"; only the first letter is lowered so the title
+    # reads mid-sentence.
     work = project[0].lower() + project[1:] if project else ""
-    for article in ("the ", "a ", "an "):
-        if work.startswith(article):
-            work = work[len(article):]
-            break
 
     own = _OWN_DETAIL.get(from_cid) or ["The day went as days go."]
-    detail = rng.choice(own).format(place=place, period=period)
-    detail = detail.rstrip(".")
+    detail = rng.choice(own).format(place=place, period=period).strip()
+    # Normalise the sentence end so the joins below cannot produce "bad!, and ...".
+    detail = detail.rstrip(".!?…") + "."
     try:
         their_place = world.location_name(to_cid) or "wherever you are"
     except Exception:
         their_place = "wherever you are"
 
     if tier == "passing":
-        body = (f"{detail}. I do not know whether this reaches you in {their_place}, and I have "
+        body = (f"{detail} I do not know whether this reaches you in {their_place}, and I have "
                 f"no claim to make of you. If it does: the roads near {place} are passable.")
         return body
 
     opener = rng.choice([
-        f"{detail}.",
-        f"{detail}, and it made me think of you.",
-        f"You asked how things stand here. {detail}.",
+        detail,
+        f"{detail} It made me think of you.",
+        f"You asked how things stand here. {detail}",
     ])
 
     middle = []
     if work:
         middle.append(rng.choice([
             f"What I am at is {work}; it is still unfinished, and I will not pretend otherwise.",
-            f"I have made a little progress on my work, which is more than last week.",
-            f"My work has taken the whole of the {period}, and I have only myself to blame.",
+            f"I have made a little progress on {work}, which is more than last week.",
+            f"I keep returning to {work}; it is not finished.",
+            f"I have been working on {work} all {period}; it goes slowly.",
+            f"My work on {work} has taken the whole {period}, and I have only myself to blame.",
         ]))
-    if rng.random() < 0.6:
-        middle.append(f"Whether you are still in {their_place} I cannot tell from here.")
+    if rng.random() < 0.35:
+        middle.append(rng.choice([
+            f"Whether you are still in {their_place} I cannot tell from here.",
+            f"I do not know if this finds you in {their_place}.",
+            f"I cannot tell from here whether you are still in {their_place}.",
+        ]))
 
     if tier == "inner":
         closing = rng.choice([

@@ -22,6 +22,7 @@ NEEDS_BACKEND = {
     "test_dialogue_style",       # gemma4:e4b + a judge, ~40 minutes
     "test_dialogue_resemblance", # same
     "test_llm_client",           # talks to Ollama
+    "test_activity_spontaneity", # asks the Heirs and a judge — a measurement, not a regression
 }
 
 SUM_RE = re.compile(r"(\d+) passed, (\d+) failed")
@@ -50,13 +51,26 @@ def main() -> int:
             print(out.strip()[-1500:])
         if m:
             passed, failed = int(m.group(1)), int(m.group(2))
+            if proc.returncode != 0 and failed == 0:
+                # a suite that crashed after printing a clean summary still failed
+                failed = 1
             total_pass += passed
             total_fail += failed
             flag = "ok  " if failed == 0 and proc.returncode == 0 else "FAIL"
             print(f"{flag} {path.stem:28s} {passed:4d} passed {failed:3d} failed")
+            if failed:
+                for line in out.splitlines():
+                    if "FAIL" in line:
+                        print(f"       {line.strip()[:170]}")
         else:
             slow_or_missing.append(path.stem)
-            print(f"???  {path.stem:28s} no summary (exit {proc.returncode})")
+            if proc.returncode != 0:
+                # a suite that exits non-zero without a summary (e.g. a crash) is a failure,
+                # not missing coverage; previously it was silently left out of the total.
+                total_fail += 1
+                print(f"FAIL {path.stem:28s} no summary (exit {proc.returncode})")
+            else:
+                print(f"???  {path.stem:28s} no summary (exit 0)")
 
     print()
     print(f"TOTAL: {total_pass} passed, {total_fail} failed "

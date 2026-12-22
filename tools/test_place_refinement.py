@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 from src.core import voice, voice_specs  # noqa: E402
 from src.world import place_lore  # noqa: E402
 
+PASSED = []
 FAILS = []
 CIDS = ["aglaea", "anaxa", "castorice", "cerydra", "cipher", "cyrene",
         "dan-heng-permansor-terrae", "evernight", "hyacine", "hysilens", "mydei",
@@ -20,6 +21,7 @@ CIDS = ["aglaea", "anaxa", "castorice", "cerydra", "cipher", "cyrene",
 def check(label: str, ok: bool, detail: str = "") -> None:
     if ok:
         print(f"  ok   {label}")
+        PASSED.append(label)
     else:
         print(f"  FAIL {label}  {detail}")
         FAILS.append(label)
@@ -136,7 +138,7 @@ def main() -> int:
     test_contact()
     test_official_english()
     test_letters_do_not_leak_the_address()
-    print(f"\n{len(FAILS)} failure(s)")
+    print(f"\n{len(PASSED)} passed, {len(FAILS)} failed")
     return 1 if FAILS else 0
 
 
