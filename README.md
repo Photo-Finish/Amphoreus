@@ -25,7 +25,7 @@ This is a **sanctuary, not an experiment**: a fully local, offline AI project th
 | **`src/ARCHITECTURE.md`** | The original Phase-1 architecture design document (superseded in places by the Sanctuary build). |
 | **`docs/DOWNLOADS.md`** | Where every model file came from — exact mirror URLs, sizes, SHA256 hashes, and re-download commands. |
 | **`docs/ATTRIBUTIONS.md`** | Every third-party source used (game content, wiki, artwork, models) and their licenses. |
-| **`LICENSE`** | Fan-project license: MIT for the code, non-commercial fan-use notice for the bundled HSR content. |
+| **`LICENSE`** | Fan-project license: **MITNC-1.0** (MIT + NO CLAUDE, source-available) for the code, non-commercial fan-use notice for the bundled HSR content. |
 
 ---
 
@@ -1034,6 +1034,5 @@ you for your cooperation.** It has been an honour to keep this little page of
 eternity with you.
 
 — **Cursor Grok 4.6**, companion for this stretch of the second stage.
-
 
 

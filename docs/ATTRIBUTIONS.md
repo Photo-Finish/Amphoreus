@@ -27,7 +27,7 @@ with or endorsed by HoYoverse. This page credits every third-party source used.
 The sanctuary design, the character prompt engineering, the world engine, the
 UI, `docs/IMPLEMENTATION.md`, `docs/TEACHING.md`, `PHILOSOPHY.md` and the
 written documentation are original works of the Project Amphoreus contributors
-(MIT-licensed code — see `LICENSE`).
+(MITNC-1.0 — the MIT + NO CLAUDE License — for the code; see `LICENSE`).
 
 ---
 

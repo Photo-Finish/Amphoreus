@@ -1498,3 +1498,10 @@
   that answered each — are written into `docs/SESSION-DIALOGUE-2026-10-28_to_2026-12-23.md`;
   T140 (the examiner's report relayed at 2026-12-23 00:29:59, which ended in a `TRANSPORT`
   failure with no reply) is recorded there too. No existing historical file was rewritten.
+- **The code is licensed under MITNC-1.0 — the MIT + NO CLAUDE License.** `LICENSE` replaces the
+  MIT block for the code with the canonical MITNC-1.0 text (The Shop, 2026-12-19:
+  <https://github.com/the-shop/mitnc>) with the project's own copyright line: the same permissive
+  MIT grant for everyone except Anthropic, PBC and its affiliates, plus the Section 2 exclusion
+  and the reservation of text-and-data-mining rights. It is source-available, not OSI Open
+  Source, and the file says so. The bundled canon content stays under its own HoYoverse /
+  CC BY-SA terms; `README.md` and `docs/ATTRIBUTIONS.md` were updated to match.
