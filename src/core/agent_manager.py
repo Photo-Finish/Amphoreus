@@ -108,6 +108,9 @@ class AgentManager:
             if _chosen in self._VOICE_CHAIN:
                 self.llm.model = _chosen
                 self.voice_model_active = _chosen
+            elif _chosen:
+                # a persisted choice naming a model that is no longer installed: forget it
+                WorldState().set_heir_voice(None)
         except Exception:
             pass
 

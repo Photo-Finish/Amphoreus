@@ -104,12 +104,24 @@ def main() -> int:
     check("the catalogue exposes the certainty label",
           all("certainty" in r for r in rows))
 
-    # the log round-trips
-    before = len(astronomy.read_log(200))
-    astronomy.log_event(events[0], datetime(2026, 12, 4, 19, 12), "test")
-    after = astronomy.read_log(200)
-    check("the log records an event", len(after) == before + 1)
-    check("the log entry names the event", after[-1]["name"] == events[0].name)
+    # the log round-trips — on a temporary file, never the production Sky log
+    import tempfile
+    from pathlib import Path as _Path
+
+    old_log = astronomy.LOG
+    with tempfile.TemporaryDirectory(prefix="amp-astro-") as td:
+        astronomy.LOG = _Path(td) / "astronomy_log.jsonl"
+        try:
+            before = len(astronomy.read_log(200))
+            astronomy.log_event(events[0], datetime(2026, 12, 4, 19, 12), "test")
+            after = astronomy.read_log(200)
+            check("the log records an event", len(after) == before + 1)
+            check("the log entry names the event", after[-1]["name"] == events[0].name)
+            check("the test wrote only the temporary log", before == 0)
+        finally:
+            astronomy.LOG = old_log
+    check("the production log path is restored",
+          astronomy.LOG == old_log and "world_runtime" in str(astronomy.LOG))
 
     print(f"{len(PASSED)} passed, {len(FAILED)} failed")
     for f in FAILED:

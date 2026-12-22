@@ -29,8 +29,8 @@ PERIOD_BEHAVIOUR = {
 def routine_pose(now: float, period_name: str) -> str:
     """The pose the period itself calls for at this moment, or "" when nothing is due.
 
-    Deterministic from the clock, so two runs agree; a window opens every very seconds and
-    holds the pose for hold seconds.
+    Deterministic from the clock within one process, so two runs agree; a window opens every
+    `every` seconds (jittered by a few seconds per cycle) and holds the pose for `hold` seconds.
     """
     rule = PERIOD_BEHAVIOUR.get(period_name)
     if not rule or not rule["every"]:

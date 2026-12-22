@@ -1546,3 +1546,19 @@
   start two engines. **Verified end to end:** engine stopped, Mem restarted with this code — the
   supervisor logged `start_world -> ok: engine start requested` six seconds later and the engine
   was up (pet.log 00:52:56, autostart.log 00:52:55–56); `world_guard.py` reports `engine`.
+- **The astronomy test no longer writes the production Sky log.** `test_astronomy.py` now points
+  `astronomy.LOG` at a temporary file for its round-trip check (and checks the production path is
+  restored); the six `"note": "test"` rows that earlier runs had appended to
+  `world_runtime/astronomy_log.jsonl` were removed — 36 real rows remain (26 "played on the
+  desktop", 10 "previewed"). The test is 30 checks now.
+- **The stale deleted voice model is gone.** `world_state.json` still carried
+  `heir_voice: qwen2.5:14b-instruct` (removed 2026-12-04); the manager already ignored it, but the
+  Control Panel printed it. The persisted value is cleared, `AgentManager` now forgets a saved
+  voice that is not in `_VOICE_CHAIN`, and the Control Panel shows the effective voice — with a
+  note if a stored choice is not installed.
+- **Docstring and doc encoding repairs.** The last control characters are out of the tree:
+  `supervisor.py::guard_owner` ("engine | backfill | free") and `mood.py::routine_pose`
+  ("every `every` seconds") had ESC/BS characters; `docs/VOICE.md` and `docs/SOCIAL-WEB.md` had
+  tab-eaten "tools"/"think"/"finish_reason" text (and stale check counts: test_voice 32,
+  test_non_formula 16, test_meaningful_text 36). A scan of `docs/*.md`, root `*.md`, `src/**/*.py`
+  and `tools/*.py` is now clean of control characters.

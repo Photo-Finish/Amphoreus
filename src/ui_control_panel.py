@@ -260,7 +260,20 @@ def render_control_panel(manager, characters):
                         f"{int(lw.unread_count(ws, 'visitor') or 0)}")
             st.markdown(f"- **Time flow:** "
                         f"×{float(getattr(ws, 'time_scale', 1.0) or 1.0):g}")
-            st.markdown(f"- **Heir voice:** {getattr(ws, 'heir_voice', '?')}")
+            _hv = getattr(ws, "heir_voice", None)
+            _chain = ("gemma4:e4b",)
+            try:
+                from src.core.agent_manager import AgentManager
+                _chain = getattr(AgentManager, "_VOICE_CHAIN", _chain)
+            except Exception:
+                pass
+            if _hv and _hv in _chain:
+                st.markdown(f"- **Heir voice:** {_hv}")
+            else:
+                _eff = _chain[0] if _chain else "gemma4:e4b"
+                _note = (f" (stored '{_hv}' is not installed — using the default)"
+                         if _hv else " (default)")
+                st.markdown(f"- **Heir voice:** {_eff}{_note}")
             try:
                 from src.core.voice_path import get_voice_path, label as _vp_label
                 st.markdown(f"- **Voice path:** {_vp_label(get_voice_path())}")
