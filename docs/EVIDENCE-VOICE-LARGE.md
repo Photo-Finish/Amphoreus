@@ -103,3 +103,12 @@ spec's caution ("a tic is seasoning") reduces it slightly but does not stop it.
 - The next honest step, if this matters further, is the post-filter: generate two or three
   candidates and keep the one closest to the Heir's measured profile. That is a mechanical
   change, unlike prompting, and it can be evaluated with this same harness.
+
+## Postscript — 2026-12-23
+
+This A/B measured the *first* version of the specifications (cache `.cache/voice_large.json`,
+02:31) and predates the final spec edits at 15:30 (Hyacine's cadence among them). The specs are
+now also wired into the visitor's chat and the dialogue gate: `CharacterLoader.build_system_prompt`
+appends `style_guidance(cid, "chat")`, and `include_style=False` restores the card-only baseline
+that this harness uses (`audit_voice_large.py`, `probe_voice_adherence.py`). Re-run the two
+commands above to refresh the numbers against the final specs.

@@ -1523,3 +1523,14 @@
   print "X passed, Y failed"; `test_activity_spontaneity` (an LLM judge measurement) moved to
   `NEEDS_BACKEND`. `test_pet_mood` searches the jittered cycle for a due pose instead of
   asserting at epoch 1 — stable across five hash seeds (46 checks).
+- **The measured voice specifications now reach the visitor's chat — and the gate tests them.**
+  `CharacterLoader.build_system_prompt` appends `voice.style_guidance(cid, "chat")` (sampled per
+  call), so the cadence, habits, stance, lexicon, tells and anti-tells that were only in world
+  decisions, encounters and letters are in the chat prompt and in the dialogue gate. The gate's
+  Rule 1 no longer contradicts the measured cadence ("REPLY IN ONE SHORT SENTENCE — under 14
+  words" → "keep your measured cadence"), and its report carries the real date instead of a
+  hard-coded 2026-08-10. `audit_voice_large.py` / `probe_voice_adherence.py` use
+  `include_style=False` for their card-only baseline so the A/B stays valid. Measured after the
+  wiring, same configuration as the examiner's run: the five weakest Heirs went from 6/20 to
+  **11/20** (Aglaea 0→2, Castorice 1→2, Cyrene 2→2, Evernight 2→2, Hysilens 1→3) — better, still
+  below the bar.

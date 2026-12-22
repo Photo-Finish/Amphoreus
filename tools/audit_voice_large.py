@@ -93,7 +93,9 @@ def features(text: str) -> dict:
 
 # --------------------------------------------------------------------- sampling
 def sample_one(llm, cid: str, condition: str, scene: str, loader) -> str:
-    system = loader.build_system_prompt(cid)
+    # the baseline is the card without the measured spec (build_system_prompt now includes it
+    # for production, so ask for the baseline explicitly)
+    system = loader.build_system_prompt(cid, include_style=False)
     if condition == "spec":
         system += voice.style_guidance(cid, "encounter")
     try:

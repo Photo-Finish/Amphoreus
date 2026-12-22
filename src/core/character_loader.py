@@ -51,7 +51,7 @@ class CharacterLoader:
             return d.parent.parent
         return (Path.cwd() / d).resolve().parent.parent
 
-    def build_system_prompt(self, character_id: str) -> str:
+    def build_system_prompt(self, character_id: str, include_style: bool = True) -> str:
         """Build the system prompt from a character card."""
         card = self.load(character_id)
         prompts = card.get("prompts", {})
@@ -80,6 +80,19 @@ class CharacterLoader:
                 system_prompt += "\n\n" + _contact
         except Exception:
             pass
+
+        # The measured voice specification — cadence, habits, stance, lexicon, tells and
+        # anti-tells, sampled so no trait fires every time. This is the voice work wired into
+        # the visitor's chat path (it was previously only in the world's decisions, encounters
+        # and letters). `include_style=False` keeps the baseline for the A/B harnesses.
+        if include_style:
+            try:
+                from src.core.voice import style_guidance
+                guidance = style_guidance(character_id, "chat")
+                if guidance:
+                    system_prompt += guidance
+            except Exception:
+                pass
 
         # Append speech pattern reminders
         speech = card.get("speech", {})

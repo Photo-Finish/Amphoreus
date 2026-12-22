@@ -31,6 +31,7 @@ USAGE
 """
 
 import argparse
+from datetime import datetime
 from functools import lru_cache
 import json
 import os
@@ -517,7 +518,7 @@ def _run(args):
     report = [
         "# Dialogue-Style Report (the Heir-voice standard)",
         "",
-        f"*Generated: 2026-08-10 · model `{args.model}`*",
+        f"*Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')} · model `{args.model}`*",
         f"*Cases: {'FULL corpus — every canon line' if args.full else f'even sample (limit {args.limit})'} · best-of {args.best_of} · temp {args.temp}*",
         f"*Anti-cheat: {'ON — no canon quoting, no repeated line, no phrase-crutch, no formulaic opening' if args.anti_cheat else 'OFF'}*",
         "",
@@ -574,9 +575,9 @@ def _run(args):
             )
         system += (
             "\n\nHARD STYLE RULES:\n"
-            "1. REPLY IN ONE SHORT SENTENCE — usually under 14 words, often a fragment "
-            "or an exclamation. Your canon lines are short; a long explanation is OUT "
-            "of character.\n"
+            "1. KEEP YOUR MEASURED CADENCE — the HOW THIS PERSON SPEAKS block gives your "
+            "target; usually a short sentence, sometimes a fragment or an exclamation. "
+            "A long explanation is OUT of character.\n"
             "2. Do not explain, summarise, or moralise. Say the thing, then stop.\n"
             "3. Keep your canon rhythm: trail off with '...', ask, exclaim, tease — as "
             "you naturally do.\n"

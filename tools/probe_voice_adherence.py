@@ -62,8 +62,8 @@ def main() -> int:
     llm = LLMClient(model=args.model)
     rows = []
     for cid, spec in voice_specs.VOICE_SPECS.items():
-        system = (loader.build_system_prompt(cid)
-                  + voice.style_guidance(cid, "encounter"))
+        # build_system_prompt already carries the measured voice specification
+        system = loader.build_system_prompt(cid)
         texts = []
         for i in range(args.samples):
             user = SCENES[i % len(SCENES)]

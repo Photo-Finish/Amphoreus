@@ -84,5 +84,5 @@ Two guards keep it that way:
 
 * WorldEngine.__init__ normalises each card id and **refuses to add a second agent for the
   same person**, printing which card was merged;
-* 	ools/test_heir_identity.py (15 checks) fails if he ever has two cards, two agents, two
+* tools/test_heir_identity.py (15 checks) fails if he ever has two cards, two agents, two
   state keys, a short-id key in the tie table, or a displayed duplicate name.

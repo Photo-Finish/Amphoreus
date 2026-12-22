@@ -62,7 +62,7 @@ Year 4933 · … — Okhema — Aglaea: I measure the loom.
 
 ## Tests
 
-`tools/test_voice.py` (21 checks): every Heir has a distinct register, the guidance names it and
+`tools/test_voice.py` (32 checks): every Heir has a distinct register, the guidance names it and
 forbids stock openings and lists, form letters are rejected while real ones pass, the fallback
 never emits "writes:" and gives a different letter per pair, titled projects do not produce
 "The the", and the chronicle frame varies while still naming Heir and place.
@@ -77,7 +77,7 @@ The first version of the register list was written from the character profiles: 
 It could not distinguish arrogance from stiffness, or childishness from cheerfulness, because
 those are not facts about a role — they are habits of speech.
 
-So the voices were mined instead. 	ools/analyse_heir_voice.py parses every speaker-tagged line
+So the voices were mined instead. tools/analyse_heir_voice.py parses every speaker-tagged line
 in databank/missions/chapter-*.md (all eight chapters) and measures, per Heir: words per
 sentence, fragment share, question, exclamation and ellipsis rates, contraction rate, address
 habits, and the words statistically characteristic of them against the rest of the cast
@@ -105,13 +105,20 @@ person, the **anti-tells** of other voices leaking in, and two short exemplars f
 lines (kept for reference; not copied into the prompt, because models imitate the tic and lose
 the person).
 
-oice.style_guidance() now emits the spec — target sentence length, habits, stance, lexicon,
+voice.style_guidance() now emits the spec — target sentence length, habits, stance, lexicon,
 tells, anti-tells — plus the anti-formula rules and a warning that the tic is seasoning: one per
 reply, never in every clause.
 
+The block is wired where the Heirs actually speak: the world's decisions and encounters
+(`src/world/agent.py`), the letters (`voice.letter_prompt`), **and the visitor's chat** —
+`CharacterLoader.build_system_prompt` appends `style_guidance(cid, "chat")` (sampled per call),
+so the dialogue gate and the live chat test the same specification. `include_style=False` keeps
+the card-alone baseline for the A/B harnesses (`audit_voice_large.py`, `probe_voice_adherence.py`).
+
+
 ## Behavioural check
 
-	ools/probe_voice_adherence.py asks the live model for a reply in a neutral scene for each
+tools/probe_voice_adherence.py asks the live model for a reply in a neutral scene for each
 Heir, with the card and the spec in the prompt, and tests for that Heir's distinguishing markers
 (a childlike exclamation for Tribbie, ellipsis for Castorice, contractions for Cipher, brevity
 for Evernight) plus rank agreement on sentence length across all thirteen.
@@ -134,11 +141,11 @@ Example outputs from that run (one line each):
 ## The bug this exposed
 
 The probe first returned **empty replies for six Heirs**. The cause was not the voice work: the
-OpenAI-compatible endpoint (/v1/chat/completions) **ignores 	hink: false**, so gemma4 wrote a
+OpenAI-compatible endpoint (/v1/chat/completions) **ignores `think: false`**, so gemma4 wrote a
 long reasoning block, exhausted max_tokens, and returned content: "" with
-inish_reason: length. Every caller received an empty string.
+finish_reason: length. Every caller received an empty string.
 
-LLMClient now uses Ollama's native /api/chat for local models, where 	hink is honoured, and
+LLMClient now uses Ollama's native /api/chat for local models, where `think` is honoured, and
 keeps the SDK path for remote endpoints. This also explains the earlier incident where Heir lines
 arrived blank and the chronicle recorded Aglaea:  with nothing after the colon.
 
@@ -168,7 +175,7 @@ Measured over 240 draws per Heir: no habit line appears in 100 % of prompts (the
 The desktop pet's period routine is jittered too: the Entry-hour stretch window is offset by a
 few seconds per cycle, so the gesture does not land on the same second every time.
 
-	ools/test_non_formula.py (14 checks) enforces all of it: habit rates below 90 %, optional tell
+	tools/test_non_formula.py (16 checks) enforces all of it: habit rates below 90 %, optional tell
 and nickname lines, hedged address, rotating letter examples, and a routine that is sometimes
 absent and never on an exact metronome.
 
@@ -203,6 +210,6 @@ The anecdote fallback got the same treatment: instead of "Ask me again after I h
 it", it names the obstacle and answers it ("The gold leaf on the seal is flaking." / "Leave it
 with me; I will deal with this first.").
 
-	ools/test_meaningful_text.py (22 checks) enforces: legacy detection and Monitor filtering, every
+	tools/test_meaningful_text.py (36 checks) enforces: legacy detection and Monitor filtering, every
 letter naming a concrete anchor, no templates, several sentences, different pairs producing
 different letters, and the anecdote fallback answering the obstacle.
