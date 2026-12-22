@@ -8,6 +8,7 @@ second writer beside a backfill (`world_guard` is consulted by the start script 
 from __future__ import annotations
 
 import subprocess
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -79,12 +80,22 @@ def log(message: str) -> None:
 
 
 def _run(args: list[str], timeout: float = 90) -> tuple[bool, str]:
+    """Run a helper script and return (ok, tail of its output).
+
+    Output goes to a temporary file rather than a pipe: the scripts that start the engine
+    detach a long-lived child which inherits the handles, and with a pipe `subprocess.run`
+    would block until the engine exits (the 2026-12-23 test: a 97 s "start" that had already
+    succeeded). A file handle lets the launcher exit and the engine keep running.
+    """
     try:
-        proc = subprocess.run(
-            args, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout,
-            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
-        out = (proc.stdout or "") + (proc.stderr or "")
+        with tempfile.TemporaryFile() as out_f:
+            proc = subprocess.run(
+                args, cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=out_f,
+                stderr=subprocess.STDOUT, timeout=timeout,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            out_f.seek(0)
+            out = out_f.read().decode("utf-8", "replace")
         return proc.returncode == 0, out.strip()[-400:]
     except Exception as exc:                       # noqa: BLE001 - reported, not raised
         return False, f"{type(exc).__name__}: {exc}"
@@ -98,7 +109,7 @@ def start_ollama() -> tuple[bool, str]:
 
 
 def guard_owner() -> str:
-    """ngine | ackfill | ree — from world_guard's stdout only.
+    """engine | backfill | free — from world_guard's stdout only.
 
     The guard writes a # pid … note to *stderr*; reading the combined streams could take
     that note as the answer and refuse to start a world that nobody owns.
@@ -145,14 +156,20 @@ def fill_lore_gap() -> None:
 
 
 def start_world() -> tuple[bool, str]:
-    """Start the engine only if nobody else owns the chronicle."""
+    """Start the engine only if nobody else owns the chronicle.
+
+    Goes through `tools/autostart_world.ps1`, which takes the start lock, re-checks the guard,
+    brings Ollama up if needed, fills a short lore gap and launches the engine detached. The
+    old foreground `start_world.ps1` blocked for the engine's whole lifetime — so the 120 s
+    timeout killed a start that had succeeded and raced the Startup VBS for `engine_run.log`.
+    """
     who = guard_owner()
     if who != "free":
         log(f"start_world skipped: {who} owns the chronicle")
         return False, f"{who} owns the chronicle"
     fill_lore_gap()
     ok, out = _run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                    "-File", str(ROOT / "tools" / "start_world.ps1")], timeout=120)
+                    "-File", str(ROOT / "tools" / "autostart_world.ps1")], timeout=180)
     log(f"start_world -> {'ok' if ok else 'failed'}: {out[-200:]}")
     return ok, out
 

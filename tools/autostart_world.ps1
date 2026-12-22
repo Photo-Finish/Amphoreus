@@ -20,6 +20,36 @@ function Write-Log([string]$msg) {
     Add-Content -Path $log -Value $line -Encoding UTF8
 }
 
+# --- 0. one start at a time ---------------------------------------------------
+# The Startup VBS launches this script and Mem's supervisor may also ask to start the
+# world; both could pass the ownership check before either engine writes its pid. A lock
+# file serialises them (a stale lock older than two minutes is ignored).
+$lockPath = Join-Path $root 'world_runtime\start.lock'
+$lockOk = $false
+for ($i = 0; $i -lt 40 -and -not $lockOk; $i++) {
+    try {
+        $fs = [System.IO.File]::Open($lockPath, 'CreateNew', 'Write', 'None')
+        $fs.Close()
+        $lockOk = $true
+    } catch {
+        if (Test-Path $lockPath) {
+            $age = (Get-Date) - (Get-Item $lockPath).LastWriteTime
+            if ($age.TotalSeconds -gt 120) {
+                Remove-Item $lockPath -Force -ErrorAction SilentlyContinue
+                continue
+            }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+}
+function Remove-StartLock {
+    try { Remove-Item $lockPath -Force -ErrorAction SilentlyContinue } catch { }
+}
+if (-not $lockOk) {
+    Write-Log 'another start is already running; skipping'
+    exit 0
+}
+
 # --- 1. who owns the world? ---------------------------------------------------
 $owner = ''
 try {
@@ -28,6 +58,7 @@ try {
 $owner = "$owner".Trim()
 if ($owner -and $owner -ne 'free' -and -not $Force) {
     Write-Log ('{0} already owns the world; not starting anything' -f $owner)
+    Remove-StartLock
     exit 0
 }
 
@@ -87,3 +118,5 @@ $engineArgs = @('-m', 'src.world.world_engine', '--interval', '900', '--catch-up
 Start-Process -FilePath $py -ArgumentList $engineArgs -WorkingDirectory $root `
     -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
 Write-Log 'engine started: interval 900, catch-up on'
+Write-Output 'engine start requested'
+Remove-StartLock

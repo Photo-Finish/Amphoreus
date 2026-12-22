@@ -1534,3 +1534,15 @@
   wiring, same configuration as the examiner's run: the five weakest Heirs went from 6/20 to
   **11/20** (Aglaea 0→2, Castorice 1→2, Cyrene 2→2, Evernight 2→2, Hysilens 1→3) — better, still
   below the bar.
+- **The pet's auto-heal can actually start the world now — and it did.** Three faults were fixed:
+  `supervisor._run` captured the launcher through a pipe, and the detached engine inherits the
+  pipe, so a successful start blocked until the engine exited (the 97 s "start" on 2026-12-23;
+  the `TimeoutExpired` kill on 2026-12-05) — it now captures to a temp file with stdin closed;
+  `supervisor.start_world()` called the foreground `start_world.ps1`, which runs for the engine's
+  whole lifetime — it now calls `autostart_world.ps1`, which launches the engine detached (and
+  `start_world.ps1` is a thin wrapper around it, still `-Stop`/`-Status`); and `autostart_world.ps1`
+  takes `world_runtime/start.lock` (stale after 120 s) before re-checking the guard, so the Startup
+  VBS and Mem's supervisor cannot both pass the ownership check and race for `engine_run.log` /
+  start two engines. **Verified end to end:** engine stopped, Mem restarted with this code — the
+  supervisor logged `start_world -> ok: engine start requested` six seconds later and the engine
+  was up (pet.log 00:52:56, autostart.log 00:52:55–56); `world_guard.py` reports `engine`.
